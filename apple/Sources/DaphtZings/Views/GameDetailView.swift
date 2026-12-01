@@ -51,7 +51,7 @@ private enum HistoryBlock: Identifiable {
 }
 
 private enum DetailTab: String, CaseIterable, Identifiable {
-    case history, media, video, notes, files
+    case history, media, video, watch, notes, files
 
     var id: String { rawValue }
 
@@ -60,6 +60,7 @@ private enum DetailTab: String, CaseIterable, Identifiable {
         case .history: return "History"
         case .media: return "Media"
         case .video: return "Video"
+        case .watch: return "Watch"
         case .notes: return "Notes"
         case .files: return "Files"
         }
@@ -70,6 +71,7 @@ private enum DetailTab: String, CaseIterable, Identifiable {
         case .history: return "book"
         case .media: return "photo.on.rectangle"
         case .video: return "play.rectangle"
+        case .watch: return "play.tv"
         case .notes: return "note.text"
         case .files: return "externaldrive"
         }
@@ -490,6 +492,9 @@ struct GameDetailView: View {
                     }
                 case .video:
                     videoTab(assets: assets, meta: meta, color: color)
+                case .watch:
+                    WatchView(game: game, accent: color)
+                        .id(game.id)
                 case .notes:
                     NotesTab(game: game, color: color)
                         .id(game.id)
@@ -819,7 +824,7 @@ private struct DetailTabBar: View {
         }
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.hairline).frame(height: 1) }
         .background {
-            // ⌥⌘1…5 switch tabs.
+            // ⌥⌘1…6 switch tabs.
             ZStack {
                 ForEach(Array(DetailTab.allCases.enumerated()), id: \.element) { index, tab in
                     Button(tab.title) { withAnimation(Theme.spring) { selection = tab } }

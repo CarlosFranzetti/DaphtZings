@@ -14,6 +14,13 @@ cd "$APPLE_DIR"
 echo "Syncing catalog and history..."
 mkdir -p "$RES_DATA"
 rsync -a "$DATA_SRC/catalog.json" "$RES_DATA/catalog.json"
+if [[ -f "$DATA_SRC/cabinets.json" ]]; then rsync -a "$DATA_SRC/cabinets.json" "$RES_DATA/cabinets.json"; fi
+# Curated gameplay videos (optional; the Watch tab works without it).
+if [[ -f "$DATA_SRC/videos.json" ]]; then
+  rsync -a "$DATA_SRC/videos.json" "$RES_DATA/videos.json"
+else
+  rm -f "$RES_DATA/videos.json"
+fi
 if [[ -d "$DATA_SRC/history" ]]; then
   mkdir -p "$RES_DATA/history"
   rsync -a --delete "$DATA_SRC/history/" "$RES_DATA/history/"

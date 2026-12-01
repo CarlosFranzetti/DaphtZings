@@ -6,6 +6,7 @@ import { categoryColor, categoryLabel } from '../lib/categories'
 import type { Game as GameT } from '../lib/types'
 import { Marquee } from '../components/Marquee'
 import { PlayButton } from '../components/PlayButton'
+import { Watch } from '../components/Watch'
 import { ErrorBox, Loading } from '../components/Status'
 import NotFound from './NotFound'
 
@@ -58,6 +59,8 @@ export default function GamePage() {
           <div className="mt-2 flex flex-wrap gap-3"><PlayButton id={g.id} accent={color} /></div>
         </div>
       </header>
+
+      <Watch game={g} accent={color} />
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_20rem]">
         <section aria-labelledby="hist-h" className="glass rounded-2xl p-6">

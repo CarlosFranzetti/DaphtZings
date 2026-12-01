@@ -1,0 +1,1966 @@
+{
+ "version": 1,
+ "generated": "2026-12-01",
+ "note": "YouTube video IDs for embedded viewing via the official player only. Nothing is downloaded.",
+ "works": {
+  "dragons-lair": [
+   {
+    "youtubeId": "vgEJREf8PZU",
+    "title": "Dragon's Lair Full Playthrough / Entire Game / Animation / Laserdisc Arcade / 1983",
+    "channel": "Hillside Games NC",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full arcade longplay of the whole game",
+    "source": "https://www.youtube.com/watch?v=vgEJREf8PZU (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "OOpedmBPg4U",
+    "title": "Dragon's Lair (Arcade) Longplay",
+    "channel": null,
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade longplay (title per search) (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=OOpedmBPg4U (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "qsk9CFfrYMY",
+    "title": "How to Win @ Dragon's Lair! Original 1983 Arcade Longplay",
+    "channel": null,
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Original 1983 arcade longplay by a player who beat the game (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=qsk9CFfrYMY (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "space-ace": [
+   {
+    "youtubeId": "rlQrjjHW8Iw",
+    "title": "Space Ace - Full Playthrough",
+    "channel": "DoctorBadvibes",
+    "durationSec": 923,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full playthrough, arcade laserdisc",
+    "source": "https://www.youtube.com/watch?v=rlQrjjHW8Iw (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "m5KKBlBaqdU",
+    "title": "Space Ace Don Bluth Arcade Laser Disc Game Full Playthrough 1983",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Full arcade playthrough (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=m5KKBlBaqdU (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "FYKzlKZzGZc",
+    "title": "Space Ace (1984) | Full playthrough",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Full playthrough (title per search) (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=FYKzlKZzGZc (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "dragons-lair-ii": [
+   {
+    "youtubeId": "x1LA4Wc5acM",
+    "title": "Dragon's Lair II : Time Warp Full Playthrough",
+    "channel": "DoctorBadvibes",
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full playthrough, arcade-source footage",
+    "source": "https://www.youtube.com/watch?v=x1LA4Wc5acM (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "iW3A7rPq-zw",
+    "title": "Longplay of Dragon's Lair II: Time Warp (HD)",
+    "channel": null,
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "other",
+    "verified": false,
+    "embeddable": null,
+    "condition": "PS3 version longplay, HD (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=iW3A7rPq-zw (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "GSSoQFRxB_o",
+    "title": "Dragon's Lair II Time Warp Playthrough (High Quality)",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "dvd",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Digital Leisure edition, complete, high quality (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=GSSoQFRxB_o (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "cliff-hanger": [
+   {
+    "youtubeId": "fj2GfUr2siY",
+    "title": "Cliff Hanger (クリフハンガー) 1983 Arcade Lasergame [HD]",
+    "channel": "LaTanaDiMrX",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "HD arcade capture by Mr.X; completeness not confirmed",
+    "source": "https://www.youtube.com/watch?v=fj2GfUr2siY (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "9t9vWhbnOis",
+    "title": "Cliff Hanger Arcade Review",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Short camera footage of a real cabinet (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=9t9vWhbnOis (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "LGhgO_dv9fU",
+    "title": "Cliff Hanger Arcade Laser Disc Game Play Me Playing",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "pc",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Short clip of PC emulation play (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=LGhgO_dv9fU (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "gtg": [
+   {
+    "youtubeId": "fkLT2gTkTrk",
+    "title": "Goal to Go (1983 Stern Electronics) From Start to Finish on Daphne Emulator",
+    "channel": "Old Classic Retro Gaming",
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Start-to-finish on Daphne emulator",
+    "source": "https://www.youtube.com/watch?v=fkLT2gTkTrk (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "JjjxHhMp5fc",
+    "title": "Goal to Go Arcade",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=JjjxHhMp5fc (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "mach3": [
+   {
+    "youtubeId": "fqZYnLKmgnc",
+    "title": "M.A.C.H. 3 [Arcade Longplay] (1983) Mylstar",
+    "channel": "hirudov",
+    "durationSec": 600,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full arcade longplay, ~10 min",
+    "source": "https://www.youtube.com/watch?v=fqZYnLKmgnc (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "vgl4pIuJbc0",
+    "title": "M.A.C.H. 3 [Arcade Longplay] (1983) Mylstar {Alternate set}",
+    "channel": null,
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Full arcade longplay, alternate set (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=vgl4pIuJbc0 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "l2CDymA_XqA",
+    "title": "M.A.C.H. 3 - Arcade Laserdisc (1983)",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=l2CDymA_XqA (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "uvt": [
+   {
+    "youtubeId": "8DZjXdqeb5A",
+    "title": "Us vs. Them [Arcade Longplay] (1984) Mylstar",
+    "channel": "hirudov",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full arcade longplay",
+    "source": "https://www.youtube.com/watch?v=8DZjXdqeb5A (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "87sP14wZHV0",
+    "title": "US vs THEM 1984 Laserdisc Arcade Game - Daphne - Retro GP",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Daphne gameplay with commentary (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=87sP14wZHV0 (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "cobra": [
+   {
+    "youtubeId": "0j9xL5NxkYg",
+    "title": "Cobra Command [Arcade Longplay] (1984) Data East {M.A.C.H. 3 hardware}",
+    "channel": "hirudov",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full arcade longplay",
+    "source": "https://www.youtube.com/watch?v=0j9xL5NxkYg (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "FTEpJPFF6Vg",
+    "title": "Cobra Command [Arcade Longplay] (1984) Data East {M.A.C.H. 3 ... alternate set",
+    "channel": null,
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Full arcade longplay, alternate set (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=FTEpJPFF6Vg (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "vo2B8ONS5tY",
+    "title": "Cobra Command (Arcade) Playthrough longplay retro video game",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade playthrough (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=vo2B8ONS5tY (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "bega": [
+   {
+    "youtubeId": "uBmXj16QXMI",
+    "title": "Bega's Battle - Classic Laserdisc Arcade Game",
+    "channel": "Ted's Retro Classics",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Arcade laserdisc footage",
+    "source": "https://www.youtube.com/watch?v=uBmXj16QXMI (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "6hv5WUb8U7A",
+    "title": "Bega's Battle Arcade",
+    "channel": "Insert Coin",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Arcade footage",
+    "source": "https://www.youtube.com/watch?v=6hv5WUb8U7A (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "uFvumkdYN0k",
+    "title": "BEGA'S BATTLE",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade footage, short (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=uFvumkdYN0k (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "road-blaster": [
+   {
+    "youtubeId": "ciMTAcqdh4o",
+    "title": "Road Blaster longplay (arcade game, 1985)",
+    "channel": "laffer35",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Arcade longplay, 142K views",
+    "source": "https://www.youtube.com/watch?v=ciMTAcqdh4o (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "q4swgYTIGbg",
+    "title": "Road Blaster ( Laserdisc Game / 1985 ) ~ Gameplay",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Gameplay of the laserdisc game (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=q4swgYTIGbg (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "astron": [
+   {
+    "youtubeId": "r1UMPNRSlcA",
+    "title": "Astron Belt (1983) Arcade [Up To 3rd Section] [Longplay]",
+    "channel": "Retro Rumble Classic Gaming Streaming",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Longplay up to 3rd section only",
+    "source": "https://www.youtube.com/watch?v=r1UMPNRSlcA (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "roCbZXqBDaE",
+    "title": "Astron Belt (1983 Sega(Midway License))",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade gameplay, partial (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=roCbZXqBDaE (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "galaxy": [
+   {
+    "youtubeId": "s6gTMLOOcwo",
+    "title": "Galaxy Ranger Arcade ( Sega 1983 ) 4k Gameplay",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "4K arcade gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=s6gTMLOOcwo (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "LgC4Tmnr5Ao",
+    "title": "Galaxy Ranger Laserdisc",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Laserdisc gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=LgC4Tmnr5Ao (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "R0m0dYvEuAw",
+    "title": "Galaxy Ranger ~1983 Bally Midway Sega Laserdisc~ Arcade attract sequence",
+    "channel": "FunCade 64 (FC64)",
+    "durationSec": null,
+    "kind": "attract",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Arcade attract sequence only (not gameplay)",
+    "source": "https://www.youtube.com/watch?v=R0m0dYvEuAw (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "blazer": [
+   {
+    "youtubeId": "UmJqhXq6IcI",
+    "title": "Star Blazer Arcade",
+    "channel": "Insert Coin",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Arcade gameplay",
+    "source": "https://www.youtube.com/watch?v=UmJqhXq6IcI (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "6R94wDX6ozQ",
+    "title": "\"Star Blazer\" Full Laserdisc - 1984",
+    "channel": null,
+    "durationSec": null,
+    "kind": "documentary",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Laserdisc footage only, not gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=6R94wDX6ozQ (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "gpworld": [
+   {
+    "youtubeId": "0k-TqWE2OAs",
+    "title": "GP World (1984) Arcade [All Courses] [Longplay]",
+    "channel": "Retro Rumble Classic Gaming Streaming",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "All courses longplay (Daphne)",
+    "source": "https://www.youtube.com/watch?v=0k-TqWE2OAs (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "d9XA0IoRZLc",
+    "title": "GP WORLD (1984) Sega - FMV Arcade - Upscaled to 4K and 60fps",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Upscaled 4K gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=d9XA0IoRZLc (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "y9M_pR7rMXs",
+    "title": "GP World (1984 Sega)",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Played on Daphne (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=y9M_pR7rMXs (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "badlands": [
+   {
+    "youtubeId": "amtfNtpUYYw",
+    "title": "Badlands (バッドランズ) Laserdisc Longplay [HD]",
+    "channel": "LaTanaDiMrX",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "HD arcade longplay",
+    "source": "https://www.youtube.com/watch?v=amtfNtpUYYw (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "zl4RAXah1Xo",
+    "title": "Badlands Arcade (LaserDisc, 1984) - Full Gameplay Footage",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Gameplay footage (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=zl4RAXah1Xo (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "esh-aurunmilla": [
+   {
+    "youtubeId": "T-3dKLzWkOg",
+    "title": "Esh's Aurunmilla (1984) ~ Laserdisc game (Full Walkthrough) ~ Czech & English HD",
+    "channel": "Roman Štec",
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Complete walkthrough",
+    "source": "https://www.youtube.com/watch?v=T-3dKLzWkOg (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "8ttKf9naqVY",
+    "title": "Esh's Aurunmilla (1983 Funai/Gakken) Start to Finish on Daphne Emulator",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Start to finish on Daphne (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=8ttKf9naqVY (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "interstellar": [
+   {
+    "youtubeId": "9wqqHES3ygU",
+    "title": "Interstellar Laser Fantasy (1983) Arcade [Up to scene 6] [Longplay]",
+    "channel": null,
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Longplay up to scene 6 only (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=9wqqHES3ygU (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "iIFvqlzQCDo",
+    "title": "Interstellar: Laser Fantasy Arcade",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=iIFvqlzQCDo (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "super-don-quixote": [
+   {
+    "youtubeId": "pY4NkvqiX80",
+    "title": "Super Don QuixOte 1cc 567,050",
+    "channel": "TheKingCamBlackman",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "1CC run with score",
+    "source": "https://www.youtube.com/watch?v=pY4NkvqiX80 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "ki3x_OdLyOc",
+    "title": "Super Don Quix-ote (Arcade) Gameplay (w/ Totally Spies Music) [4K/60FPS]",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Gameplay with replaced music (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=ki3x_OdLyOc (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "tq": [
+   {
+    "youtubeId": "0EwIkU1KoA4",
+    "title": "Thayer's Quest [Arcade Longplay] (1984) RDI Video Systems {Alternate set}",
+    "channel": "hirudov",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full arcade longplay, alternate set",
+    "source": "https://www.youtube.com/watch?v=0EwIkU1KoA4 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "jps3FJGYZ4Q",
+    "title": "Thayer's Quest 100% Arcade 1984 [ HD ]",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "HD arcade playthrough (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=jps3FJGYZ4Q (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "KOsovHCr4u4",
+    "title": "Thayer's Quest (1984 RDI Video Systems) From Start to Finish on Daphne Emulator",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Start-to-finish on Daphne emulator (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=KOsovHCr4u4 (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "actionmax": [
+   {
+    "youtubeId": "v9N8RyacOZ8",
+    "title": ".38 Ambush Alley (Action Max Gameplay)",
+    "channel": "Dusty Pixel Retro Gameplay",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "other",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Gameplay of one of the five titles (original VHS hardware)",
+    "source": "https://www.youtube.com/watch?v=v9N8RyacOZ8 (found via WebSearch youtube.com, 2026-12-01)"
+   },
+   {
+    "youtubeId": "RhcYe8MEC0U",
+    "title": "Hydrosub 2021 (WoW Action Max)",
+    "channel": "TURBO GAMER",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "other",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Gameplay of one of the five titles (original VHS hardware)",
+    "source": "https://www.youtube.com/watch?v=RhcYe8MEC0U (found via WebSearch youtube.com, 2026-12-01)"
+   },
+   {
+    "youtubeId": "op-aMekX_ZU",
+    "title": "Sonic Fury (WoW Action Max)",
+    "channel": "TURBO GAMER",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "other",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Gameplay of one of the five titles (original VHS hardware)",
+    "source": "https://www.youtube.com/watch?v=op-aMekX_ZU (found via WebSearch youtube.com, 2026-12-01)"
+   }
+  ],
+  "future-boy-conan": [],
+  "daitarn-3": [],
+  "dragon-trainer": [],
+  "ninja-hayate": [
+   {
+    "youtubeId": "vFH2oUgtRBo",
+    "title": "Arcade Longplay [234] Ninja Hayate",
+    "channel": "World-of-Longplays",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "World of Longplays arcade longplay",
+    "source": "https://www.youtube.com/watch?v=vFH2oUgtRBo (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "Ut-HP_NqjhE",
+    "title": "Ninja Hayate (1984 Taito) Start to Finish on Daphne (Singe)",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Start to finish on Daphne/Singe (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=Ut-HP_NqjhE (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "samurai-jack": [],
+  "puss-in-boots": [],
+  "rollercoaster": [
+   {
+    "youtubeId": "epr9gz328QI",
+    "title": "Adventures in Videoland (Rollercoaster) playthrough",
+    "channel": "Kay Savetz",
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": false,
+    "version": "other",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Text adventure part only, without laserdisc",
+    "source": "https://www.youtube.com/watch?v=epr9gz328QI (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "NG3diS7yxow",
+    "title": "Demo of the Apple II+Laserdisc game \"Rollercoaster\" in-browser",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "other",
+    "verified": false,
+    "embeddable": null,
+    "condition": "In-browser demo (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=NG3diS7yxow (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "time-gal": [
+   {
+    "youtubeId": "Nd3xXS9u-A8",
+    "title": "Time Gal (Arcade) - 1cc No Death Longplay",
+    "channel": "Game Saloon",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "1CC no-death arcade longplay",
+    "source": "https://www.youtube.com/watch?v=Nd3xXS9u-A8 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "-INaPfAW2fg",
+    "title": "Time Gal (JP Mega CD) - Longplay",
+    "channel": null,
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "sega-cd",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Mega CD port longplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=-INaPfAW2fg (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "CS8zgkCGxUU",
+    "title": "Time Gal ~1985 Taito Laserdisc~ Arcade gameplay",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "FunCade 64 arcade gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=CS8zgkCGxUU (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "timetraveler": [
+   {
+    "youtubeId": "qG-gIuIyndE",
+    "title": "Time Traveler 1991 - Full Playthrough (Mame 262)",
+    "channel": "Emu Gamer",
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full playthrough in MAME",
+    "source": "https://www.youtube.com/watch?v=qG-gIuIyndE (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "ZI6h0Sg73yw",
+    "title": "Rick Dyer/SEGA - Hologram Time Traveler (Full Playthrough via Singe)",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Full playthrough via Singe v2.00, 4K (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=ZI6h0Sg73yw (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "FCLT_qrdwoI",
+    "title": "Time Traveler Arcade Gameplay",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade gameplay overview (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=FCLT_qrdwoI (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "triad-stone": [
+   {
+    "youtubeId": "qSdfj5O-N1Q",
+    "title": "Triad Stone (LaserActive Mega LD, 1994) - Full Playthrough",
+    "channel": "LAPProject",
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "other",
+    "verified": true,
+    "embeddable": true,
+    "condition": "LaserActive home port, full playthrough",
+    "source": "https://www.youtube.com/watch?v=qSdfj5O-N1Q (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "dmjNkRx2P1w",
+    "title": "Triad Stone (LaserActive) gameplay 01",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "other",
+    "verified": false,
+    "embeddable": null,
+    "condition": "LaserActive port clip (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=dmjNkRx2P1w (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "typing-md2": [
+   {
+    "youtubeId": "58NTnV_qkCw",
+    "title": "Hypseus Singe (SDL2 Daphne) Mad Dog II: Typing Edition",
+    "channel": "DirtBag Xon",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Hypseus Singe window showing the Typing Edition running; completeness unknown",
+    "source": "https://www.youtube.com/watch?v=58NTnV_qkCw (found via WebSearch youtube.com, 2026-12-01)"
+   }
+  ],
+  "freedomfighter": [
+   {
+    "youtubeId": "VqISbBhxCQE",
+    "title": "Games that time forgot - Freedom Fighter (1987) via Daphne/Singe",
+    "channel": "Gaming Quarterly",
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Playthrough segment via Daphne/Singe with commentary",
+    "source": "https://www.youtube.com/watch?v=VqISbBhxCQE (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "SQofUqoHuBA",
+    "title": "Laserdisc Arcade Games (Freedom Fighter, Cliff Hanger & More)",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Stream archive, several games (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=SQofUqoHuBA (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "starblazers": [
+   {
+    "youtubeId": "4PvIa2pcTqw",
+    "title": "Star Blazers: Space Cruiser Yamato Arcade",
+    "channel": "Insert Coin",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Arcade gameplay",
+    "source": "https://www.youtube.com/watch?v=4PvIa2pcTqw (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "ontP4t0X0ps",
+    "title": "Space Battleship Yamato (Star Blazers) Animated Arcade Gameplay Footage (1985 Taito)",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade gameplay footage (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=ontP4t0X0ps (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "crime-patrol": [
+   {
+    "youtubeId": "FpAJo6IXevk",
+    "title": "Crime Patrol HD (Arcade) - Full Game Longplay",
+    "channel": "Game Saloon",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "HD arcade full longplay",
+    "source": "https://www.youtube.com/watch?v=FpAJo6IXevk (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "Es6b_-1UgRE",
+    "title": "Crime Patrol. [3DO - American Laser Games, Inc.]. (1994). Full Normal Play.",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "other",
+    "verified": false,
+    "embeddable": null,
+    "condition": "3DO version full play (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=Es6b_-1UgRE (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "crime-patrol-2": [
+   {
+    "youtubeId": "gyhCj8_uznQ",
+    "title": "Arcade Longplay [1124] Crime Patrol 2: Drug Wars (US)",
+    "channel": "World-of-Longplays",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "World of Longplays arcade longplay",
+    "source": "https://www.youtube.com/watch?v=gyhCj8_uznQ (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "2rDDmX-uTTw",
+    "title": "Drug Wars: Crime Patrol 2 HD (Arcade) - FMV Full Game Longplay",
+    "channel": null,
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "HD arcade full longplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=2rDDmX-uTTw (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "og7Oxvf2VcY",
+    "title": "Crime Patrol 2: Drug Wars (1993 Arcade) - Full Game Walkthrough",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Full game walkthrough (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=og7Oxvf2VcY (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "who-shot-johnny-rock": [
+   {
+    "youtubeId": "fyeWgxaTQqU",
+    "title": "Who Shot Johnny Rock? (Arcade) - 1CC Full Game Longplay 4K 60FPS",
+    "channel": "Game Saloon",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "1CC full longplay 4K60",
+    "source": "https://www.youtube.com/watch?v=fyeWgxaTQqU (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "gz9xmNa4tv0",
+    "title": "Arcade Longplay [1116] Who Shot Johnny Rock?",
+    "channel": null,
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "World of Longplays arcade longplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=gz9xmNa4tv0 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "Pdj2VQCoWUA",
+    "title": "Who Shot Johnny Rock? (DVD) Full Playthrough",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "dvd",
+    "verified": false,
+    "embeddable": null,
+    "condition": "DVD-ROM edition, with discussion (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=Pdj2VQCoWUA (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "last-bounty-hunter": [
+   {
+    "youtubeId": "TgLbHF8LDQg",
+    "title": "The Last Bounty Hunter 100% Arcade 1994 [HD]",
+    "channel": "LaTanaDiMrX",
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "HD arcade 100% run by Mr.X",
+    "source": "https://www.youtube.com/watch?v=TgLbHF8LDQg (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "HalyLNPmdSI",
+    "title": "The Last Bounty Hunter (Arcade) (Full Playthrough)",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Twitch broadcast full playthrough (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=HalyLNPmdSI (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "0XOG4OwAWSY",
+    "title": "The Last Bounty Hunter - American Laser Games - Arcade",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade playthrough (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=0XOG4OwAWSY (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "mad-dog-mccree": [
+   {
+    "youtubeId": "rEsDquxNdBs",
+    "title": "Arcade Longplay [1114] Mad Dog McCree",
+    "channel": "World-of-Longplays",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "World of Longplays arcade longplay",
+    "source": "https://www.youtube.com/watch?v=rEsDquxNdBs (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "xrDcWrGvTt8",
+    "title": "Mad Dog McCree (Arcade)【Longplay】",
+    "channel": null,
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade longplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=xrDcWrGvTt8 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "43g3aniD2Yc",
+    "title": "Mad Dog McCree - Full Game Walkthrough",
+    "channel": null,
+    "durationSec": 1863,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Full game walkthrough, ~31 min (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=43g3aniD2Yc (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "mad-dog-ii": [
+   {
+    "youtubeId": "8EuliF7Vy48",
+    "title": "Arcade Longplay [1119] Mad Dog II: The Lost Gold (US)",
+    "channel": "World-of-Longplays",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "World of Longplays arcade longplay",
+    "source": "https://www.youtube.com/watch?v=8EuliF7Vy48 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "hFVUP5LJk1s",
+    "title": "Mad Dog II: The Lost Gold 100% Arcade 1993 [HD]",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "HD arcade 100% run by Mr.X (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=hFVUP5LJk1s (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "3dRYSfUICVI",
+    "title": "Mad Dog II: The Lost Gold - Full Game Walkthrough",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Full game walkthrough (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=3dRYSfUICVI (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "space-pirates": [
+   {
+    "youtubeId": "wCZWRbYlcHI",
+    "title": "Space Pirates HD (Arcade) - FMV Full Game Longplay",
+    "channel": "Game Saloon",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "HD arcade full longplay",
+    "source": "https://www.youtube.com/watch?v=wCZWRbYlcHI (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "3TpG0kHl6LA",
+    "title": "SPACE PIRATES | 4K/60fps | ARCADE walkthrough longplay",
+    "channel": null,
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Complete 4K60 walkthrough on Singe 2.0 (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=3TpG0kHl6LA (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "Eq9reC7_rTA",
+    "title": "Space Pirates (4K) Playthrough | Arcade Singe 2.00",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "4K playthrough on Singe 2.00 (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=Eq9reC7_rTA (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "gallagher": [
+   {
+    "youtubeId": "6Y2l396Rkro",
+    "title": "Gallagher's Gallery (Arcade) - Full Game FMV Longplay",
+    "channel": "Game Saloon",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full game FMV longplay",
+    "source": "https://www.youtube.com/watch?v=6Y2l396Rkro (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "axbZ3XGiSEM",
+    "title": "Gallagher's gallery arcade gameplay 01",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Real arcade gameplay footage (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=axbZ3XGiSEM (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "fastdraw": [
+   {
+    "youtubeId": "qdj1qrV7R8k",
+    "title": "Fast Draw Showdown (1994) Arcade [All Difficulties & Bonus Duel] [Longplay]",
+    "channel": "Retro Rumble Classic Gaming Streaming",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "All difficulties plus bonus duel",
+    "source": "https://www.youtube.com/watch?v=qdj1qrV7R8k (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "MCGgiu8tmos",
+    "title": "Fast Draw Showdown Arcade",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade footage (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=MCGgiu8tmos (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "cops": [
+   {
+    "youtubeId": "yYUh5zRDYF4",
+    "title": "COPS Arcade (Atari, 1994) | Full Longplay on the NEW Hypseus Singe Port | 4K/60FPS",
+    "channel": "M0d3rn R3tr0 Gam3r",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full longplay on Hypseus",
+    "source": "https://www.youtube.com/watch?v=yYUh5zRDYF4 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "JtUw2YR1q3g",
+    "title": "\"Cops\" on Hypseus - Pre-Release Gameplay Demo",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Pre-release demo (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=JtUw2YR1q3g (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "platoon": [
+   {
+    "youtubeId": "xr_EfP4KKMA",
+    "title": "Platoon (4K) Playthrough | Fan Made FMV Game | Singe v2.00 2020",
+    "channel": "ReBRanded",
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "4K Singe v2.00 fan-made FMV playthrough; may be a different build than the Hypseus release",
+    "source": "https://www.youtube.com/watch?v=xr_EfP4KKMA (found via WebSearch youtube.com, 2026-12-01)"
+   },
+   {
+    "youtubeId": "whH3CZRCEjQ",
+    "title": "PLATOON - Fully working shooter for Hypseus! (Official Announcement)",
+    "channel": "Widge",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Announcement video with gameplay clips",
+    "source": "https://www.youtube.com/watch?v=whH3CZRCEjQ (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "marbvice": [
+   {
+    "youtubeId": "BJhq7h3LJGk",
+    "title": "Marbella Vice HD (Arcade) - FMV Full Game Longplay",
+    "channel": "Game Saloon",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "HD full game longplay",
+    "source": "https://www.youtube.com/watch?v=BJhq7h3LJGk (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "RO66VpR-pnM",
+    "title": "Marbella Vice - full gameplay - Hypseus Singe (English)",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "fan",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Full gameplay on Hypseus Singe, English audio (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=RO66VpR-pnM (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "6kNRLl4snQA",
+    "title": "Marbella Vice - The Ultimate Arcade Cop Adventure!",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Overview with gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=6kNRLl4snQA (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "tierras": [
+   {
+    "youtubeId": "nrmxyhV_XVw",
+    "title": "Tierras Salvajes (Picmatic) for Hypseus - complete unspliced playthrough with Sinden Lightgun",
+    "channel": "Widge",
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Complete unspliced run on Hypseus",
+    "source": "https://www.youtube.com/watch?v=nrmxyhV_XVw (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "rAmFEdT3Srg",
+    "title": "[3/3] Tierras Salvajes (1995) – Gameplay Completo Trilogía FMV",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Complete gameplay, Spanish (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=rAmFEdT3Srg (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "lmAEm1PyJjU",
+    "title": "Tierras Salvajes Arcade",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=lmAEm1PyJjU (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "captainpower": [
+   {
+    "youtubeId": "xrANqNf_sr4",
+    "title": "Captain Power VHS Game Simulator - Released for Hypseus!",
+    "channel": "Widge",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Release trailer with gameplay",
+    "source": "https://www.youtube.com/watch?v=xrANqNf_sr4 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "nmxLPFxkueU",
+    "title": "Captain Power - new Hypseus game announcement",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Announcement (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=nmxLPFxkueU (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "videodriver": [
+   {
+    "youtubeId": "bDKmT1yI1FI",
+    "title": "Recreating Sega's best known \"forgotten\" console - VIDEO DRIVER for Hypseus",
+    "channel": "Widge",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Developer showcase with gameplay",
+    "source": "https://www.youtube.com/watch?v=bDKmT1yI1FI (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "dl-tv": [],
+  "bd13": [
+   {
+    "youtubeId": "R7QOQn82rVk",
+    "title": "Brain Dead 13 | PS1 | Gameplay Walkthrough Longplay FULL GAME [4K60FPS UHD]",
+    "channel": "Kawaii Games",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "other",
+    "verified": true,
+    "embeddable": true,
+    "condition": "PS1 port full game, no commentary",
+    "source": "https://www.youtube.com/watch?v=R7QOQn82rVk (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "xJUXbCpTksM",
+    "title": "Longplay of Brain Dead 13",
+    "channel": null,
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "other",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Philips CD-i PAL version (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=xJUXbCpTksM (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "F3dVe6hNcXk",
+    "title": "Brain Dead 13 (PC) Playthrough - NintendoComplete",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "pc",
+    "verified": false,
+    "embeddable": null,
+    "condition": "PC version complete playthrough (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=F3dVe6hNcXk (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "fumaconspiracy": [],
+  "alteredcarbon": [],
+  "arcade-xperience-vol1": [],
+  "arcade-xperience-vol2": [],
+  "arcade-xperience-vol3": [],
+  "asterix": [
+   {
+    "youtubeId": "fuAO5hOGT4U",
+    "title": "Daphne Singe Asterix LaserDisc + Download",
+    "channel": "Nadim Musa",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Daphne/Singe Asterix demo with download link; extent of gameplay unknown",
+    "source": "https://www.youtube.com/watch?v=fuAO5hOGT4U (found via WebSearch youtube.com, 2026-12-01)"
+   }
+  ],
+  "astroboy": [],
+  "danmachi": [],
+  "f13": [
+   {
+    "youtubeId": "B-j8fF2hLXM",
+    "title": "Hypseus Singe (SDL2 Daphne) Friday the 13th",
+    "channel": "DirtBag Xon",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Hypseus Singe capture of the game; completeness unknown",
+    "source": "https://www.youtube.com/watch?v=B-j8fF2hLXM (found via WebSearch youtube.com, 2026-12-01)"
+   }
+  ],
+  "fire-and-ice": [
+   {
+    "youtubeId": "vVqDEOrc3ao",
+    "title": "Hypseus Singe (SDL2 Daphne) 32bit Full Overlay \"Fire and Ice\"",
+    "channel": "DirtBag Xon",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Hypseus Singe with full overlay; completeness unknown",
+    "source": "https://www.youtube.com/watch?v=vVqDEOrc3ao (found via WebSearch youtube.com, 2026-12-01)"
+   },
+   {
+    "youtubeId": "ysMKPv31Wkc",
+    "title": "RetroVideo-Bit 4 - Fire and Ice (Lasergame)",
+    "channel": "Retroedicola Videoludica Club",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Italian retro video segment on the Lasergame; may include commentary",
+    "source": "https://www.youtube.com/watch?v=ysMKPv31Wkc (found via WebSearch youtube.com, 2026-12-01)"
+   }
+  ],
+  "freddy": [
+   {
+    "youtubeId": "gtHl872e7YY",
+    "title": "Hypseus Singe (SDL2 Daphne) ...Better lock Your Door",
+    "channel": "DirtBag Xon",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Hypseus Singe capture; title suggests Freddy game, completeness unknown",
+    "source": "https://www.youtube.com/watch?v=gtHl872e7YY (found via WebSearch youtube.com, 2026-12-01)"
+   }
+  ],
+  "mononoke": [],
+  "secretofnimh": [],
+  "sonic-the-hedgehog-1996": [],
+  "starshiptroopers": [],
+  "suckerpunch": [
+   {
+    "youtubeId": "YAL0CC96vfc",
+    "title": "[02/23/24] PlayStation Classic: Hypseus Singe Daphne, Chantze's Stone, Bega's Battle, Sucker Punch",
+    "channel": "DemiGodX",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Multi-game PlayStation Classic showcase including Sucker Punch",
+    "source": "https://www.youtube.com/watch?v=YAL0CC96vfc (found via WebSearch youtube.com, 2026-12-01)"
+   }
+  ],
+  "sugar-rush": [],
+  "survival": [],
+  "titan-ae": [],
+  "tron": [],
+  "venus-wars": [],
+  "oeil-pour-oeil": [],
+  "mazinga": [],
+  "rick": [],
+  "minesweeper": [
+   {
+    "youtubeId": "Cl-GN9VxkOQ",
+    "title": "Minesweeper - New game for Hypseus Singe!",
+    "channel": "Widge",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Developer showcase of the game running in Hypseus Singe",
+    "source": "https://www.youtube.com/watch?v=Cl-GN9VxkOQ (found via WebSearch youtube.com, 2026-12-01)"
+   }
+  ],
+  "spacerocks": [
+   {
+    "youtubeId": "M7tNXWO_19A",
+    "title": "SPACE ROCKS! -- My new game for Hypseus Singe!",
+    "channel": "Widge",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "fan",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Developer showcase of the game running in Hypseus Singe",
+    "source": "https://www.youtube.com/watch?v=M7tNXWO_19A (found via WebSearch youtube.com, 2026-12-01)"
+   }
+  ],
+  "cracke": [],
+  "scrat": [],
+  "firefox": [
+   {
+    "youtubeId": "4ivJ7c_naPQ",
+    "title": "Firefox - Arcade Laserdisc (1984)",
+    "channel": "StrikerTC1",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Arcade laserdisc footage",
+    "source": "https://www.youtube.com/watch?v=4ivJ7c_naPQ (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "pKXVlMNeS2I",
+    "title": "Fire Fox ~1984 Atari laserdisc~ Arcade MAME firefox",
+    "channel": null,
+    "durationSec": null,
+    "kind": "attract",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "MAME attract/gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=pKXVlMNeS2I (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "cube-quest": [
+   {
+    "youtubeId": "naFZK2vpDc8",
+    "title": "Cube Quest [Arcade Longplay] (1983) Simutrek",
+    "channel": "hirudov",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full arcade longplay (version 01/04/84)",
+    "source": "https://www.youtube.com/watch?v=naFZK2vpDc8 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "xsfq2PXTxSA",
+    "title": "Arcade Laserdisc: Cube Quest (1983 Simutrek)",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Long playthrough, save state used (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=xsfq2PXTxSA (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "star-rider": [
+   {
+    "youtubeId": "WlB6pHLeS98",
+    "title": "Star Rider (1984) Arcade [Emulation Test, All Tracks, No Audio] [Longplay]",
+    "channel": "Retro Rumble Classic Gaming Streaming",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "All tracks, no audio, emulation",
+    "source": "https://www.youtube.com/watch?v=WlB6pHLeS98 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "soQbVEb3-TQ",
+    "title": "Star Rider Arcade Game!",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Described as complete playthrough on real cabinet (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=soQbVEb3-TQ (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "56rJWKDfflY",
+    "title": "Star Rider - Part 1",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Real cabinet, part 1 (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=56rJWKDfflY (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "laser-grand-prix": [
+   {
+    "youtubeId": "vBFHgz7Aaxc",
+    "title": "Recensione Taito laser Grand Prix Arcade",
+    "channel": "MegaRobbey Games & More",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Italian review with arcade footage",
+    "source": "https://www.youtube.com/watch?v=vBFHgz7Aaxc (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "MO_2_czR8BA",
+    "title": "\"Laser Grand Prix\" Full Laserdisc - 1983",
+    "channel": null,
+    "durationSec": null,
+    "kind": "documentary",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Laserdisc footage only, not gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=MO_2_czR8BA (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "attack-of-the-zolgear": [
+   {
+    "youtubeId": "XndvKW0fTnk",
+    "title": "Galaxian³: Attack of the Zolgear\\アタック オブ ザ ゾルギア (1994) Arcade [Full Clear] [Emulation Test]",
+    "channel": "Retro Rumble Classic Gaming Streaming",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full clear, 1080p upscaled MAME",
+    "source": "https://www.youtube.com/watch?v=XndvKW0fTnk (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "U5mIZxZXgZs",
+    "title": "GALAXIAN 3: ATTACK OF THE ZOLGEAR Full Game | All Routes",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Full game, all routes (MAMEGAL) (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=U5mIZxZXgZs (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "v-FaivjGsXA",
+    "title": "Galaxian 3 Attack of the Zolgear Arcade Playthrough (Vlog)",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Arcade playthrough vlog (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=v-FaivjGsXA (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "casino-strip": [
+   {
+    "youtubeId": "GCpAghHOXDs",
+    "title": "Casino Strip (Attract Movies) - Status Games (1984)",
+    "channel": "ldma",
+    "durationSec": null,
+    "kind": "attract",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Attract movies only",
+    "source": "https://www.youtube.com/watch?v=GCpAghHOXDs (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "quarter-horse": [
+   {
+    "youtubeId": "ftBq9Uqf_rU",
+    "title": "Quarter Horse Race 1",
+    "channel": "italiandoh",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Single race clip",
+    "source": "https://www.youtube.com/watch?v=ftBq9Uqf_rU (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "9Imd1acT2qc",
+    "title": "Quarter Horse (Electro Sport, 1986) Arcade Spielautomat",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Cabinet in action (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=9Imd1acT2qc (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "street-viper": [
+   {
+    "youtubeId": "el7JKSzMQt4",
+    "title": "\"Street Viper\" Full Laserdisc - 1993",
+    "channel": null,
+    "durationSec": null,
+    "kind": "documentary",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Laserdisc footage only, not gameplay (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=el7JKSzMQt4 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "7wSw_YtjA3M",
+    "title": "Street VIPER launch non singe pc port",
+    "channel": "pydaphne emulator dev and studio",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "pc",
+    "verified": true,
+    "embeddable": true,
+    "condition": "PC port launch demo",
+    "source": "https://www.youtube.com/watch?v=7wSw_YtjA3M (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "top-gear": [
+   {
+    "youtubeId": "_fkZ-5zkZsg",
+    "title": "Top Gear (Universal 1984) Laserdisc Video Clip",
+    "channel": "Klondike the Snowfox",
+    "durationSec": null,
+    "kind": "documentary",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Laserdisc video clip only, game is lost",
+    "source": "https://www.youtube.com/watch?v=_fkZ-5zkZsg (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "zorton-brothers": [
+   {
+    "youtubeId": "JxSAEQEeOi0",
+    "title": "Zorton Brothers arcade gameplay 01",
+    "channel": "italiandoh",
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Real cabinet footage, part 1",
+    "source": "https://www.youtube.com/watch?v=JxSAEQEeOi0 (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "iGncF1ureNY",
+    "title": "Zorton Brothers arcade gameplay 02",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Real cabinet footage, part 2 (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=iGncF1ureNY (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "C6cMRzvR26o",
+    "title": "Zorton Brothers arcade gameplay 03",
+    "channel": null,
+    "durationSec": null,
+    "kind": "partial",
+    "complete": false,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Real cabinet footage, part 3 (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=C6cMRzvR26o (found via Firecrawl web search, 2026-12-01)"
+   }
+  ],
+  "visionquest": [],
+  "project-dragoon": [
+   {
+    "youtubeId": "9RsQI9eUjIA",
+    "title": "Galaxian³: Project Dragoon (1990) Arcade [Full Clear Bad End] [Emulation Test]",
+    "channel": "Retro Rumble Classic Gaming Streaming",
+    "durationSec": null,
+    "kind": "longplay",
+    "complete": true,
+    "version": "arcade",
+    "verified": true,
+    "embeddable": true,
+    "condition": "Full clear, bad ending, emulation",
+    "source": "https://www.youtube.com/watch?v=9RsQI9eUjIA (found via Firecrawl web search, 2026-12-01)"
+   },
+   {
+    "youtubeId": "_lSGhG0gdxA",
+    "title": "Galaxian 3: Project Dragoon Full Playthrough | MAMEGAL WIP",
+    "channel": null,
+    "durationSec": null,
+    "kind": "playthrough",
+    "complete": true,
+    "version": "arcade",
+    "verified": false,
+    "embeddable": null,
+    "condition": "Full arcade playthrough on MAMEGAL (not verified; oEmbed check failed or skipped)",
+    "source": "https://www.youtube.com/watch?v=_lSGhG0gdxA (found via Firecrawl web search, 2026-12-01)"
+   }
+  ]
+ }
+}

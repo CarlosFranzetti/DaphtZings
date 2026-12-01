@@ -17,6 +17,10 @@ if (!existsSync(catalog)) {
 }
 cpSync(catalog, join(out, 'catalog.json'))
 
+// Optional curated gameplay videos (the Watch section works without it).
+const videos = join(srcData, 'videos.json')
+if (existsSync(videos)) cpSync(videos, join(out, 'videos.json'))
+
 const histDir = join(srcData, 'history')
 const ids = []
 if (existsSync(histDir)) {
