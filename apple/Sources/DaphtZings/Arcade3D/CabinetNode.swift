@@ -814,6 +814,40 @@ final class CabinetNode {
         lod25Geo.materials = [CabinetFactory.bodyDark, marqueeMat]
     }
 
+    /// Diagnostic text for snapshot mode: body elements and the material each one renders with.
+    func debugReport() -> String {
+        func desc(_ m: SCNMaterial) -> String {
+            func c(_ p: SCNMaterialProperty) -> String {
+                guard let v = p.contents else { return "nil" }
+                if let col = v as? NSColor, let r = col.usingColorSpace(.sRGB) {
+                    return String(format: "rgb(%.2f,%.2f,%.2f)", r.redComponent, r.greenComponent, r.blueComponent)
+                }
+                if v is CGImage || v is NSImage { return "image" }
+                if let n = v as? NSNumber { return "num(\(n))" }
+                return String(describing: type(of: v))
+            }
+            return "lm=\(m.lightingModel.rawValue) diff=\(c(m.diffuse))x\(m.diffuse.intensity) emis=\(c(m.emission))x\(m.emission.intensity) blend=\(m.blendMode.rawValue) dbl=\(m.isDoubleSided)"
+        }
+        var out = "cabinet \(game.id) style=\(style) detail=\(detail) scale=(\(root.scale.x),\(root.scale.y),\(root.scale.z))\n"
+        if let g = bodyNode.geometry {
+            out += "  body elements=\(g.elements.count) materials=\(g.materials.count) lods=\(g.levelsOfDetail?.count ?? 0)\n"
+            for (i, e) in g.elements.enumerated() {
+                let m = i < g.materials.count ? g.materials[i] : g.materials[i % max(1, g.materials.count)]
+                let slot = CabinetSlot(rawValue: i).map { "\($0)" } ?? "?"
+                out += "  [\(i) \(slot)] tris=\(e.primitiveCount) \(desc(m))\n"
+            }
+            for src in g.sources(for: .texcoord) { out += "  texcoord vectors=\(src.vectorCount)\n" }
+        }
+        root.enumerateChildNodes { n, _ in
+            if let g = n.geometry, let m = g.firstMaterial, m.emission.intensity > 0.3 || m.lightingModel == .constant {
+                let b = n.boundingBox
+                let size = (b.max.x - b.min.x) * (b.max.y - b.min.y)
+                if size > 0.05 { out += "  child '\(n.name ?? "-")' area=\(String(format: "%.2f", size)) \(desc(m))\n" }
+            }
+        }
+        return out
+    }
+
     private func buildTree() {
         let a = anchors
         root.name = game.id

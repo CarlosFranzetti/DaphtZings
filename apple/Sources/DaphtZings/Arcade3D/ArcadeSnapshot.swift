@@ -54,6 +54,7 @@ enum ArcadeSnapshotRunner {
                 }
             }
         }
+        for cab in arcade.cabinets.prefix(4) { print(cab.debugReport()) }
         NSApp.terminate(nil)
     }
 }
