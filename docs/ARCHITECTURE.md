@@ -198,7 +198,7 @@ public struct ImportService: Sendable {
 }
 
 // Assets.swift
-public struct GameAssets: Hashable, Sendable { public var boxart, marquee, snap, title, fanart, logo, bezel, previewVideo: URL? }
+public struct GameAssets: Hashable, Sendable { public var boxart, marquee, snap, title, fanart, logo, bezel, previewVideo, controlPanel, cabinet: URL? }  // init params all default nil; bezel = artwork/<id>/bezel.* else paths.bezels; controlPanel/cabinet = artwork/<id>/cpanel.*, cabinet.*
 public struct AssetResolver: Sendable {
   public init(paths: LibraryPaths)
   public func assets(for game: Game) -> GameAssets   // order: overrides → gamelist.xml → libretro thumbnails → bezels
@@ -270,3 +270,71 @@ public struct ScriptSync: Sendable {
 - `npm run build` → `dist/`. The prebuild script copies `../data/catalog.json` and `../data/history/*.md` into `public/data/`.
 - Routes (hash router): `/` flip view, `/list`, `/arcade`, `/game/:id`.
 - Vercel: root directory `web`, framework Vite, output `dist`.
+
+## 7. LaunchBox-style features (v0.2 contract)
+
+### 7.1 Core: metadata enrichment (`Sources/DaphtZingsCore/Library/`)
+```swift
+public struct GameMetadata: Codable, Hashable, Sendable {
+  public var source: String                 // "launchbox"
+  public var databaseID: Int?
+  public var name: String?
+  public var overview: String?              // shown in the Mac app only (personal library); never published to web
+  public var releaseDate: String?           // ISO "1983-06-19" or year
+  public var developer: String?; public var publisher: String?
+  public var genres: [String]
+  public var maxPlayers: Int?; public var cooperative: Bool?
+  public var communityRating: Double?; public var communityRatingCount: Int?   // 0–5
+  public var esrb: String?
+  public var wikipediaURL: URL?; public var videoURL: URL?
+  public var alternateNames: [String]
+  public init(source: String = "launchbox")
+}
+public enum MetadataStore {   // artwork/<id>/metadata.json
+  public static func load(gameID: String, paths: LibraryPaths) -> GameMetadata?
+  public static func save(_ m: GameMetadata, gameID: String, paths: LibraryPaths) throws
+}
+```
+The `ArtworkScraper` writes `metadata.json` from the LaunchBox index when it matches a game.
+
+### 7.2 Core: more media kinds
+New `ArtworkKind`s / files in `artwork/<id>/`: `box3d`, `banner`, `background`, `flyerback`, `circuit`, `controls` (controls information), and `gallery/NN.(png|jpg)` (up to 8 gameplay/title screenshots).
+`GameAssets` gains: `box3D, banner, background, flyerBack, circuitBoard, controlsInfo: URL?` and `gallery: [URL]` (init params default nil / []).
+
+### 7.3 Core: user library (`Sources/DaphtZingsCore/Library/UserLibrary.swift`)
+```swift
+public struct GameUserData: Codable, Hashable, Sendable {
+  public var favorite = false; public var completed = false; public var hidden = false
+  public var playCount = 0; public var lastPlayed: Date? = nil; public var totalPlaySeconds: Double = 0
+  public var userRating: Int? = nil   // 1–5
+  public var notes = ""
+  public init()
+}
+public enum SmartRule: Codable, Hashable, Sendable {
+  case category(GameCategory), genre(String), maker(String), decade(Int), engine(Engine)
+  case favorites, completed, recentlyPlayed(days: Int), mostPlayed(limit: Int), neverPlayed, playable, lightgun
+}
+public struct Playlist: Codable, Hashable, Sendable, Identifiable {
+  public var id: String; public var name: String; public var symbol: String   // SF Symbol name
+  public var gameIDs: [String]; public var smartRule: SmartRule?
+  public init(id: String, name: String, symbol: String, gameIDs: [String] = [], smartRule: SmartRule? = nil)
+  public var isSmart: Bool { get }
+}
+public final class UserLibraryStore: @unchecked Sendable {   // ~/Library/Application Support/DaphtZings/userlibrary.json
+  public init(directory: URL)
+  public func data(for gameID: String) -> GameUserData
+  public func update(_ gameID: String, _ mutate: (inout GameUserData) -> Void) throws
+  public func recordSession(gameID: String, start: Date, end: Date) throws   // playCount += 1, lastPlayed = end, totalPlaySeconds += …
+  public var playlists: [Playlist] { get }                 // smart defaults + user playlists
+  public func savePlaylist(_ p: Playlist) throws
+  public func deletePlaylist(id: String) throws
+  public func resolve(_ p: Playlist, games: [Game], installs: [String: GameInstall], metadata: (String) -> GameMetadata?) -> [Game]
+  public static func defaultSmartPlaylists() -> [Playlist]  // Favorites, Recently Played, Most Played, Playable Now, Light Gun, Laserdisc Originals, Fan-Made, Never Played
+}
+```
+
+### 7.4 App layer additions (AppModel)
+`userData(for:) -> GameUserData`, `toggleFavorite(_:)`, `setCompleted(_:_:)`, `setRating(_:_:)`, `setNotes(_:_:)`, `metadata(for:) -> GameMetadata?`, `playlists`, `selectedPlaylistID: String?` (nil = all games), and `play()` records a session when Hypseus exits. `launchingGame: Game?` drives the startup overlay.
+
+### 7.5 Big Box mode (`Sources/DaphtZings/BigBox/`)
+`struct BigBoxView: View { init(model: AppModel, onExit: @escaping () -> Void) }`: a fullscreen, controller-first TV interface. The app opens it in a borderless fullscreen window via **View → Big Box Mode** (⇧⌘F).
