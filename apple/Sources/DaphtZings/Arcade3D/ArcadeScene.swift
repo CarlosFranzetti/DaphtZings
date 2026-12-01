@@ -1276,6 +1276,18 @@ final class ArcadeScene {
             }
         }
 
+        // Exactly what watch mode frames: the glide spot and eye height for the first Arcade Originals cabinet.
+        if let a = aisle, let i = cabinetAisle.indices.first(where: { cabinetAisle[$0] == a }),
+           let w = watchSpot(for: cabinets[i]), let corners = screenCorners(of: cabinets[i]) {
+            let c = cabinets[i]
+            let mid = SCNVector3((corners[0].x + corners[2].x) / 2, (corners[0].y + corners[2].y) / 2,
+                                 (corners[0].z + corners[2].z) / 2)
+            let width = hypot(corners[1].x - corners[0].x, corners[1].z - corners[0].z)
+            let height = abs(corners[0].y - corners[3].y)
+            print("arcade-shots: watch \(c.game.id) spot=(\(w.spot.x), \(w.spot.y)) eye=\(w.eye) yaw=\(w.yaw) screen=\(String(format: "%.3f x %.3f m", width, height)) centre=(\(mid.x), \(mid.y), \(mid.z))")
+            plans.append(ShotPlan(name: "07-watch-spot", eye: SCNVector3(w.spot.x, w.eye, w.spot.y), target: mid))
+        }
+
         let poses = patrons.poses()
         if let p = poses.first {
             let front = p.heading
