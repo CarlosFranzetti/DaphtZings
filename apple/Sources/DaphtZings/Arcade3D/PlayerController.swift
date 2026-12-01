@@ -11,6 +11,8 @@ final class PlayerController {
         static let s: UInt16 = 1
         static let d: UInt16 = 2
         static let w: UInt16 = 13
+        static let q: UInt16 = 12
+        static let e: UInt16 = 14
         static let i: UInt16 = 34
         static let enter: UInt16 = 36
         static let keypadEnter: UInt16 = 76
@@ -25,13 +27,14 @@ final class PlayerController {
     static let radius: CGFloat = 0.28
     private let walkSpeed: CGFloat = 2.1
     private let runSpeed: CGFloat = 4.3
-    private let mouseSensitivity: CGFloat = 0.0022
+    private let dragSensitivity: CGFloat = 0.0035
 
     // Pose.
     private(set) var x: CGFloat = 0
     private(set) var z: CGFloat = -4
     private(set) var yaw: CGFloat = .pi
-    private(set) var pitch: CGFloat = 0
+    /// Camera pitch is fixed (about -4 degrees); only yaw ever changes. No roll.
+    let pitch: CGFloat = -0.07
 
     // Scene rig: playerNode (position) > yawNode (yaw) > cameraNode (pitch, eye height, bob).
     private let playerNode: SCNNode
@@ -45,12 +48,15 @@ final class PlayerController {
     // Input state.
     private var keys = Set<UInt16>()
     private var shiftDown = false
-    private var lookDX: CGFloat = 0
-    private var lookDY: CGFloat = 0
+    private var turnDX: CGFloat = 0
+    private var glidePath: [CGPoint] = []
+    private var glideStuck: CGFloat = 0
+    private var pendingYaw: CGFloat?
     private var padA = false
     private var padY = false
 
     // Motion.
+    private var turnVel: CGFloat = 0
     private var vx: CGFloat = 0
     private var vz: CGFloat = 0
     private var bobPhase: CGFloat = 0
@@ -76,7 +82,7 @@ final class PlayerController {
             x = layout.spawn.x
             z = layout.spawn.y
             yaw = layout.spawnYaw
-            pitch = 0
+            glidePath.removeAll()
             vx = 0
             vz = 0
         }
@@ -88,8 +94,9 @@ final class PlayerController {
     /// Returns true if the key was consumed.
     func keyDown(_ code: UInt16, isRepeat: Bool) -> Bool {
         switch code {
-        case Key.w, Key.a, Key.s, Key.d, Key.up, Key.down, Key.left, Key.right:
+        case Key.w, Key.a, Key.s, Key.d, Key.q, Key.e, Key.up, Key.down, Key.left, Key.right:
             keys.insert(code)
+            cancelGlide()
             return true
         case Key.enter, Key.keypadEnter:
             if !isRepeat { onPlay?() }
@@ -114,16 +121,31 @@ final class PlayerController {
         shiftDown = false
     }
 
-    func addLook(dx: CGFloat, dy: CGFloat) {
-        lookDX += dx
-        lookDY += dy
+    /// Horizontal mouse drag turns the view.
+    func addTurn(dx: CGFloat) {
+        turnDX += dx
+        if dx != 0 { pendingYaw = nil }
+    }
+
+    /// Glides the player along the given waypoints (used by the minimap and the aisle menu).
+    func glide(along path: [CGPoint], finalYaw: CGFloat? = nil) {
+        glidePath = path
+        glideStuck = 0
+        pendingYaw = finalYaw
+    }
+
+    var isGliding: Bool { !glidePath.isEmpty }
+
+    func cancelGlide() {
+        glidePath.removeAll()
+        pendingYaw = nil
     }
 
     // MARK: Gamepad
 
     private struct PadSample {
         var moveX: CGFloat = 0, moveY: CGFloat = 0
-        var lookX: CGFloat = 0, lookY: CGFloat = 0
+        var lookX: CGFloat = 0
         var run = false, a = false, y = false
     }
 
@@ -138,7 +160,6 @@ final class PlayerController {
             s.moveX = dz(pad.leftThumbstick.xAxis.value)
             s.moveY = dz(pad.leftThumbstick.yAxis.value)
             s.lookX = dz(pad.rightThumbstick.xAxis.value)
-            s.lookY = dz(pad.rightThumbstick.yAxis.value)
             s.run = pad.rightTrigger.value > 0.3 || (pad.leftThumbstickButton?.isPressed ?? false)
             s.a = pad.buttonA.isPressed
             s.y = pad.buttonY.isPressed
@@ -165,20 +186,23 @@ final class PlayerController {
         }
 
         // Look.
-        yaw -= lookDX * mouseSensitivity
-        pitch -= lookDY * mouseSensitivity
-        lookDX = 0
-        lookDY = 0
+        yaw -= turnDX * dragSensitivity
+        turnDX = 0
         var turn: CGFloat = 0
-        if keys.contains(Key.left) { turn += 1 }
-        if keys.contains(Key.right) { turn -= 1 }
-        yaw += turn * 1.9 * dt
-        if let pad {
-            yaw -= pad.lookX * 2.6 * dt
-            pitch += pad.lookY * 2.2 * dt
-        }
-        pitch = min(max(pitch, -1.25), 1.25)
+        if keys.contains(Key.left) || keys.contains(Key.q) { turn += 1 }
+        if keys.contains(Key.right) || keys.contains(Key.e) { turn -= 1 }
+        turnVel += (turn * 2.0 - turnVel) * (1 - exp(-10 * dt))
+        yaw += turnVel * dt
+        if let pad { yaw -= pad.lookX * 2.6 * dt }
         if yaw > .pi * 2 || yaw < -.pi * 2 { yaw = yaw.truncatingRemainder(dividingBy: .pi * 2) }
+
+        if glidePath.isEmpty, let fy = pendingYaw {
+            var diff = fy - yaw
+            while diff > .pi { diff -= .pi * 2 }
+            while diff < -.pi { diff += .pi * 2 }
+            yaw += diff * min(1, dt * 4)
+            if abs(diff) < 0.02 { pendingYaw = nil }
+        }
 
         // Movement intent in local space (forward, right).
         var forward: CGFloat = 0
@@ -201,8 +225,31 @@ final class PlayerController {
 
         let fx = -sin(yaw), fz = -cos(yaw)
         let rx = cos(yaw), rz = -sin(yaw)
-        let tx = (fx * forward + rx * strafe) * speed
-        let tz = (fz * forward + rz * strafe) * speed
+        var tx = (fx * forward + rx * strafe) * speed
+        var tz = (fz * forward + rz * strafe) * speed
+
+        // Minimap / menu glide: steer toward the next waypoint and turn to face the way we walk.
+        if let next = glidePath.first {
+            let dx = next.x - x, dz = next.y - z
+            let dist = (dx * dx + dz * dz).squareRoot()
+            let last = glidePath.count == 1
+            if dist < (last ? 0.2 : 0.5) {
+                glidePath.removeFirst()
+                glideStuck = 0
+            } else {
+                let sp = min(runSpeed * 0.85, max(0.8, dist * 2.2))
+                tx = dx / dist * sp
+                tz = dz / dist * sp
+                let want = atan2(-dx, -dz)
+                var diff = want - yaw
+                while diff > .pi { diff -= .pi * 2 }
+                while diff < -.pi { diff += .pi * 2 }
+                yaw += diff * min(1, dt * 5)
+                let planarSpeed = (vx * vx + vz * vz).squareRoot()
+                glideStuck = planarSpeed < 0.15 ? glideStuck + dt : 0
+                if glideStuck > 0.8 { glidePath.removeAll() }
+            }
+        }
         let k = 1 - exp(-12 * dt)
         vx += (tx - vx) * k
         vz += (tz - vz) * k

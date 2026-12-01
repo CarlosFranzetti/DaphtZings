@@ -171,27 +171,32 @@ extension NSColor {
 
 // MARK: - Layout (shared with the HUD mini map)
 
-struct ArcadeLayout {
-    struct Aisle {
-        var rect: CGRect          // x/z extents of the aisle
+struct ArcadeLayout: @unchecked Sendable {
+    struct Aisle: @unchecked Sendable {
+        var rect: CGRect          // x/z extents of the aisle bay
         var title: String
         var accent: NSColor
+        var entry: CGPoint        // lane point just inside the bay (x/z)
+        var yaw: CGFloat          // yaw that looks down the bay from its entry
     }
 
-    struct Dot {
+    struct Dot: @unchecked Sendable {
         var point: CGPoint        // x/z
         var accent: NSColor
     }
 
     var bounds: CGRect            // walkable x/z rectangle (z stored in y)
+    var concourse: CGRect
     var aisles: [Aisle]
     var dots: [Dot]
     var colliders: [CGRect]       // x/z AABBs (z stored in y)
     var spawn: CGPoint
     var spawnYaw: CGFloat
 
-    static let empty = ArcadeLayout(bounds: CGRect(x: -4, y: -9, width: 8, height: 14), aisles: [], dots: [],
-                                    colliders: [], spawn: CGPoint(x: 0, y: -4), spawnYaw: .pi)
+    static let empty = ArcadeLayout(bounds: CGRect(x: -20, y: 0, width: 40, height: 50),
+                                    concourse: CGRect(x: -3, y: 0, width: 6, height: 50),
+                                    aisles: [], dots: [], colliders: [],
+                                    spawn: CGPoint(x: 0, y: 1.5), spawnYaw: .pi)
 }
 
 // MARK: - Deterministic RNG
@@ -482,61 +487,165 @@ enum ArcadeArt {
         }
     }
 
-    // MARK: Cabinet side pattern (subtle chevron stripes in the category colour)
+    // MARK: Cabinet side: dark wood grain with a thin inlaid stripe in the category colour
 
     static func sidePattern(accent: NSColor) -> CGImage? {
         bitmap(256, 512) { ctx in
+            var rng = ArcadeRNG(seed: 0xB0A7 &+ UInt64(accent.redComponent * 255) &* 31)
             let rect = CGRect(x: 0, y: 0, width: 256, height: 512)
-            ctx.setFillColor(accent.arcadeScaled(0.20).cgColor)
+            ctx.setFillColor(CGColor(srgbRed: 0.20, green: 0.115, blue: 0.065, alpha: 1))
             ctx.fill(rect)
-            // Chevron bands.
-            for i in -2..<12 {
-                let y = CGFloat(i) * 52
-                ctx.move(to: CGPoint(x: 0, y: y))
-                ctx.addLine(to: CGPoint(x: 128, y: y + 42))
-                ctx.addLine(to: CGPoint(x: 256, y: y))
-                ctx.addLine(to: CGPoint(x: 256, y: y + 12))
-                ctx.addLine(to: CGPoint(x: 128, y: y + 54))
-                ctx.addLine(to: CGPoint(x: 0, y: y + 12))
-                ctx.closePath()
-                ctx.setFillColor(accent.withAlphaComponent(0.20).cgColor)
-                ctx.fillPath()
+            // Long grain streaks running vertically.
+            for _ in 0..<150 {
+                let x = rng.unit() * 256
+                let w = rng.range(0.8, 4.5)
+                let dark = rng.unit() > 0.45
+                ctx.setFillColor(dark ? CGColor(srgbRed: 0.08, green: 0.04, blue: 0.02, alpha: rng.range(0.12, 0.35))
+                                      : CGColor(srgbRed: 0.42, green: 0.26, blue: 0.14, alpha: rng.range(0.06, 0.18)))
+                // Slightly wavy: a few stacked segments.
+                var y: CGFloat = 0
+                var xx = x
+                while y < 512 {
+                    let h = rng.range(40, 120)
+                    ctx.fill(CGRect(x: xx, y: y, width: w, height: h))
+                    xx += rng.range(-1.2, 1.2)
+                    y += h
+                }
             }
-            // Darker kick area at the bottom, thin bright rails at the edges.
-            ctx.setFillColor(CGColor(gray: 0, alpha: 0.35))
-            ctx.fill(CGRect(x: 0, y: 0, width: 256, height: 70))
-            ctx.setFillColor(accent.withAlphaComponent(0.85).cgColor)
-            ctx.fill(CGRect(x: 0, y: 0, width: 5, height: 512))
-            ctx.fill(CGRect(x: 251, y: 0, width: 5, height: 512))
-            ctx.fill(CGRect(x: 0, y: 68, width: 256, height: 3))
-            // Scratches and edge wear.
-            var rng = ArcadeRNG(seed: 0xB0A7 &+ UInt64(accent.redComponent * 255))
-            for _ in 0..<46 {
+            // A few knots.
+            for _ in 0..<3 {
+                let cx = rng.unit() * 256, cy = rng.unit() * 512
+                for r in stride(from: CGFloat(16), to: 3, by: -4) {
+                    ctx.setStrokeColor(CGColor(srgbRed: 0.07, green: 0.035, blue: 0.02, alpha: 0.35))
+                    ctx.setLineWidth(1.2)
+                    ctx.strokeEllipse(in: CGRect(x: cx - r * 0.6, y: cy - r * 1.6, width: r * 1.2, height: r * 3.2))
+                }
+            }
+            // Inlaid accent stripes and a lighter edge.
+            ctx.setFillColor(accent.withAlphaComponent(0.9).cgColor)
+            ctx.fill(CGRect(x: 10, y: 0, width: 4, height: 512))
+            ctx.fill(CGRect(x: 242, y: 0, width: 4, height: 512))
+            ctx.setFillColor(accent.withAlphaComponent(0.55).cgColor)
+            ctx.fill(CGRect(x: 0, y: 66, width: 256, height: 3))
+            ctx.setFillColor(CGColor(gray: 0, alpha: 0.32))
+            ctx.fill(CGRect(x: 0, y: 0, width: 256, height: 64))
+            // Subtle scratches.
+            for _ in 0..<18 {
                 let x = rng.unit() * 256, y = rng.unit() * 512
-                let len = rng.range(10, 60), ang = rng.range(-1.2, 1.2)
+                let len = rng.range(10, 40), ang = rng.range(-1.2, 1.2)
                 ctx.saveGState()
                 ctx.translateBy(x: x, y: y)
                 ctx.rotate(by: ang)
-                ctx.setStrokeColor(CGColor(gray: rng.unit() > 0.4 ? 0.75 : 0.0, alpha: rng.range(0.10, 0.28)))
-                ctx.setLineWidth(rng.range(0.6, 1.4))
-                ctx.move(to: CGPoint(x: 0, y: 0))
+                ctx.setStrokeColor(CGColor(gray: 0.8, alpha: rng.range(0.05, 0.12)))
+                ctx.setLineWidth(0.8)
+                ctx.move(to: .zero)
                 ctx.addLine(to: CGPoint(x: len, y: 0))
                 ctx.strokePath()
                 ctx.restoreGState()
             }
-            ctx.setFillColor(CGColor(gray: 0.7, alpha: 0.18))
-            for _ in 0..<40 {
-                let t = rng.unit()
-                let x: CGFloat = rng.unit() > 0.5 ? 6 : 244
-                ctx.fill(CGRect(x: x, y: t * 512, width: rng.range(2, 6), height: rng.range(4, 18)))
-            }
-            // Grime pooling at the bottom.
+        }
+    }
+
+    // MARK: Brushed metal (control panels)
+
+    static func brushedMetal() -> CGImage? {
+        var rng = ArcadeRNG(seed: 0xB7054)
+        return bitmap(256, 128) { ctx in
             let cs = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
-            if let dg = CGGradient(colorsSpace: cs,
-                                   colors: [CGColor(gray: 0, alpha: 0.5), CGColor(gray: 0, alpha: 0)] as CFArray,
-                                   locations: [0, 1]) {
-                ctx.drawLinearGradient(dg, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 160), options: [])
+            if let g = CGGradient(colorsSpace: cs,
+                                  colors: [CGColor(gray: 0.50, alpha: 1), CGColor(gray: 0.36, alpha: 1), CGColor(gray: 0.46, alpha: 1)] as CFArray,
+                                  locations: [0, 0.5, 1]) {
+                ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: 128), end: CGPoint(x: 256, y: 0), options: [])
             }
+            for _ in 0..<420 {
+                let y = rng.unit() * 128
+                let x = rng.unit() * 256
+                let len = rng.range(40, 256)
+                ctx.setFillColor(CGColor(gray: rng.unit() > 0.5 ? 0.85 : 0.1, alpha: rng.range(0.03, 0.10)))
+                ctx.fill(CGRect(x: x - len / 2, y: y, width: len, height: 0.8))
+            }
+        }
+    }
+
+    // MARK: Concourse tile floor
+
+    static func tileFloor() -> CGImage? {
+        var rng = ArcadeRNG(seed: 0x711E)
+        return bitmap(256, 256) { ctx in
+            let tile: CGFloat = 64
+            for r in 0..<4 {
+                for c in 0..<4 {
+                    let light = (r + c) % 2 == 0
+                    let base: (CGFloat, CGFloat, CGFloat) = light ? (0.80, 0.76, 0.68) : (0.16, 0.30, 0.34)
+                    let v = rng.range(-0.025, 0.025)
+                    ctx.setFillColor(CGColor(srgbRed: base.0 + v, green: base.1 + v, blue: base.2 + v, alpha: 1))
+                    ctx.fill(CGRect(x: CGFloat(c) * tile, y: CGFloat(r) * tile, width: tile, height: tile))
+                }
+            }
+            ctx.setFillColor(CGColor(gray: 0.05, alpha: 0.9))
+            for i in 0...4 {
+                ctx.fill(CGRect(x: CGFloat(i) * tile - 1.5, y: 0, width: 3, height: 256))
+                ctx.fill(CGRect(x: 0, y: CGFloat(i) * tile - 1.5, width: 256, height: 3))
+            }
+            for _ in 0..<500 {
+                ctx.setFillColor(CGColor(gray: rng.unit() > 0.5 ? 1 : 0, alpha: rng.range(0.02, 0.06)))
+                ctx.fill(CGRect(x: rng.unit() * 256, y: rng.unit() * 256, width: 2, height: 2))
+            }
+        }
+    }
+
+    // MARK: Painted wall with a dado rail (4.2 m tall, tiles horizontally every 4 m)
+
+    static func paintedWall() -> CGImage? {
+        var rng = ArcadeRNG(seed: 0x9A117)
+        return bitmap(512, 512) { ctx in
+            let cs = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+            // Upper wall: warm plum paint with a soft vertical gradient.
+            if let g = CGGradient(colorsSpace: cs,
+                                  colors: [CGColor(srgbRed: 0.34, green: 0.22, blue: 0.42, alpha: 1),
+                                           CGColor(srgbRed: 0.46, green: 0.30, blue: 0.52, alpha: 1)] as CFArray,
+                                  locations: [0, 1]) {
+                ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: 512), end: CGPoint(x: 0, y: 130), options: [])
+            }
+            // Dado panel (below ~1.1 m): deep teal with panel mouldings.
+            let dado = CGRect(x: 0, y: 0, width: 512, height: 125)
+            ctx.setFillColor(CGColor(srgbRed: 0.10, green: 0.27, blue: 0.31, alpha: 1))
+            ctx.fill(dado)
+            ctx.setStrokeColor(CGColor(srgbRed: 0.05, green: 0.15, blue: 0.18, alpha: 1))
+            ctx.setLineWidth(3)
+            for i in 0..<4 {
+                ctx.stroke(CGRect(x: CGFloat(i) * 128 + 14, y: 14, width: 100, height: 92))
+            }
+            // Dado rail and skirting.
+            ctx.setFillColor(CGColor(srgbRed: 0.88, green: 0.84, blue: 0.74, alpha: 1))
+            ctx.fill(CGRect(x: 0, y: 125, width: 512, height: 10))
+            ctx.setFillColor(CGColor(srgbRed: 0.62, green: 0.58, blue: 0.5, alpha: 1))
+            ctx.fill(CGRect(x: 0, y: 135, width: 512, height: 3))
+            ctx.setFillColor(CGColor(srgbRed: 0.88, green: 0.84, blue: 0.74, alpha: 1))
+            ctx.fill(CGRect(x: 0, y: 0, width: 512, height: 9))
+            // Subtle grime: a few soft streaks and scuffs near the bottom.
+            for _ in 0..<26 {
+                let x = rng.unit() * 512, w = rng.range(2, 10), h = rng.range(40, 140)
+                ctx.setFillColor(CGColor(gray: 0, alpha: rng.range(0.03, 0.09)))
+                ctx.fill(CGRect(x: x, y: 512 - h - rng.range(0, 40), width: w, height: h))
+            }
+            for _ in 0..<900 {
+                ctx.setFillColor(CGColor(gray: rng.unit() > 0.5 ? 1 : 0, alpha: rng.range(0.015, 0.04)))
+                ctx.fill(CGRect(x: rng.unit() * 512, y: rng.unit() * 512, width: 2, height: 2))
+            }
+        }
+    }
+
+    // MARK: Soft dust mote
+
+    static func dustSprite() -> CGImage? {
+        bitmap(32, 32) { ctx in
+            let cs = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+            guard let g = CGGradient(colorsSpace: cs,
+                                     colors: [CGColor(gray: 1, alpha: 1), CGColor(gray: 1, alpha: 0)] as CFArray,
+                                     locations: [0, 1]) else { return }
+            ctx.drawRadialGradient(g, startCenter: CGPoint(x: 16, y: 16), startRadius: 0,
+                                   endCenter: CGPoint(x: 16, y: 16), endRadius: 16, options: [])
         }
     }
 

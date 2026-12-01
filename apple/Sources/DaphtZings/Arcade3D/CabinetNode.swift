@@ -78,9 +78,25 @@ enum CabinetFactory {
     }
 
     static let bodyDark = makeMaterial(NSColor(srgbRed: 0.055, green: 0.055, blue: 0.075, alpha: 1), specular: 0.25, shininess: 0.35)
-    static let panelMat = makeMaterial(NSColor(srgbRed: 0.09, green: 0.09, blue: 0.12, alpha: 1), specular: 0.4, shininess: 0.5)
+    static let panelMat: SCNMaterial = {
+        let m = SCNMaterial()
+        m.lightingModel = .physicallyBased
+        m.diffuse.contents = ArcadeArt.brushedMetal()
+        m.metalness.contents = 0.85
+        m.roughness.contents = 0.42
+        m.diffuse.wrapS = .repeat
+        m.diffuse.wrapT = .repeat
+        return m
+    }()
     static let chrome = makeMaterial(NSColor(white: 0.62, alpha: 1), specular: 0.95, shininess: 0.9)
-    static let bezelMat = makeMaterial(NSColor(srgbRed: 0.12, green: 0.12, blue: 0.15, alpha: 1), specular: 0.7, shininess: 0.7)
+    static let bezelMat: SCNMaterial = {
+        let m = SCNMaterial()
+        m.lightingModel = .physicallyBased
+        m.diffuse.contents = NSColor(srgbRed: 0.02, green: 0.02, blue: 0.025, alpha: 1)
+        m.metalness.contents = 0.15
+        m.roughness.contents = 0.12      // glossy black
+        return m
+    }()
     static let gunMat = makeMaterial(NSColor(srgbRed: 0.16, green: 0.17, blue: 0.20, alpha: 1), specular: 0.6, shininess: 0.6)
     static let redGloss = makeMaterial(NSColor(srgbRed: 0.85, green: 0.05, blue: 0.08, alpha: 1), specular: 0.9, shininess: 0.9)
     static let marqueeBack = glowMaterial(NSColor(srgbRed: 1.0, green: 0.94, blue: 0.82, alpha: 1), intensity: 0.7)
@@ -95,7 +111,7 @@ enum CabinetFactory {
         NSColor(srgbRed: 0.95, green: 0.95, blue: 1.0, alpha: 1)
     ].map { CabinetFactory.glowMaterial($0, intensity: 0.9) }
 
-    static let sideRoughness: CGImage? = ArcadeArt.roughnessMap(size: 128, base: 0.7, variation: 0.3, seed: 0x51DE)
+    static let sideRoughness: CGImage? = ArcadeArt.roughnessMap(size: 128, base: 0.5, variation: 0.15, seed: 0x51DE)
 
     // Floor light pool and baked contact shadow decals (shared geometry, no real lights).
     static let contactShadowGeometry: SCNGeometry = {
@@ -150,6 +166,9 @@ enum CabinetFactory {
     static let screenTemplate: SCNGeometry = curvedPlane(width: CabinetDim.screenW, height: CabinetDim.screenH, bulge: 0.012)
 
     /// Scanline + vignette + glare overlay; geometry and material are shared by every cabinet.
+    /// Shared scanline overlay material; the scene crawls its texture to give a CRT shimmer.
+    static var overlayMaterial: SCNMaterial? { overlayGeometry.firstMaterial }
+
     static let overlayGeometry: SCNGeometry = {
         let g = curvedPlane(width: CabinetDim.screenW, height: CabinetDim.screenH, bulge: 0.012)
         let m = SCNMaterial()
@@ -158,6 +177,7 @@ enum CabinetFactory {
         m.isDoubleSided = false
         m.blendMode = .alpha
         m.writesToDepthBuffer = false
+        m.diffuse.wrapT = .repeat
         g.firstMaterial = m
         return g
     }()
@@ -468,8 +488,8 @@ final class CabinetNode {
     private var videoPending = false
     private var currentScreenContents: Any?
 
-    private var baseEmission: CGFloat { isOff ? 0.04 : 0.5 }
-    private var focusEmission: CGFloat { 1.25 }
+    private var baseEmission: CGFloat { isOff ? 0.04 : 0.9 }
+    private var focusEmission: CGFloat { 1.6 }
     private(set) var needsTick = false
 
     var hasPreviewVideo: Bool { !isOff && assets?.previewVideo != nil }
@@ -519,8 +539,8 @@ final class CabinetNode {
         marqueeMat.lightingModel = .constant
         marqueeMat.diffuse.contents = accent.arcadeScaled(isOff ? 0.2 : 0.45)
         marqueeMat.emission.contents = accent.arcadeScaled(isOff ? 0.2 : 0.45)
-        marqueeMat.diffuse.intensity = isOff ? 0.2 : 0.75
-        marqueeMat.emission.intensity = isOff ? 0.04 : 0.5
+        marqueeMat.diffuse.intensity = isOff ? 0.2 : 0.9
+        marqueeMat.emission.intensity = isOff ? 0.04 : 0.9
         let mqGeo = SCNPlane(width: 0.62, height: 0.25)
         mqGeo.firstMaterial = marqueeMat
         let mq = SCNNode(geometry: mqGeo)

@@ -5,17 +5,15 @@ import DaphtZingsCore
 
 // MARK: - SCNView subclass (input, display link)
 
+/// Ground-plane controls only: drag left/right to turn, WASD/arrows/QE to move and turn. No mouse capture.
 @MainActor
 final class ArcadeSCNView: SCNView {
     weak var player: PlayerController?
     var onFrame: ((CGFloat) -> Void)?
-    var onCaptureChanged: ((Bool) -> Void)?
     var onTeardown: (() -> Void)?
 
-    private(set) var mouseCaptured = false
     private var displayLinkObject: CADisplayLink?
     private var lastStamp: CFTimeInterval = 0
-    private var resignObserver: NSObjectProtocol?
 
     override var acceptsFirstResponder: Bool { true }
     override func becomeFirstResponder() -> Bool { true }
@@ -28,29 +26,15 @@ final class ArcadeSCNView: SCNView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if let w = window {
-            w.acceptsMouseMovedEvents = true
+        if window != nil {
             DispatchQueue.main.async { [weak self] in
                 guard let self, let w = self.window else { return }
                 w.makeFirstResponder(self)
             }
             startLink()
-            if let token = resignObserver { NotificationCenter.default.removeObserver(token) }
-            resignObserver = NotificationCenter.default.addObserver(
-                forName: NSWindow.didResignKeyNotification, object: w, queue: .main
-            ) { [weak self] _ in
-                Task { @MainActor in
-                    self?.releaseMouse()
-                    self?.player?.releaseAllKeys()
-                }
-            }
         } else {
             stopLink()
-            releaseMouse()
-            if let token = resignObserver {
-                NotificationCenter.default.removeObserver(token)
-                resignObserver = nil
-            }
+            player?.releaseAllKeys()
         }
     }
 
@@ -77,69 +61,26 @@ final class ArcadeSCNView: SCNView {
 
     func shutdown() {
         stopLink()
-        releaseMouse()
         onTeardown?()
     }
 
-    // MARK: Mouse: drag to look, double-click to capture, Esc to release
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        for a in trackingAreas { removeTrackingArea(a) }
-        addTrackingArea(NSTrackingArea(rect: .zero,
-                                       options: [.mouseMoved, .activeInKeyWindow, .inVisibleRect],
-                                       owner: self, userInfo: nil))
-    }
+    // MARK: Mouse: click-drag left/right turns
 
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
-        if event.clickCount >= 2, !mouseCaptured { captureMouse() }
     }
 
     override func mouseDragged(with event: NSEvent) {
-        player?.addLook(dx: event.deltaX, dy: event.deltaY)
-    }
-
-    override func mouseMoved(with event: NSEvent) {
-        if mouseCaptured { player?.addLook(dx: event.deltaX, dy: event.deltaY) }
+        player?.addTurn(dx: event.deltaX)
     }
 
     override func rightMouseDragged(with event: NSEvent) {
-        player?.addLook(dx: event.deltaX, dy: event.deltaY)
-    }
-
-    func captureMouse() {
-        guard !mouseCaptured, window != nil else { return }
-        mouseCaptured = true
-        _ = CGAssociateMouseAndMouseCursorPosition(0)
-        NSCursor.hide()
-        if let w = window {
-            let screenRect = w.convertToScreen(convert(bounds, to: nil))
-            let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
-            CGWarpMouseCursorPosition(CGPoint(x: screenRect.midX, y: primaryHeight - screenRect.midY))
-        }
-        onCaptureChanged?(true)
-    }
-
-    func releaseMouse() {
-        guard mouseCaptured else { return }
-        mouseCaptured = false
-        _ = CGAssociateMouseAndMouseCursorPosition(1)
-        NSCursor.unhide()
-        onCaptureChanged?(false)
+        player?.addTurn(dx: event.deltaX)
     }
 
     // MARK: Keyboard
 
     override func keyDown(with event: NSEvent) {
-        if event.keyCode == PlayerController.Key.escape {
-            if mouseCaptured {
-                releaseMouse()
-            } else {
-                super.keyDown(with: event)
-            }
-            return
-        }
         if player?.keyDown(event.keyCode, isRepeat: event.isARepeat) != true {
             super.keyDown(with: event)
         }
@@ -155,6 +96,16 @@ final class ArcadeSCNView: SCNView {
         player?.setShift(event.modifierFlags.contains(.shift))
         super.flagsChanged(with: event)
     }
+}
+
+// MARK: - Minimap state (updated a few times a second, not every frame)
+
+@MainActor
+final class ArcadeMapState: ObservableObject {
+    @Published var x: CGFloat = 0
+    @Published var z: CGFloat = 0
+    @Published var yaw: CGFloat = .pi
+    @Published var patrons: [CGPoint] = []
 }
 
 // MARK: - Session (scene + controller + HUD state)
@@ -174,14 +125,16 @@ final class ArcadeSession: ObservableObject {
     let model: AppModel
     let arcade: ArcadeScene
     let player: PlayerController
+    let map = ArcadeMapState()
 
     @Published private(set) var focus: FocusInfo?
-    @Published private(set) var isCaptured = false
+    @Published private(set) var layout: ArcadeLayout
     @Published private(set) var quality: ArcadeQuality
 
     private weak var view: ArcadeSCNView?
     private var focusIndex: Int?
     private var streamClock: CGFloat = 1
+    private var mapClock: CGFloat = 1
 
     init(model: AppModel) {
         self.model = model
@@ -189,6 +142,7 @@ final class ArcadeSession: ObservableObject {
         quality = q
         let scene = ArcadeScene(games: model.games, quality: q)
         arcade = scene
+        layout = scene.layout
         player = PlayerController(playerNode: scene.playerNode, yawNode: scene.yawNode, cameraNode: scene.cameraNode)
         player.configure(layout: scene.layout, keepPosition: false)
         player.onPlay = { [weak self] in self?.playFocused() }
@@ -209,7 +163,6 @@ final class ArcadeSession: ObservableObject {
         v.audioListener = arcade.cameraNode
         v.player = player
         v.onFrame = { [weak self] dt in self?.frame(dt: dt) }
-        v.onCaptureChanged = { [weak self] c in self?.isCaptured = c }
         v.onTeardown = { [weak self] in self?.arcade.teardown() }
         view = v
         return v
@@ -242,6 +195,15 @@ final class ArcadeSession: ObservableObject {
         }
         arcade.tick(dt: dt, playerX: player.x, playerZ: player.z)
         SCNTransaction.commit()
+
+        mapClock += dt
+        if mapClock >= 0.08 {
+            mapClock = 0
+            map.x = player.x
+            map.z = player.z
+            map.yaw = player.yaw
+            map.patrons = arcade.patronPositions()
+        }
     }
 
     private func setFocus(_ idx: Int?) {
@@ -274,6 +236,7 @@ final class ArcadeSession: ObservableObject {
 
     func gamesChanged() {
         arcade.rebuild(games: model.games)
+        layout = arcade.layout
         player.configure(layout: arcade.layout, keepPosition: true)
         focusIndex = nil
         focus = nil
@@ -286,18 +249,29 @@ final class ArcadeSession: ObservableObject {
         refreshFocusCard()
     }
 
+    // MARK: Travel (minimap click, aisle menu)
+
+    func goTo(point: CGPoint) {
+        let path = arcade.route(from: CGPoint(x: player.x, y: player.z), to: point)
+        player.glide(along: path)
+    }
+
+    func goToAisle(_ index: Int) {
+        guard index >= 0, index < layout.aisles.count else { return }
+        let path = arcade.route(toAisle: index, from: CGPoint(x: player.x, y: player.z))
+        player.glide(along: path, finalYaw: layout.aisles[index].yaw)
+    }
+
     // MARK: Actions
 
     private func playFocused() {
         guard let c = arcade.focusedCabinet() else { return }
         model.play(c.game)
-        view?.releaseMouse()
     }
 
     private func infoFocused() {
         guard let c = arcade.focusedCabinet() else { return }
         model.showDetail(c.game)
-        view?.releaseMouse()
     }
 }
 
@@ -317,6 +291,77 @@ struct ArcadeSceneView: NSViewRepresentable {
     }
 }
 
+// MARK: - Minimap
+
+private struct ArcadeMinimap: View {
+    @ObservedObject var session: ArcadeSession
+    @ObservedObject var map: ArcadeMapState
+
+    private let width: CGFloat = 190
+
+    var body: some View {
+        let layout = session.layout
+        let b = layout.bounds
+        let scale = width / max(1, b.width)
+        let height = max(40, b.height * scale)
+
+        return Canvas { ctx, _ in
+            func pt(_ x: CGFloat, _ z: CGFloat) -> CGPoint {
+                CGPoint(x: (x - b.minX) * scale, y: (z - b.minY) * scale)
+            }
+            func rect(_ r: CGRect) -> CGRect {
+                CGRect(x: (r.minX - b.minX) * scale, y: (r.minY - b.minY) * scale, width: r.width * scale, height: r.height * scale)
+            }
+            // Plaza and concourse.
+            let plaza = CGRect(x: -9, y: 0, width: 18, height: layout.concourse.minY)
+            ctx.fill(Path(rect(plaza)), with: .color(.white.opacity(0.14)))
+            ctx.fill(Path(rect(layout.concourse)), with: .color(.white.opacity(0.18)))
+            // Aisles.
+            for a in layout.aisles {
+                ctx.fill(Path(rect(a.rect)), with: .color(Color(nsColor: a.accent).opacity(0.22)))
+                ctx.stroke(Path(rect(a.rect)), with: .color(Color(nsColor: a.accent).opacity(0.55)), lineWidth: 0.8)
+            }
+            // Cabinets.
+            for d in layout.dots {
+                let p = pt(d.point.x, d.point.y)
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - 1.4, y: p.y - 1.4, width: 2.8, height: 2.8)),
+                         with: .color(Color(nsColor: d.accent).opacity(0.9)))
+            }
+            // Patrons.
+            for pp in map.patrons {
+                let p = pt(pp.x, pp.y)
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - 1.2, y: p.y - 1.2, width: 2.4, height: 2.4)),
+                         with: .color(.white.opacity(0.55)))
+            }
+            // Player arrow: forward is (-sin yaw, -cos yaw) in x/z.
+            let c = pt(map.x, map.z)
+            let fx = -sin(map.yaw), fz = -cos(map.yaw)
+            let tip = CGPoint(x: c.x + fx * 7, y: c.y + fz * 7)
+            let left = CGPoint(x: c.x - fz * 3.5 - fx * 3, y: c.y + fx * 3.5 - fz * 3)
+            let right = CGPoint(x: c.x + fz * 3.5 - fx * 3, y: c.y - fx * 3.5 - fz * 3)
+            var arrow = Path()
+            arrow.move(to: tip)
+            arrow.addLine(to: left)
+            arrow.addLine(to: right)
+            arrow.closeSubpath()
+            ctx.fill(arrow, with: .color(.yellow))
+            ctx.stroke(arrow, with: .color(.black.opacity(0.7)), lineWidth: 0.8)
+        }
+        .frame(width: width, height: height)
+        .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(.white.opacity(0.25), lineWidth: 1))
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0).onEnded { value in
+                let x = b.minX + value.location.x / scale
+                let z = b.minY + value.location.y / scale
+                session.goTo(point: CGPoint(x: x, y: z))
+            }
+        )
+        .help("Click to walk there")
+    }
+}
+
 // MARK: - HUD
 
 private struct ArcadeHUD: View {
@@ -325,23 +370,26 @@ private struct ArcadeHUD: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(Color.white.opacity(session.focus == nil ? 0.55 : 0.95))
+                .fill(Color.white.opacity(session.focus == nil ? 0.5 : 0.95))
                 .frame(width: session.focus == nil ? 4 : 7, height: session.focus == nil ? 4 : 7)
                 .shadow(color: .black.opacity(0.6), radius: 2)
-                .animation(.easeOut(duration: 0.15), value: session.focus != nil)
                 .allowsHitTesting(false)
 
             VStack(spacing: 8) {
-                HStack {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        aisleMenu
+                        qualityMenu
+                    }
                     Spacer()
-                    qualityMenu
+                    ArcadeMinimap(session: session, map: session.map)
                 }
                 Spacer()
                 if let f = session.focus {
                     card(f)
                         .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
-                Text("WASD move · drag to look · double-click to capture · Shift run · Esc release mouse")
+                Text("W/S move · A/D strafe · drag or ←/→ or Q/E turn · Shift run")
                     .font(.system(size: 10.5, weight: .medium, design: .rounded))
                     .foregroundStyle(.white.opacity(0.6))
                     .shadow(color: .black.opacity(0.7), radius: 2)
@@ -350,6 +398,22 @@ private struct ArcadeHUD: View {
             .padding(14)
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: session.focus)
         }
+    }
+
+    private var aisleMenu: some View {
+        Menu {
+            ForEach(Array(session.layout.aisles.enumerated()), id: \.offset) { i, aisle in
+                Button(aisle.title) { session.goToAisle(i) }
+            }
+        } label: {
+            Label("Go to aisle", systemImage: "figure.walk")
+                .font(.system(size: 11, weight: .semibold))
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(.ultraThinMaterial, in: Capsule())
     }
 
     private var qualityMenu: some View {
