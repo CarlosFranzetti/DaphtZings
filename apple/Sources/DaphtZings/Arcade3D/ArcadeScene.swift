@@ -103,7 +103,7 @@ final class ArcadeScene {
         let amb = SCNLight()
         amb.type = .ambient
         amb.color = NSColor(srgbRed: 1.0, green: 0.93, blue: 0.86, alpha: 1)
-        amb.intensity = 180
+        amb.intensity = 95
         let ambNode = SCNNode()
         ambNode.light = amb
         scene.rootNode.addChildNode(ambNode)
@@ -111,7 +111,7 @@ final class ArcadeScene {
         let sun = SCNLight()
         sun.type = .directional
         sun.color = NSColor(srgbRed: 1.0, green: 0.96, blue: 0.9, alpha: 1)
-        sun.intensity = 156
+        sun.intensity = 70
         sun.castsShadow = false
         let sunNode = SCNNode()
         sunNode.light = sun
@@ -122,9 +122,10 @@ final class ArcadeScene {
             let l = SCNLight()
             l.type = .omni
             l.color = NSColor(srgbRed: 1.0, green: 0.88, blue: 0.75, alpha: 1)
-            l.intensity = 650
-            l.attenuationStartDistance = 1
-            l.attenuationEndDistance = 12
+            l.intensity = 420
+            l.attenuationStartDistance = 0.5
+            l.attenuationEndDistance = 10
+            l.attenuationFalloffExponent = 2
             l.castsShadow = false
             let n = SCNNode()
             n.light = l
@@ -1119,9 +1120,9 @@ final class ArcadeScene {
         dust.birthRate = 20
         dust.particleLifeSpan = 9
         dust.particleLifeSpanVariation = 3
-        dust.particleSize = 0.05
-        dust.particleSizeVariation = 0.025
-        dust.particleColor = NSColor(srgbRed: 1.0, green: 0.95, blue: 0.85, alpha: 0.5)
+        dust.particleSize = 0.022
+        dust.particleSizeVariation = 0.01
+        dust.particleColor = NSColor(srgbRed: 1.0, green: 0.95, blue: 0.85, alpha: 0.18)
         dust.particleVelocity = 0.05
         dust.particleVelocityVariation = 0.04
         dust.emittingDirection = SCNVector3(0.3, 0.15, 0.2)
@@ -1299,7 +1300,7 @@ final class ArcadeScene {
                     node.light?.color = aisles[ai].accent.arcadeMixed(with: NSColor(srgbRed: 1, green: 0.92, blue: 0.85, alpha: 1), 0.7)
                 }
                 let ti = aisles[ai].tube
-                intensity = 650 * (ti < tubeLevels.count ? tubeLevels[ti] : 1)
+                intensity = 420 * (ti < tubeLevels.count ? tubeLevels[ti] : 1)
             }
             let p = node.position
             node.position = SCNVector3(p.x + (tx - p.x) * k, 3.4, p.z + (tz - p.z) * k)

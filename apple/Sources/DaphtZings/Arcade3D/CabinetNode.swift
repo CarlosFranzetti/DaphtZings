@@ -145,7 +145,7 @@ enum CabinetFactory {
         let m = CategoryMaterials(
             side: side,
             edge: edge,
-            tmold: glowMaterial(accent, intensity: 1.7),
+            tmold: glowMaterial(accent, intensity: 1.25),
             door: makeMaterial(accent.arcadeScaled(0.14), specular: 0.35, shininess: 0.45)
         )
         categoryCache[category] = m
@@ -831,8 +831,21 @@ final class CabinetNode {
         }
     }
 
+    /// Caps palette brightness so pale artwork (white or pastel cabinets) can't blow out under the room lights.
+    private static func tamed(_ c: CabinetColors) -> CabinetColors {
+        func cap(_ rgb: CabinetRGB, _ limit: Double) -> CabinetRGB {
+            let luma = 0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b
+            return luma > limit ? rgb.scaled(limit / luma) : rgb
+        }
+        var out = c
+        out.primary = cap(c.primary, 0.55)
+        out.secondary = cap(c.secondary, 0.5)
+        return out
+    }
+
     /// Paints the side panels, T-moulding glow and kick plate with the original machine's colour scheme.
-    private func applyPalette(_ colors: CabinetColors) {
+    private func applyPalette(_ raw: CabinetColors) {
+        let colors = Self.tamed(raw)
         palette = colors
         let primary = colors.primary.nsColor
         let secondary = colors.secondary.nsColor
@@ -846,8 +859,12 @@ final class CabinetNode {
 
         // Normalise the glow colour so the T-moulding stays vivid whatever the artwork's brightness.
         let peak = max(colors.primary.r, max(colors.primary.g, colors.primary.b), 0.01)
-        let vivid = colors.primary.scaled(1 / peak).nsColor
-        let tmold = CabinetFactory.glowMaterial(vivid, intensity: 1.7)
+        let mx = max(colors.primary.r, max(colors.primary.g, colors.primary.b))
+        let mn = min(colors.primary.r, min(colors.primary.g, colors.primary.b))
+        let saturated = (mx - mn) / max(mx, 0.01) > 0.25
+        // Washed-out palettes (white/grey cabinets) keep the category accent for the trim glow.
+        let vivid = saturated ? colors.primary.scaled(1 / peak).nsColor : accent
+        let tmold = CabinetFactory.glowMaterial(vivid, intensity: 1.25)
         let kick = CabinetFactory.makeMaterial(secondary.arcadeScaled(0.30), specular: 0.35, shininess: 0.45)
 
         slotMaterials[CabinetSlot.side.rawValue] = side
