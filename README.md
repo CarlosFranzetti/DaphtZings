@@ -85,7 +85,7 @@ Deployed on Vercel with root directory `web/`. It's browse-only. **Play on Mac**
 
 | Where | Keys |
 |---|---|
-| Everywhere | ⌘1 Arcade · ⌘2 Flip · ⌘3 List · ⌘R Rescan · ⌘O Import · ⇧⌘S Sync fan games |
+| Everywhere | ⌘1 List · ⌘2 Arcade · ⌘3 Flip · ⌘R Rescan · ⌘O Import · ⇧⌘S Sync fan games |
 | Flip | ← → browse · Return play · I info |
 | 3D Arcade | WASD/arrows move · mouse look (click to capture, Esc to release) · Shift run · Return play · I info · gamepad supported |
 

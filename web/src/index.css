@@ -36,3 +36,7 @@ h1, h2, h3, .font-display { font-family: 'Rubik', 'Exo 2', system-ui, sans-serif
   .spin-slow, .fade-up { animation: none; }
   * { transition-duration: 0.01ms !important; }
 }
+
+@keyframes grain { 0%{background-position:0 0} 25%{background-position:-40px 22px} 50%{background-position:30px -50px} 75%{background-position:-60px -20px} 100%{background-position:10px 40px} }
+.grain { animation: grain .6s steps(4) infinite; }
+@media (prefers-reduced-motion: reduce) { .grain { animation: none; } }

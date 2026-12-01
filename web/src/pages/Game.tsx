@@ -45,7 +45,7 @@ export default function GamePage() {
 
   return (
     <article className="mx-auto max-w-6xl px-4 py-8" style={{ ['--accent' as string]: color }}>
-      <Link to="/list" className="text-sm text-zinc-400 hover:text-white">← Library</Link>
+      <Link to="/" className="text-sm text-zinc-400 hover:text-white">← Library</Link>
       <header className="mt-3 grid gap-6 md:grid-cols-2">
         <div className="overflow-hidden rounded-2xl" style={{ boxShadow: `0 0 60px -10px ${color}` }}>
           <Marquee game={g} className="aspect-video w-full" />

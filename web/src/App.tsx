@@ -15,9 +15,9 @@ export default function App() {
     <HashRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<Flip />} />
-          <Route path="list" element={<List />} />
+          <Route index element={<List />} />
           <Route path="arcade" element={<Suspense fallback={<Loading label="Loading arcade" />}><Arcade /></Suspense>} />
+          <Route path="flip" element={<Flip />} />
           <Route path="game/:id" element={<Suspense fallback={<Loading />}><GamePage /></Suspense>} />
           <Route path="about" element={<About />} />
           <Route path="*" element={<NotFound />} />

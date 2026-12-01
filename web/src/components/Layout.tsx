@@ -2,9 +2,9 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { Wordmark } from './Logo'
 
 const links = [
-  { to: '/', label: 'Flip', end: true },
-  { to: '/list', label: 'List' },
-  { to: '/arcade', label: '3D Arcade' },
+  { to: '/', label: 'List', end: true },
+  { to: '/arcade', label: 'Arcade' },
+  { to: '/flip', label: 'Flip' },
   { to: '/about', label: 'About' },
 ]
 
