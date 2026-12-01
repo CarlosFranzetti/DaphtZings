@@ -417,7 +417,9 @@ struct CabinetMeshBuilder {
         // bounding box so every primitive merges at its true size.
         var pos2 = pos
         var nrm2 = nrm
-        if count > 0 {
+        let parametric = g is SCNBox || g is SCNPlane || g is SCNCylinder || g is SCNTorus || g is SCNCapsule
+            || g is SCNCone || g is SCNTube || g is SCNSphere || g is SCNPyramid || g is SCNFloor
+        if parametric, count > 0 {
             var lo = SIMD3<Float>(repeating: .greatestFiniteMagnitude)
             var hi = SIMD3<Float>(repeating: -.greatestFiniteMagnitude)
             for i in 0..<count {
