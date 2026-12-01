@@ -1326,7 +1326,7 @@ final class ArcadeScene {
     func screenGlass(of c: CabinetNode) -> SCNNode? {
         var found: SCNNode?
         c.root.enumerateHierarchy { node, stop in
-            if node.renderingOrder == 14, node.geometry != nil {
+            if node.name == "screenGlass", node.geometry != nil {
                 found = node
                 stop.pointee = true
             }

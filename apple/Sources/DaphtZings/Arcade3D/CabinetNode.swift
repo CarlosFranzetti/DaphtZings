@@ -506,11 +506,25 @@ enum CabinetFactory {
         verts.reserveCapacity(count)
         norms.reserveCapacity(count)
         let data = vsrc.data
+        // SCNPlane's vertex source can hold template-size positions, so fit them to the requested size.
+        var minX = CGFloat.greatestFiniteMagnitude, maxX = -CGFloat.greatestFiniteMagnitude
+        var minY = CGFloat.greatestFiniteMagnitude, maxY = -CGFloat.greatestFiniteMagnitude
         data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             for i in 0..<count {
                 let base = vsrc.dataOffset + i * vsrc.dataStride
                 let x = CGFloat(raw.loadUnaligned(fromByteOffset: base, as: Float.self))
                 let y = CGFloat(raw.loadUnaligned(fromByteOffset: base + 4, as: Float.self))
+                minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+            }
+        }
+        let sx = maxX - minX > 1e-6 ? width / (maxX - minX) : 1
+        let sy = maxY - minY > 1e-6 ? height / (maxY - minY) : 1
+        let cx = (minX + maxX) / 2, cy = (minY + maxY) / 2
+        data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            for i in 0..<count {
+                let base = vsrc.dataOffset + i * vsrc.dataStride
+                let x = (CGFloat(raw.loadUnaligned(fromByteOffset: base, as: Float.self)) - cx) * sx
+                let y = (CGFloat(raw.loadUnaligned(fromByteOffset: base + 4, as: Float.self)) - cy) * sy
                 let ex = x / (width / 2)
                 let ey = y / (height / 2)
                 let z = bulge * (1 - 0.5 * (ex * ex + ey * ey))
@@ -945,6 +959,7 @@ final class CabinetNode {
             screenHolder.addChildNode(shadow)
         }
         let glass = SCNNode(geometry: CabinetFactory.glass(width: a.screenW, height: a.screenH))
+        glass.name = "screenGlass"
         glass.position = SCNVector3(0, 0, 0.0325)
         glass.renderingOrder = 14
         glass.castsShadow = false
