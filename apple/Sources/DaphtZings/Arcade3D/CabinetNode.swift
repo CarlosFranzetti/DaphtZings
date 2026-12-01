@@ -29,10 +29,11 @@ enum CabinetDim {
     static let marqueeY: CGFloat = 1.71
     static let marqueeFaceZ: CGFloat = 0.30
 
-    /// Side silhouette as (z, y) pairs. Original profile with a cantilevered marquee box.
+    /// Side silhouette as (z, y) pairs, counter-clockwise: recessed toe-kick, door, angled control panel
+    /// overhang, monitor recess and a cantilevered marquee header.
     static let profile: [(CGFloat, CGFloat)] = [
-        (-0.42, 0.00), (0.28, 0.00), (0.28, 0.80), (0.46, 0.88), (0.46, 0.93), (0.26, 1.02),
-        (0.18, 1.50), (0.30, 1.54), (0.30, 1.88), (-0.30, 1.88), (-0.42, 1.55)
+        (-0.42, 0.00), (0.22, 0.00), (0.22, 0.10), (0.28, 0.10), (0.28, 0.80), (0.46, 0.88), (0.46, 0.93),
+        (0.26, 1.02), (0.18, 1.50), (0.30, 1.54), (0.30, 1.88), (-0.30, 1.88), (-0.42, 1.55)
     ]
 }
 
@@ -42,6 +43,7 @@ enum CabinetDim {
 enum CabinetFactory {
     struct CategoryMaterials {
         let side: SCNMaterial
+        let paint: SCNMaterial
         let edge: SCNMaterial
         let tmold: SCNMaterial
         let door: SCNMaterial
@@ -69,18 +71,108 @@ enum CabinetFactory {
         return m
     }
 
-    static let bodyDark = makeMaterial(NSColor(srgbRed: 0.055, green: 0.055, blue: 0.075, alpha: 1), specular: 0.25, shininess: 0.35)
+    /// Mip-mapped, anisotropic sampling for any texture slot.
+    static func configureTexture(_ p: SCNMaterialProperty) {
+        p.mipFilter = .linear
+        p.minificationFilter = .linear
+        p.magnificationFilter = .linear
+        p.maxAnisotropy = 8
+        p.wrapS = .clamp
+        p.wrapT = .clamp
+    }
+
+    /// Plastic T-moulding: coloured, glossy, with only a faint self-glow (no flat neon slab).
+    private static var tmoldMats: [Int: SCNMaterial] = [:]
+    static func tmoldMaterial(_ color: NSColor) -> SCNMaterial {
+        let key = CabinetRGB(color).key
+        if let m = tmoldMats[key] { return m }
+        let m = SCNMaterial()
+        m.lightingModel = .physicallyBased
+        m.diffuse.contents = color.arcadeScaled(0.85)
+        m.emission.contents = color
+        m.emission.intensity = 0.6
+        m.roughness.contents = 0.28
+        m.metalness.contents = 0.0
+        tmoldMats[key] = m
+        return m
+    }
+
+    /// Printed or painted cabinet side: PBR with varnish roughness and an orange-peel normal map.
+    static func sideMaterial(diffuse: Any?) -> SCNMaterial {
+        let m = SCNMaterial()
+        m.lightingModel = .physicallyBased
+        m.diffuse.contents = diffuse
+        m.roughness.contents = sideRoughness
+        m.metalness.contents = 0.0
+        m.normal.contents = CabinetTextures.paintNormal
+        m.normal.intensity = 0.8
+        m.isDoubleSided = true
+        configureTexture(m.diffuse)
+        configureTexture(m.roughness)
+        configureTexture(m.normal)
+        return m
+    }
+
+    private static var paintedMats: [Int: SCNMaterial] = [:]
+    static func paintedMaterial(primary: CabinetRGB, secondary: CabinetRGB) -> SCNMaterial {
+        let key = primary.key << 12 | secondary.key
+        if let m = paintedMats[key] { return m }
+        let m = sideMaterial(diffuse: CabinetTextures.paintedSide(primary: primary, secondary: secondary))
+        paintedMats[key] = m
+        return m
+    }
+
+    private static var kickMats: [Int: SCNMaterial] = [:]
+    static func kickMaterial(_ color: NSColor) -> SCNMaterial {
+        let key = CabinetRGB(color).key
+        if let m = kickMats[key] { return m }
+        let m = makeMaterial(color.arcadeScaled(0.30), specular: 0.35, shininess: 0.45)
+        m.normal.contents = CabinetTextures.bodyNormal
+        m.normal.intensity = 0.4
+        kickMats[key] = m
+        return m
+    }
+
+    /// Per-cabinet kick plate with the logo and scuffs baked in.
+    static func texturedKick(_ image: CGImage) -> SCNMaterial {
+        let m = SCNMaterial()
+        m.lightingModel = .physicallyBased
+        m.diffuse.contents = image
+        m.roughness.contents = 0.5
+        m.metalness.contents = 0.2
+        m.normal.contents = CabinetTextures.bodyNormal
+        m.normal.intensity = 0.5
+        configureTexture(m.diffuse)
+        return m
+    }
+
+    static let bodyDark: SCNMaterial = {
+        let m = makeMaterial(NSColor(srgbRed: 0.055, green: 0.055, blue: 0.075, alpha: 1), specular: 0.25, shininess: 0.35)
+        m.roughness.contents = CabinetTextures.bodyRoughness
+        m.normal.contents = CabinetTextures.bodyNormal
+        m.normal.intensity = 0.45
+        return m
+    }()
     static let panelMat: SCNMaterial = {
         let m = SCNMaterial()
         m.lightingModel = .physicallyBased
         m.diffuse.contents = ArcadeArt.brushedMetal()
-        m.metalness.contents = 0.85
-        m.roughness.contents = 0.42
+        m.metalness.contents = 0.55
+        m.roughness.contents = 0.5
+        m.normal.contents = CabinetTextures.brushedNormal
+        m.normal.intensity = 0.5
         m.diffuse.wrapS = .repeat
         m.diffuse.wrapT = .repeat
         return m
     }()
-    static let chrome = makeMaterial(NSColor(white: 0.62, alpha: 1), specular: 0.95, shininess: 0.9)
+    static let chrome: SCNMaterial = {
+        let m = makeMaterial(NSColor(white: 0.62, alpha: 1), specular: 0.95, shininess: 0.9)
+        m.metalness.contents = 0.6
+        m.roughness.contents = CabinetTextures.metalRoughness
+        m.normal.contents = CabinetTextures.brushedNormal
+        m.normal.intensity = 0.5
+        return m
+    }()
     static let bezelMat: SCNMaterial = {
         let m = SCNMaterial()
         m.lightingModel = .physicallyBased
@@ -91,7 +183,7 @@ enum CabinetFactory {
     }()
     static let gunMat = makeMaterial(NSColor(srgbRed: 0.16, green: 0.17, blue: 0.20, alpha: 1), specular: 0.6, shininess: 0.6)
     static let redGloss = makeMaterial(NSColor(srgbRed: 0.85, green: 0.05, blue: 0.08, alpha: 1), specular: 0.9, shininess: 0.9)
-    static let marqueeBack = glowMaterial(NSColor(srgbRed: 1.0, green: 0.94, blue: 0.82, alpha: 1), intensity: 1.1)
+    static let marqueeBack = glowMaterial(NSColor(srgbRed: 1.0, green: 0.94, blue: 0.82, alpha: 1), intensity: 0.8)
     static let coinGlow = glowMaterial(NSColor(srgbRed: 1.0, green: 0.12, blue: 0.10, alpha: 1), intensity: 1.4)
     static let muzzleGlow = glowMaterial(NSColor(srgbRed: 1.0, green: 0.5, blue: 0.1, alpha: 1), intensity: 1.2)
 
@@ -104,6 +196,42 @@ enum CabinetFactory {
     ].map { CabinetFactory.glowMaterial($0, intensity: 0.9) }
 
     static let sideRoughness: CGImage? = ArcadeArt.roughnessMap(size: 128, base: 0.5, variation: 0.15, seed: 0x51DE)
+
+    // MARK: Texture orientation
+
+    /// True when texture coordinate v = 0 is the top row of an image on this SceneKit version.
+    /// Measured from SCNPlane, which always shows images upright.
+    static let flipV: Bool = {
+        let plane = SCNPlane(width: 1, height: 1)
+        guard let vs = plane.sources(for: .vertex).first, let ts = plane.sources(for: .texcoord).first,
+              let pos = CabinetFactory.readFloats(vs, comps: 3), let uvs = CabinetFactory.readFloats(ts, comps: 2),
+              vs.vectorCount == ts.vectorCount else { return false }
+        var topY = -Float.greatestFiniteMagnitude
+        var topV: Float = 1
+        for i in 0..<vs.vectorCount where pos[i * 3 + 1] > topY {
+            topY = pos[i * 3 + 1]
+            topV = uvs[i * 2 + 1]
+        }
+        return topV < 0.5
+    }()
+
+    private static func readFloats(_ src: SCNGeometrySource, comps: Int) -> [Float]? {
+        guard src.usesFloatComponents, src.bytesPerComponent == 4, src.componentsPerVector >= comps else { return nil }
+        let n = src.vectorCount
+        guard n > 0 else { return nil }
+        let data = src.data
+        let offset = src.dataOffset, stride = src.dataStride
+        guard data.count >= offset + (n - 1) * stride + comps * 4 else { return nil }
+        var out = [Float](repeating: 0, count: n * comps)
+        data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            for i in 0..<n {
+                for c in 0..<comps {
+                    out[i * comps + c] = raw.loadUnaligned(fromByteOffset: offset + i * stride + c * 4, as: Float.self)
+                }
+            }
+        }
+        return out
+    }
 
     // Floor light pool and baked contact shadow decals (shared geometry, no real lights).
     static let contactShadowGeometry: SCNGeometry = {
@@ -136,17 +264,15 @@ enum CabinetFactory {
     static func materials(for category: GameCategory) -> CategoryMaterials {
         if let m = categoryCache[category] { return m }
         let accent = ArcadePalette.nsColor(for: category)
-        let side = makeMaterial(accent.arcadeScaled(0.35), specular: 0.2, shininess: 0.25)
-        side.diffuse.contents = ArcadeArt.sidePattern(accent: accent)
-        side.roughness.contents = sideRoughness
-        side.isDoubleSided = true
+        let side = sideMaterial(diffuse: ArcadeArt.sidePattern(accent: accent))
         let edge = makeMaterial(accent.arcadeScaled(0.22), specular: 0.2, shininess: 0.25)
         edge.isDoubleSided = true
         let m = CategoryMaterials(
             side: side,
+            paint: side,
             edge: edge,
-            tmold: glowMaterial(accent, intensity: 1.25),
-            door: makeMaterial(accent.arcadeScaled(0.14), specular: 0.35, shininess: 0.45)
+            tmold: tmoldMaterial(accent),
+            door: kickMaterial(accent)
         )
         categoryCache[category] = m
         return m
@@ -214,7 +340,7 @@ enum CabinetFactory {
         return g
     }
 
-    /// Glass over the screen: additive fresnel reflection, high specular, no darkening.
+    /// Glass over the screen and marquee: additive fresnel reflection, high specular, no darkening.
     static let glassMaterial: SCNMaterial = {
         let m = SCNMaterial()
         m.lightingModel = .blinn
@@ -250,9 +376,11 @@ enum CabinetFactory {
         return g
     }
 
-    private static func decalMaterial(_ image: CGImage?, blend: SCNBlendMode = .alpha, intensity: CGFloat = 1) -> SCNMaterial {
+    /// Alpha decal. `lit` decals (scuffs, stickers, cracks) take part in the lighting; shadows and glows stay constant.
+    private static func decalMaterial(_ image: CGImage?, blend: SCNBlendMode = .alpha, intensity: CGFloat = 1,
+                                      lit: Bool = false) -> SCNMaterial {
         let m = SCNMaterial()
-        m.lightingModel = .constant
+        m.lightingModel = lit ? .lambert : .constant
         m.diffuse.contents = image
         m.diffuse.intensity = intensity
         m.diffuse.mipFilter = .linear
@@ -265,11 +393,25 @@ enum CabinetFactory {
     }
 
     static let innerShadowMaterial: SCNMaterial = decalMaterial(CabinetTextures.innerShadow)
-    static let stickerMaterial: SCNMaterial = {
-        let m = decalMaterial(CabinetTextures.coinSticker)
+
+    private static var stickerMats: [Int: SCNMaterial] = [:]
+    private static var noticeMats: [Int: SCNMaterial] = [:]
+
+    static func stickerMaterial(variant: Int) -> SCNMaterial {
+        if let m = stickerMats[variant] { return m }
+        let m = decalMaterial(CabinetTextures.sticker(variant), lit: true)
         m.writesToDepthBuffer = true
+        stickerMats[variant] = m
         return m
-    }()
+    }
+
+    static func noticeMaterial(variant: Int) -> SCNMaterial {
+        if let m = noticeMats[variant] { return m }
+        let m = decalMaterial(CabinetTextures.notice(variant), lit: true)
+        m.writesToDepthBuffer = true
+        noticeMats[variant] = m
+        return m
+    }
 
     private static var sideWearMats: [Int: SCNMaterial] = [:]
     private static var panelWearMats: [Int: SCNMaterial] = [:]
@@ -279,14 +421,14 @@ enum CabinetFactory {
 
     static func sideWearMaterial(_ variant: Int) -> SCNMaterial {
         if let m = sideWearMats[variant] { return m }
-        let m = decalMaterial(CabinetTextures.sideWear(variant), intensity: 0.9)
+        let m = decalMaterial(CabinetTextures.sideWear(variant), intensity: 0.9, lit: true)
         sideWearMats[variant] = m
         return m
     }
 
     static func panelWearMaterial(_ variant: Int) -> SCNMaterial {
         if let m = panelWearMats[variant] { return m }
-        let m = decalMaterial(CabinetTextures.panelWear(variant))
+        let m = decalMaterial(CabinetTextures.panelWear(variant), lit: true)
         panelWearMats[variant] = m
         return m
     }
@@ -300,7 +442,7 @@ enum CabinetFactory {
 
     static func crackMaterial(_ variant: Int) -> SCNMaterial {
         if let m = crackMats[variant] { return m }
-        let m = decalMaterial(CabinetTextures.crack(variant))
+        let m = decalMaterial(CabinetTextures.crack(variant), lit: true)
         crackMats[variant] = m
         return m
     }
@@ -457,6 +599,13 @@ final class CabinetNode {
         var flicker: Bool
         var marqueeBoost: CGFloat
         var flickerSeed: Double
+        var stickerSet: Int
+        var noticeOn: Bool
+        var noticeSet: Int
+        var noticeTilt: CGFloat
+        var sideFade: CGFloat
+        var kickWear: CGFloat
+        var wearLevel: CGFloat
 
         init(rng: inout ArcadeRNG, isOff: Bool) {
             wearVariant = Int(rng.unit() * 4) % 4
@@ -473,6 +622,16 @@ final class CabinetNode {
             flicker = !isOff && flickerRoll < 0.12
             marqueeBoost = rng.range(0.82, 1.2)
             flickerSeed = Double(rng.unit())
+            // Later additions: drawn after the original rolls so existing variation stays the same.
+            stickerSet = Int(rng.unit() * 5) % 5
+            noticeOn = rng.unit() < 0.55
+            noticeSet = Int(rng.unit() * 4) % 4
+            noticeTilt = rng.range(-0.09, 0.09)
+            let sideFadeRoll = rng.unit()
+            let sideFadeAmount = rng.range(0.12, 0.5)
+            sideFade = sideFadeRoll < 0.35 ? sideFadeAmount : 0.04
+            kickWear = rng.range(0.3, 1.0)
+            wearLevel = rng.range(0.55, 1.0)
         }
     }
 
@@ -481,13 +640,17 @@ final class CabinetNode {
     let isOff: Bool
     let accent: NSColor
     let root = SCNNode()
-    /// Per-game seeded proportions (applied as a non-uniform scale of the style's model).
+    /// Footprint factors used by the layout: `scaleX` is the machine width relative to `CabinetDim.halfWidth * 2`,
+    /// `scaleY` / `scaleZ` scale height and depth of the model (the node scale in y and z).
     let scaleX: CGFloat
     let scaleY: CGFloat
     let scaleZ: CGFloat
     /// Seeded 0...2 variant (cosmetic: wear and trim choices).
     let silhouette: Int
     let style: CabinetStyle
+    /// Real-world data for this machine (nil when data/cabinets.json is missing).
+    let plan: CabinetPlan
+    var spec: ResolvedCabinetSpec? { plan.spec }
 
     private(set) var detail: Detail = .far
     private(set) var assets: GameAssets?
@@ -505,6 +668,7 @@ final class CabinetNode {
     var frontDepth: CGFloat { anchors.frontZ * scaleZ }
 
     // Style, geometry and materials.
+    private let seed: UInt64
     private let anchors: CabinetAnchors
     private let proto: CabinetPrototype
     private let weather: Weathering
@@ -514,6 +678,11 @@ final class CabinetNode {
     private var slotMaterials: [SCNMaterial] = []
     private let marqueeMat = SCNMaterial()
     private let screenMat = SCNMaterial()
+    private var sideL: SCNMaterial
+    private var sideR: SCNMaterial
+    private var paintMat: SCNMaterial
+    private var kickMat: SCNMaterial
+    private var tmoldMat: SCNMaterial
 
     // Nodes.
     private let bodyNode = SCNNode()
@@ -521,7 +690,6 @@ final class CabinetNode {
     private let panelHolder = SCNNode()
     private var plateNode: SCNNode?
     private var nearNodes: [SCNNode] = []
-    private var decalNodes: [SCNNode] = []
     private var bezelNode: SCNNode?
     private var burnNode: SCNNode?
 
@@ -530,18 +698,23 @@ final class CabinetNode {
     private var nearLoaded = false
     private var marqueeToken = 0
     private var screenToken = 0
-    private var decalToken = 0
+    private var logoToken = 0
     private var bezelToken = 0
     private var paletteToken = 0
     private var panelArtToken = 0
+    private var sideArtToken = 0
+    private var sideArtRequested = 0      // 0 none, 1 low resolution, 2 high resolution
+    private var kickToken = 0
+    private var kickRequested = false
     private var focused = false
     private var video: ScreenVideo?
     private var videoPending = false
     private var currentScreenContents: Any?
     private var palette: CabinetColors?
 
-    private var baseEmission: CGFloat { isOff ? 0.04 : 1.25 * weather.marqueeBoost }
-    private var focusEmission: CGFloat { 2.2 * weather.marqueeBoost }
+    private var marqueeDiffuse: CGFloat { isOff ? 0.12 : 0.72 * weather.marqueeBoost }
+    private var baseEmission: CGFloat { isOff ? 0.02 : 0.42 * weather.marqueeBoost }
+    private var focusEmission: CGFloat { 1.0 * weather.marqueeBoost }
     private(set) var needsTick = false
 
     var hasPreviewVideo: Bool { !isOff && assets?.previewVideo != nil }
@@ -560,16 +733,19 @@ final class CabinetNode {
         var h: UInt64 = 0xcbf29ce484222325
         for b in game.id.utf8 { h = (h ^ UInt64(b)) &* 0x100000001b3 }
         var rng = ArcadeRNG(seed: h)
+        self.seed = h
 
-        let st = CabinetStyle.style(for: game)
-        let p = CabinetPrototype.shared(st)
-        self.style = st
+        self.silhouette = Int(rng.unit() * 3) % 3
+        let u1 = rng.unit(), u2 = rng.unit(), u3 = rng.unit()
+        let plan = CabinetPlan.make(game: game, u1: u1, u2: u2, u3: u3)
+        self.plan = plan
+        self.style = plan.style
+        let p = CabinetPrototype.shared(plan.variant)
         self.proto = p
         self.anchors = p.anchors
-        self.silhouette = Int(rng.unit() * 3) % 3
-        self.scaleX = rng.range(0.94, 1.07)
-        self.scaleY = rng.range(0.95, 1.06)
-        self.scaleZ = rng.range(0.96, 1.05)
+        self.scaleX = plan.layoutX
+        self.scaleY = plan.rootY
+        self.scaleZ = plan.rootZ
         self.weather = Weathering(rng: &rng, isOff: off)
 
         // Each cabinet copies the shared geometry (vertex data is shared) so it can own unique materials.
@@ -577,34 +753,45 @@ final class CabinetNode {
         self.lod12Geo = (p.lod12.copy() as? SCNGeometry) ?? p.lod12
         self.lod25Geo = (p.lod25.copy() as? SCNGeometry) ?? p.lod25
 
+        let mats = CabinetFactory.materials(for: game.category)
+        self.sideL = mats.side
+        self.sideR = mats.side
+        self.paintMat = mats.paint
+        self.kickMat = mats.door
+        self.tmoldMat = mats.tmold
+
         setupMaterials()
         buildTree()
     }
 
     private func configure(_ p: SCNMaterialProperty) {
-        p.mipFilter = .linear
-        p.minificationFilter = .linear
-        p.magnificationFilter = .linear
-        p.maxAnisotropy = 8
-        p.wrapS = .clamp
-        p.wrapT = .clamp
+        CabinetFactory.configureTexture(p)
     }
 
     private func setupMaterials() {
-        let mats = CabinetFactory.materials(for: game.category)
-
         marqueeMat.lightingModel = .constant
         marqueeMat.diffuse.contents = accent.arcadeScaled(isOff ? 0.2 : 0.45)
         marqueeMat.emission.contents = accent.arcadeScaled(isOff ? 0.2 : 0.45)
-        marqueeMat.diffuse.intensity = isOff ? 0.2 : 0.9 * weather.marqueeBoost
+        marqueeMat.diffuse.intensity = marqueeDiffuse
         marqueeMat.emission.intensity = baseEmission
         screenMat.lightingModel = .constant
         screenMat.diffuse.contents = screenOffColor
-        screenMat.diffuse.intensity = isOff ? 1 : 1.25       // screens are the main light sources
+        screenMat.diffuse.intensity = isOff ? 1 : 1.2        // screens are the main light sources
         configure(marqueeMat.diffuse)
         configure(marqueeMat.emission)
         configure(screenMat.diffuse)
 
+        rebuildSlotMaterials()
+        // Beyond 12 m: the real side profile as a solid prism + marquee + screen + side art.
+        // Beyond 25 m: the same prism in one dark element plus the marquee.
+        bodyGeo.levelsOfDetail = [
+            SCNLevelOfDetail(geometry: lod12Geo, worldSpaceDistance: 12),
+            SCNLevelOfDetail(geometry: lod25Geo, worldSpaceDistance: 25)
+        ]
+    }
+
+    /// Maps every body slot (and the level-of-detail elements) to this cabinet's current materials.
+    private func rebuildSlotMaterials() {
         slotMaterials = CabinetSlot.allCases.map { slot -> SCNMaterial in
             switch slot {
             case .dark: return CabinetFactory.bodyDark
@@ -612,28 +799,25 @@ final class CabinetNode {
             case .screen: return screenMat
             case .trim: return CabinetFactory.chrome
             case .panel: return CabinetFactory.panelMat
-            case .kick: return mats.door
-            case .side: return mats.side
-            case .tmold: return mats.tmold
+            case .kick: return kickMat
+            case .side: return sideL
+            case .sideR: return sideR
+            case .tmold: return tmoldMat
             case .frame: return CabinetFactory.bezelMat
             case .coin: return CabinetFactory.coinGlow
             case .backlight: return CabinetFactory.marqueeBack
+            case .paint: return paintMat
             }
         }
         bodyGeo.materials = slotMaterials
-        lod12Geo.materials = [CabinetFactory.bodyDark, marqueeMat, screenMat]
-        lod25Geo.materials = [CabinetFactory.bodyDark]
-        // Beyond 12 m: box + marquee + screen. Beyond 25 m: one box, one material.
-        bodyGeo.levelsOfDetail = [
-            SCNLevelOfDetail(geometry: lod12Geo, worldSpaceDistance: 12),
-            SCNLevelOfDetail(geometry: lod25Geo, worldSpaceDistance: 25)
-        ]
+        lod12Geo.materials = [CabinetFactory.bodyDark, marqueeMat, screenMat, sideL, sideR]
+        lod25Geo.materials = [CabinetFactory.bodyDark, marqueeMat]
     }
 
     private func buildTree() {
         let a = anchors
         root.name = game.id
-        root.scale = SCNVector3(scaleX, scaleY, scaleZ)
+        root.scale = SCNVector3(plan.rootX, plan.rootY, plan.rootZ)
 
         bodyNode.geometry = bodyGeo
         root.addChildNode(bodyNode)
@@ -653,19 +837,39 @@ final class CabinetNode {
             root.addChildNode(pool)
         }
 
-        // Shared controls (joystick, buttons, holstered guns, handlebars...).
+        // Shared controls (joystick, buttons, holstered guns, handlebars, yoke, wheel...).
         if let controls = proto.controls {
             let c = controls.clone()
             c.castsShadow = false
             root.addChildNode(c)
         }
 
-        // Coin door sticker.
-        let sticker = SCNNode(geometry: CabinetFactory.sharedPlane(key: "sticker", width: 0.09, height: 0.05,
-                                                                   material: CabinetFactory.stickerMaterial))
+        // Coin door price sticker, plus an optional notice stuck to the door.
+        let sv = weather.stickerSet
+        let sticker = SCNNode(geometry: CabinetFactory.sharedPlane(key: "sticker\(sv)", width: 0.09, height: 0.05,
+                                                                   material: CabinetFactory.stickerMaterial(variant: sv)))
         sticker.position = a.stickerPos
+        sticker.eulerAngles.z = weather.noticeTilt * 0.4
         sticker.castsShadow = false
         root.addChildNode(sticker)
+        if weather.noticeOn {
+            let nv = weather.noticeSet
+            let notice = SCNNode(geometry: CabinetFactory.sharedPlane(key: "notice\(nv)", width: 0.075, height: 0.042,
+                                                                      material: CabinetFactory.noticeMaterial(variant: nv)))
+            let nx = -min(0.22, a.frontWearSize.width / 2 - 0.06)
+            notice.position = SCNVector3(nx, a.frontWearCenter.y + 0.17, a.frontWearCenter.z + 0.0014)
+            notice.eulerAngles.z = weather.noticeTilt
+            notice.castsShadow = false
+            root.addChildNode(notice)
+        }
+
+        // Marquee glass: a faint fresnel reflection over the lit art.
+        let mglass = SCNNode(geometry: CabinetFactory.sharedPlane(key: "mglass", width: a.marqueeW, height: a.marqueeH,
+                                                                  material: CabinetFactory.glassMaterial))
+        mglass.position = SCNVector3(a.marqueeCenter.x, a.marqueeCenter.y, a.marqueeCenter.z + 0.0035)
+        mglass.renderingOrder = 14
+        mglass.castsShadow = false
+        root.addChildNode(mglass)
 
         // Screen stack: scanline overlay, inner-bezel shadow, glass.
         screenHolder.position = a.screenCenter
@@ -722,7 +926,7 @@ final class CabinetNode {
         root.position = SCNVector3(x, 0, z)
         root.eulerAngles.y = yaw
         // Rotated AABB of the local footprint.
-        let hw = anchors.halfWidth * scaleX
+        let hw = anchors.halfWidth * plan.rootX
         let bz = anchors.backZ * scaleZ
         let fz = anchors.frontZ * scaleZ
         let corners: [(CGFloat, CGFloat)] = [(-hw, bz), (hw, bz), (-hw, fz), (hw, fz)]
@@ -774,7 +978,7 @@ final class CabinetNode {
         let title = game.title, category = game.category
         let canvasW = 1024
         let canvasH = max(64, Int((1024 * anchors.marqueeH / anchors.marqueeW).rounded()))
-        if let url = assets?.marquee ?? assets?.logo {
+        if let url = assets?.marquee ?? assets?.banner ?? assets?.logo {
             let fade = Double(weather.marqueeFade)
             Task { [weak self] in
                 let img = await CabinetImageOps.fitted(url: url, canvasW: canvasW, canvasH: canvasH,
@@ -792,22 +996,39 @@ final class CabinetNode {
         }
         startFlicker()
         loadPalette()
+        loadKickArt()
     }
 
     private func unloadMarquee() {
         marqueeLoaded = false
         marqueeToken += 1
+        sideArtToken += 1
+        sideArtRequested = 0
+        kickToken += 1
+        kickRequested = false
         marqueeMat.removeAnimation(forKey: "flicker")
         let c = accent.arcadeScaled(isOff ? 0.2 : 0.45)
         setMarquee(c)
+        // Drop the per-cabinet art textures; the cached painted look stays.
+        if let colors = palette {
+            sideL = CabinetFactory.paintedMaterial(primary: colors.primary, secondary: colors.secondary)
+            sideR = sideL
+            kickMat = CabinetFactory.kickMaterial(colors.secondary.nsColor)
+        } else {
+            let mats = CabinetFactory.materials(for: game.category)
+            sideL = mats.side
+            sideR = mats.side
+            kickMat = mats.door
+        }
+        rebuildSlotMaterials()
     }
 
     /// A slow, occasional flicker on a few marquees; runs inside SceneKit, no per-frame code here.
     private func startFlicker() {
         guard weather.flicker, !isOff, !marqueeMat.animationKeys.contains("flicker") else { return }
-        let boost = Double(weather.marqueeBoost) * 0.9
+        let base = Double(marqueeDiffuse)
         let a = CAKeyframeAnimation(keyPath: "diffuse.intensity")
-        a.values = [1.0, 1.0, 0.45, 1.0, 0.8, 1.0, 1.0].map { NSNumber(value: $0 * boost) }
+        a.values = [1.0, 1.0, 0.45, 1.0, 0.8, 1.0, 1.0].map { NSNumber(value: $0 * base) }
         a.keyTimes = [0.0, 0.55, 0.57, 0.60, 0.63, 0.66, 1.0].map { NSNumber(value: $0) }
         a.duration = 6 + weather.flickerSeed * 5
         a.repeatCount = .infinity
@@ -843,37 +1064,81 @@ final class CabinetNode {
         return out
     }
 
-    /// Paints the side panels, T-moulding glow and kick plate with the original machine's colour scheme.
+    /// The downloaded art printed on the side panels (aspect-filled into the side zone).
+    private var sideArtURL: URL? {
+        assets?.boxart ?? assets?.fanart ?? assets?.flyerBack ?? assets?.banner ?? assets?.background
+    }
+
+    /// Paints the side panels, T-moulding and kick plate with the original machine's colour scheme.
     private func applyPalette(_ raw: CabinetColors) {
         let colors = Self.tamed(raw)
         palette = colors
-        let primary = colors.primary.nsColor
-        let secondary = colors.secondary.nsColor
-        let side = CabinetFactory.makeMaterial(primary.arcadeScaled(0.5), specular: 0.2, shininess: 0.3)
-        side.diffuse.contents = CabinetTextures.paintedSide(primary: colors.primary, secondary: colors.secondary)
-        side.roughness.contents = CabinetFactory.sideRoughness
-        side.isDoubleSided = true
-        configure(side.diffuse)
-        side.diffuse.wrapS = .repeat
-        side.diffuse.wrapT = .repeat
+        paintMat = CabinetFactory.paintedMaterial(primary: colors.primary, secondary: colors.secondary)
+        if sideArtRequested == 0 {
+            sideL = paintMat
+            sideR = paintMat
+        }
 
         // Normalise the glow colour so the T-moulding stays vivid whatever the artwork's brightness.
         let peak = max(colors.primary.r, max(colors.primary.g, colors.primary.b), 0.01)
         let mx = max(colors.primary.r, max(colors.primary.g, colors.primary.b))
         let mn = min(colors.primary.r, min(colors.primary.g, colors.primary.b))
         let saturated = (mx - mn) / max(mx, 0.01) > 0.25
-        // Washed-out palettes (white/grey cabinets) keep the category accent for the trim glow.
+        // Washed-out palettes (white/grey cabinets) keep the category accent for the trim.
         let vivid = saturated ? colors.primary.scaled(1 / peak).nsColor : accent
-        let tmold = CabinetFactory.glowMaterial(vivid, intensity: 1.25)
-        let kick = CabinetFactory.makeMaterial(secondary.arcadeScaled(0.30), specular: 0.35, shininess: 0.45)
+        tmoldMat = CabinetFactory.tmoldMaterial(vivid)
+        if !kickRequested {
+            kickMat = CabinetFactory.kickMaterial(colors.secondary.nsColor)
+        }
+        rebuildSlotMaterials()
 
-        slotMaterials[CabinetSlot.side.rawValue] = side
-        slotMaterials[CabinetSlot.tmold.rawValue] = tmold
-        slotMaterials[CabinetSlot.kick.rawValue] = kick
-        bodyGeo.materials = slotMaterials
+        loadSideArt(hi: nearLoaded)
+        loadKickArt()
 
         // Re-tint the panel glow decal and procedural bezel if they are already up.
         if nearLoaded { refreshPalettedNearDecals() }
+    }
+
+    private func loadSideArt(hi: Bool) {
+        guard marqueeLoaded, let colors = palette, let url = sideArtURL else { return }
+        let want = hi ? 2 : 1
+        guard sideArtRequested < want else { return }
+        sideArtRequested = want
+        sideArtToken += 1
+        let token = sideArtToken
+        let w = hi ? 512 : 256, h = hi ? 1024 : 512
+        let fade = Double(weather.sideFade), wear = Double(weather.wearLevel)
+        let seed = self.seed
+        Task { [weak self] in
+            let result = await CabinetImageOps.sideArt(artURL: url, primary: colors.primary, secondary: colors.secondary,
+                                                       seed: seed, fade: fade, wear: wear, width: w, height: h)
+            guard let self, token == self.sideArtToken, self.marqueeLoaded, let result else { return }
+            self.sideL = CabinetFactory.sideMaterial(diffuse: result.left)
+            self.sideR = CabinetFactory.sideMaterial(diffuse: result.right)
+            self.rebuildSlotMaterials()
+        }
+    }
+
+    /// Kick plate with the logo (or the title) and scuffs baked in. Works with or without a palette.
+    private func loadKickArt() {
+        guard marqueeLoaded, !kickRequested else { return }
+        let colors = palette ?? CabinetColors(primary: CabinetRGB(accent.arcadeScaled(0.8)),
+                                              secondary: CabinetRGB(accent.arcadeScaled(0.5)), source: "")
+        kickRequested = true
+        kickToken += 1
+        let token = kickToken
+        let logo = assets?.logo
+        let title = game.title
+        let wear = Double(weather.kickWear)
+        let seed = self.seed
+        Task { [weak self] in
+            let img = await CabinetImageOps.kickTexture(logoURL: logo, title: title, primary: colors.primary,
+                                                        secondary: colors.secondary, seed: seed, wear: wear,
+                                                        width: 1024, height: 176)
+            guard let self, token == self.kickToken, self.marqueeLoaded, let img else { return }
+            self.kickMat = CabinetFactory.texturedKick(img.image)
+            self.rebuildSlotMaterials()
+        }
     }
 
     // MARK: Near detail
@@ -926,17 +1191,8 @@ final class CabinetNode {
 
         addWeathering()
         loadControlPanelArt()
-
-        // Large subtle side decals from fan art (only when real fan art exists).
-        if let url = assets?.fanart {
-            decalToken += 1
-            let token = decalToken
-            Task { [weak self] in
-                guard let img = await ArcadeImageLoader.thumbnail(url: url, maxPixel: 1024) else { return }
-                guard let self, token == self.decalToken, self.nearLoaded else { return }
-                self.addDecals(image: img.image)
-            }
-        }
+        loadDoorLogo()
+        loadSideArt(hi: true)
     }
 
     private func addNear(_ node: SCNNode, to parent: SCNNode) {
@@ -959,6 +1215,7 @@ final class CabinetNode {
             n.position = SCNVector3(sx * (a.sideX + 0.0016), a.sideWearCenter.y, a.sideWearCenter.x)
             n.eulerAngles.y = sx > 0 ? CGFloat.pi / 2 : -CGFloat.pi / 2
             n.renderingOrder = 3
+            n.opacity = weather.wearLevel
             addNear(n, to: root)
         }
 
@@ -977,6 +1234,7 @@ final class CabinetNode {
             wear.position = SCNVector3(0, top + 0.0007, 0)
             wear.eulerAngles.x = -CGFloat.pi / 2
             wear.renderingOrder = 4
+            wear.opacity = weather.wearLevel
             addNear(wear, to: panelHolder)
 
             if !isOff {
@@ -991,7 +1249,7 @@ final class CabinetNode {
                 addNear(glow, to: panelHolder)
             }
 
-            if weather.missingButton, style == .classicUpright, let spot = a.buttonSpots.first {
+            if weather.missingButton, plan.variant.controls == .joystick, let spot = a.buttonSpots.first {
                 let hole = SCNNode(geometry: CabinetFactory.missingButtonGeometry)
                 hole.position = SCNVector3(spot.x, top + 0.008, spot.y)
                 addNear(hole, to: panelHolder)
@@ -1082,18 +1340,34 @@ final class CabinetNode {
         applyBezel(image: img, hole: ArcadeArt.proceduralBezelHole)
     }
 
-    /// Alpha overlay plane just in front of the CRT, scaled so the transparent hole lines up with the screen.
+    /// Alpha overlay plane just in front of the CRT. The art is cropped to the bezel area of the cabinet
+    /// (around the screen hole) so it never spills over the cabinet sides.
     private func applyBezel(image: CGImage, hole: CGRect) {
         bezelNode?.removeFromParentNode()
         let a = anchors
         let hw = max(0.6, hole.width), hh = max(0.6, hole.height)
-        let pw = a.screenW / hw, ph = a.screenH / hh
-        let geo = SCNPlane(width: pw, height: ph)
+        let pw = a.screenW / hw, ph = a.screenH / hh               // plane size that would show the whole image
+        let cx = hole.midX, cy = hole.midY
+        let ex = min(0.5, a.frameW / 2 / pw), ey = min(0.5, a.frameH / 2 / ph)
+        let x0 = max(0, cx - ex), x1 = min(1, cx + ex)
+        let y0 = max(0, cy - ey), y1 = min(1, cy + ey)
+        guard x1 - x0 > 0.2, y1 - y0 > 0.2 else { return }
+        let iw = CGFloat(image.width), ih = CGFloat(image.height)
+        let cropRect = CGRect(x: (x0 * iw).rounded(.down), y: ((1 - y1) * ih).rounded(.down),
+                              width: ((x1 - x0) * iw).rounded(.up), height: ((y1 - y0) * ih).rounded(.up))
+        let shown = image.cropping(to: cropRect) ?? image
+        let usedWindow = shown !== image
+        let wx = usedWindow ? (x0 + x1) / 2 : 0.5
+        let wy = usedWindow ? (y0 + y1) / 2 : 0.5
+        let planeW = usedWindow ? (x1 - x0) * pw : pw
+        let planeH = usedWindow ? (y1 - y0) * ph : ph
+
+        let geo = SCNPlane(width: planeW, height: planeH)
         let m = SCNMaterial()
         m.lightingModel = .lambert
-        m.diffuse.contents = image
-        m.emission.contents = image
-        m.emission.intensity = 0.12
+        m.diffuse.contents = shown
+        m.emission.contents = shown
+        m.emission.intensity = 0.10
         m.transparencyMode = .aOne
         m.blendMode = .alpha
         m.writesToDepthBuffer = false
@@ -1102,7 +1376,7 @@ final class CabinetNode {
         geo.firstMaterial = m
         CabinetFactory.hideLOD(geo)
         let n = SCNNode(geometry: geo)
-        n.position = SCNVector3((0.5 - hole.midX) * pw, (0.5 - hole.midY) * ph, 0.0305)
+        n.position = SCNVector3((wx - cx) * pw, (wy - cy) * ph, 0.0305)
         n.renderingOrder = 12
         n.castsShadow = false
         screenHolder.addChildNode(n)
@@ -1127,7 +1401,7 @@ final class CabinetNode {
             m.lightingModel = .lambert
             m.diffuse.contents = img.image
             m.emission.contents = img.image
-            m.emission.intensity = 0.10
+            m.emission.intensity = 0.06
             m.transparencyMode = .aOne
             m.blendMode = .alpha
             m.writesToDepthBuffer = false
@@ -1143,49 +1417,46 @@ final class CabinetNode {
         }
     }
 
-    // MARK: Side decals
+    // MARK: Door logo decal
 
-    private func addDecals(image: CGImage) {
-        removeDecals()
-        let m = SCNMaterial()
-        m.lightingModel = .constant
-        m.diffuse.contents = image
-        m.diffuse.intensity = isOff ? 0.2 : 0.7
-        m.transparency = 0.55            // subtle
-        m.blendMode = .alpha
-        m.writesToDepthBuffer = false
-        m.isDoubleSided = false
-        configure(m.diffuse)
+    /// The game logo as a vinyl decal on the free area of the lower door, above the coin door.
+    private func loadDoorLogo() {
+        guard let url = assets?.logo else { return }
+        logoToken += 1
+        let token = logoToken
         let a = anchors
-        let w = a.sideWearSize.width * 0.62
-        let h = a.sideWearSize.height * 0.38
-        for sx: CGFloat in [-1, 1] {
-            let g = SCNPlane(width: w, height: h)
-            g.firstMaterial = m
-            CabinetFactory.hideLOD(g)
-            let n = SCNNode(geometry: g)
-            n.position = SCNVector3(sx * (a.sideX + 0.0010), a.sideWearCenter.y - 0.25, a.sideWearCenter.x)
-            n.eulerAngles.y = sx > 0 ? CGFloat.pi / 2 : -CGFloat.pi / 2
-            n.renderingOrder = 2
-            n.castsShadow = false
-            root.addChildNode(n)
-            decalNodes.append(n)
+        let w = a.logoDecalSize.width, h = a.logoDecalSize.height
+        let canvasH = max(48, Int((512 * h / w).rounded()))
+        Task { [weak self] in
+            let img = await CabinetImageOps.fitted(url: url, canvasW: 512, canvasH: canvasH,
+                                                   background: [0, 0, 0, 0], wash: 0, tolerance: 0.05)
+            guard let self, token == self.logoToken, self.nearLoaded, let img else { return }
+            let geo = SCNPlane(width: w, height: h)
+            let m = SCNMaterial()
+            m.lightingModel = .lambert
+            m.diffuse.contents = img.image
+            m.transparencyMode = .aOne
+            m.blendMode = .alpha
+            m.writesToDepthBuffer = false
+            m.isDoubleSided = false
+            self.configure(m.diffuse)
+            geo.firstMaterial = m
+            CabinetFactory.hideLOD(geo)
+            let n = SCNNode(geometry: geo)
+            n.position = SCNVector3(a.logoDecalPos.x, a.logoDecalPos.y, a.logoDecalPos.z + 0.0012)
+            n.renderingOrder = 3
+            n.opacity = 0.55 + 0.4 * self.weather.wearLevel
+            self.addNear(n, to: self.root)
         }
-    }
-
-    private func removeDecals() {
-        for n in decalNodes { n.removeFromParentNode() }
-        decalNodes.removeAll()
     }
 
     private func unloadNear() {
         nearLoaded = false
         screenToken += 1
-        decalToken += 1
+        logoToken += 1
         bezelToken += 1
         panelArtToken += 1
         stopVideo()
-        removeDecals()
         for n in nearNodes { n.removeFromParentNode() }
         nearNodes.removeAll()
         bezelNode?.removeFromParentNode()
@@ -1254,10 +1525,12 @@ final class CabinetNode {
     func teardown() {
         marqueeToken += 1
         screenToken += 1
-        decalToken += 1
+        logoToken += 1
         bezelToken += 1
         paletteToken += 1
         panelArtToken += 1
+        sideArtToken += 1
+        kickToken += 1
         marqueeMat.removeAnimation(forKey: "flicker")
         stopVideo()
     }

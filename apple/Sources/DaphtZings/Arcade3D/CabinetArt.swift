@@ -34,41 +34,153 @@ extension ArcadeArt {
     // MARK: Painted cabinet side (palette colours)
 
     static func paintedSide(primary: NSColor, secondary: NSColor) -> CGImage? {
-        bitmap(256, 512) { ctx in
-            var rng = ArcadeRNG(seed: 0xAA17 &+ UInt64(abs(primary.redComponent * 255)) &* 131)
-            let cs = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
-            let base = primary.arcadeScaled(0.5)
-            let dark = primary.arcadeScaled(0.28)
-            if let g = CGGradient(colorsSpace: cs, colors: [base.cgColor, dark.cgColor] as CFArray, locations: [0, 1]) {
-                ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: 512), end: CGPoint(x: 0, y: 0), options: [])
-            }
-            // Contrasting stripes in the secondary colour.
-            ctx.setFillColor(secondary.arcadeScaled(0.9).withAlphaComponent(0.9).cgColor)
-            ctx.fill(CGRect(x: 0, y: 150, width: 256, height: 14))
-            ctx.setFillColor(secondary.arcadeScaled(0.6).withAlphaComponent(0.8).cgColor)
-            ctx.fill(CGRect(x: 0, y: 172, width: 256, height: 5))
-            ctx.fill(CGRect(x: 0, y: 140, width: 256, height: 5))
-            // Roller-paint speckle.
-            for _ in 0..<1400 {
-                let light = rng.unit() > 0.5
-                ctx.setFillColor(CGColor(gray: light ? 1 : 0, alpha: rng.range(0.02, 0.07)))
-                ctx.fill(CGRect(x: rng.unit() * 256, y: rng.unit() * 512, width: 2, height: 2))
-            }
-            // Grime at the foot.
-            ctx.setFillColor(CGColor(gray: 0, alpha: 0.32))
-            ctx.fill(CGRect(x: 0, y: 0, width: 256, height: 56))
-            // Light scratches.
-            for _ in 0..<16 {
+        let seed = 0xAA17 &+ UInt64(abs(primary.redComponent * 255)) &* 131
+        return bitmap(512, 1024) { ctx in
+            drawLaminate(into: ctx, width: 512, height: 1024, primary: primary, secondary: secondary, seed: seed)
+        }
+    }
+
+    /// Painted laminate side: gradient, contrasting kick stripes, roller speckle, routed T-moulding groove,
+    /// grime at the foot and light scratches. Pure Core Graphics, safe off the main thread.
+    static func drawLaminate(into ctx: CGContext, width: Int, height: Int, primary: NSColor, secondary: NSColor,
+                             seed: UInt64) {
+        let W = CGFloat(width), H = CGFloat(height)
+        let k = W / 256
+        var rng = ArcadeRNG(seed: seed ^ 0x1A3F)
+        let cs = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        let base = primary.arcadeScaled(0.5)
+        let dark = primary.arcadeScaled(0.28)
+        if let g = CGGradient(colorsSpace: cs, colors: [base.cgColor, dark.cgColor] as CFArray, locations: [0, 1]) {
+            ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: H), end: CGPoint(x: 0, y: 0), options: [])
+        }
+        // Contrasting stripes in the secondary colour.
+        ctx.setFillColor(secondary.arcadeScaled(0.9).withAlphaComponent(0.9).cgColor)
+        ctx.fill(CGRect(x: 0, y: H * 0.293, width: W, height: 14 * k))
+        ctx.setFillColor(secondary.arcadeScaled(0.6).withAlphaComponent(0.8).cgColor)
+        ctx.fill(CGRect(x: 0, y: H * 0.336, width: W, height: 5 * k))
+        ctx.fill(CGRect(x: 0, y: H * 0.273, width: W, height: 5 * k))
+        // Roller-paint speckle.
+        for _ in 0..<Int(1400 * k * k) {
+            let light = rng.unit() > 0.5
+            ctx.setFillColor(CGColor(gray: light ? 1 : 0, alpha: rng.range(0.02, 0.07)))
+            ctx.fill(CGRect(x: rng.unit() * W, y: rng.unit() * H, width: 2 * k, height: 2 * k))
+        }
+        // Routed T-moulding groove along the edges.
+        ctx.setStrokeColor(CGColor(gray: 0, alpha: 0.35))
+        ctx.setLineWidth(2 * k)
+        ctx.stroke(CGRect(x: 0, y: 0, width: W, height: H).insetBy(dx: 3 * k, dy: 3 * k))
+        ctx.setStrokeColor(CGColor(gray: 1, alpha: 0.06))
+        ctx.setLineWidth(1 * k)
+        ctx.stroke(CGRect(x: 0, y: 0, width: W, height: H).insetBy(dx: 5 * k, dy: 5 * k))
+        // Grime at the foot.
+        ctx.setFillColor(CGColor(gray: 0, alpha: 0.32))
+        ctx.fill(CGRect(x: 0, y: 0, width: W, height: H * 0.11))
+        // Light scratches.
+        for _ in 0..<Int(16 * k) {
+            ctx.saveGState()
+            ctx.translateBy(x: rng.unit() * W, y: rng.unit() * H)
+            ctx.rotate(by: rng.range(-1.2, 1.2))
+            ctx.setStrokeColor(CGColor(gray: 0.85, alpha: rng.range(0.04, 0.10)))
+            ctx.setLineWidth(0.8 * k)
+            ctx.move(to: .zero)
+            ctx.addLine(to: CGPoint(x: rng.range(10, 40) * k, y: 0))
+            ctx.strokePath()
+            ctx.restoreGState()
+        }
+    }
+
+    // MARK: Stickers (256 x 144, applied to the coin door and lower door)
+
+    private static func stickerPlate(bg: CGColor, border: CGColor, lines: [(String, CGFloat, NSColor)], seed: UInt64,
+                                     stripes: Bool = false) -> CGImage? {
+        bitmap(256, 144) { ctx in
+            let rect = CGRect(x: 0, y: 0, width: 256, height: 144)
+            ctx.setFillColor(bg)
+            ctx.fill(rect)
+            if stripes {
                 ctx.saveGState()
-                ctx.translateBy(x: rng.unit() * 256, y: rng.unit() * 512)
-                ctx.rotate(by: rng.range(-1.2, 1.2))
-                ctx.setStrokeColor(CGColor(gray: 0.85, alpha: rng.range(0.04, 0.10)))
-                ctx.setLineWidth(0.8)
-                ctx.move(to: .zero)
-                ctx.addLine(to: CGPoint(x: rng.range(10, 40), y: 0))
-                ctx.strokePath()
+                ctx.clip(to: CGRect(x: 0, y: 0, width: 256, height: 16))
+                ctx.setFillColor(CGColor(gray: 0.05, alpha: 1))
+                var x: CGFloat = -20
+                while x < 280 {
+                    ctx.move(to: CGPoint(x: x, y: 0)); ctx.addLine(to: CGPoint(x: x + 14, y: 0))
+                    ctx.addLine(to: CGPoint(x: x + 30, y: 16)); ctx.addLine(to: CGPoint(x: x + 16, y: 16))
+                    ctx.fillPath()
+                    x += 28
+                }
                 ctx.restoreGState()
             }
+            ctx.setStrokeColor(border)
+            ctx.setLineWidth(7)
+            ctx.stroke(rect.insetBy(dx: 7, dy: 7))
+            let total = max(1, lines.reduce(0) { $0 + $1.1 })
+            let inner: CGFloat = 144 - 36
+            var y: CGFloat = 144 - 18
+            for (text, weight, color) in lines {
+                let lh = inner * weight / total
+                let f = fittedFont(text, maxWidth: 206, maxSize: lh * 0.92, weight: .heavy, rounded: false)
+                drawText(text, in: CGRect(x: 0, y: y - lh, width: 256, height: lh), ctx: ctx, font: f, color: color)
+                y -= lh
+            }
+            var rng = ArcadeRNG(seed: seed)
+            for _ in 0..<26 {
+                ctx.setFillColor(CGColor(srgbRed: 0.35, green: 0.22, blue: 0.08, alpha: rng.range(0.05, 0.16)))
+                let s = rng.range(2, 7)
+                ctx.fillEllipse(in: CGRect(x: rng.unit() * 256, y: rng.unit() * 144, width: s, height: s))
+            }
+            // A peeled corner crease.
+            ctx.setStrokeColor(CGColor(gray: 1, alpha: 0.35))
+            ctx.setLineWidth(1.4)
+            ctx.move(to: CGPoint(x: 0, y: rng.range(30, 110)))
+            ctx.addLine(to: CGPoint(x: rng.range(30, 90), y: 144))
+            ctx.strokePath()
+        }
+    }
+
+    /// Coin door price stickers. Variant 0 is the classic 25 cent label.
+    static func sticker(variant: Int) -> CGImage? {
+        let red = NSColor(srgbRed: 0.72, green: 0.06, blue: 0.08, alpha: 1)
+        let ink = NSColor(srgbRed: 0.12, green: 0.08, blue: 0.05, alpha: 1)
+        switch ((variant % 5) + 5) % 5 {
+        case 1:
+            return stickerPlate(bg: CGColor(srgbRed: 0.97, green: 0.92, blue: 0.45, alpha: 1),
+                                border: CGColor(srgbRed: 0.75, green: 0.10, blue: 0.10, alpha: 1),
+                                lines: [("INSERT", 1, red), ("2 COINS", 1.2, red)], seed: 0x11)
+        case 2:
+            return stickerPlate(bg: CGColor(srgbRed: 0.95, green: 0.55, blue: 0.15, alpha: 1),
+                                border: CGColor(gray: 0.1, alpha: 1),
+                                lines: [("50\u{00A2}", 2, ink), ("PER GAME", 0.8, ink)], seed: 0x12)
+        case 3:
+            return stickerPlate(bg: CGColor(srgbRed: 0.45, green: 0.80, blue: 0.95, alpha: 1),
+                                border: CGColor(srgbRed: 0.05, green: 0.2, blue: 0.5, alpha: 1),
+                                lines: [("2 PLAYS", 1.2, NSColor(srgbRed: 0.04, green: 0.16, blue: 0.4, alpha: 1)),
+                                        ("$1.00", 1.4, NSColor(srgbRed: 0.04, green: 0.16, blue: 0.4, alpha: 1))], seed: 0x13)
+        case 4:
+            return stickerPlate(bg: CGColor(srgbRed: 0.96, green: 0.96, blue: 0.9, alpha: 1),
+                                border: CGColor(gray: 0.1, alpha: 1),
+                                lines: [("NOT RESPONSIBLE", 0.8, ink), ("FOR LOST COINS", 0.8, ink)], seed: 0x14,
+                                stripes: true)
+        default:
+            return coinSticker()
+        }
+    }
+
+    /// Smaller notices stuck on the lower door.
+    static func notice(variant: Int) -> CGImage? {
+        let ink = NSColor(srgbRed: 0.1, green: 0.1, blue: 0.12, alpha: 1)
+        switch ((variant % 4) + 4) % 4 {
+        case 1:
+            return stickerPlate(bg: CGColor(srgbRed: 0.93, green: 0.2, blue: 0.18, alpha: 1), border: CGColor(gray: 1, alpha: 1),
+                                lines: [("NO LEANING", 1, .white), ("ON MACHINE", 0.8, .white)], seed: 0x21)
+        case 2:
+            return stickerPlate(bg: CGColor(srgbRed: 0.95, green: 0.95, blue: 0.95, alpha: 1), border: CGColor(gray: 0.15, alpha: 1),
+                                lines: [("ASK ATTENDANT", 1, ink), ("FOR CHANGE", 0.9, ink)], seed: 0x22)
+        case 3:
+            return stickerPlate(bg: CGColor(srgbRed: 0.98, green: 0.85, blue: 0.2, alpha: 1), border: CGColor(gray: 0.1, alpha: 1),
+                                lines: [("CAUTION", 1, ink), ("DO NOT SHAKE", 0.9, ink)], seed: 0x23, stripes: true)
+        default:
+            return stickerPlate(bg: CGColor(srgbRed: 0.96, green: 0.96, blue: 0.96, alpha: 1), border: CGColor(gray: 0.2, alpha: 1),
+                                lines: [("SERVICE", 0.9, ink), ("555-0147", 1.1, ink)], seed: 0x24)
         }
     }
 
@@ -398,6 +510,28 @@ enum CabinetTextures {
     static let innerShadow: CGImage? = ArcadeArt.innerShadow()
     static let panelGlow: CGImage? = ArcadeArt.panelGlow()
     static let glassReflection: CGImage? = ArcadeArt.glassReflection()
+    static let paintNormal: CGImage? = CabinetNoise.paintNormal()
+    static let bodyNormal: CGImage? = CabinetNoise.bodyNormal()
+    static let brushedNormal: CGImage? = CabinetNoise.brushedNormal()
+    static let metalRoughness: CGImage? = ArcadeArt.roughnessMap(size: 128, base: 0.32, variation: 0.12, seed: 0x3E7A1)
+    static let bodyRoughness: CGImage? = ArcadeArt.roughnessMap(size: 128, base: 0.62, variation: 0.14, seed: 0xB0D7)
+
+    private static var stickers: [Int: CGImage] = [:]
+    private static var notices: [Int: CGImage] = [:]
+
+    static func sticker(_ variant: Int) -> CGImage? {
+        if let hit = stickers[variant] { return hit }
+        guard let img = ArcadeArt.sticker(variant: variant) else { return nil }
+        stickers[variant] = img
+        return img
+    }
+
+    static func notice(_ variant: Int) -> CGImage? {
+        if let hit = notices[variant] { return hit }
+        guard let img = ArcadeArt.notice(variant: variant) else { return nil }
+        notices[variant] = img
+        return img
+    }
 
     static func paintedSide(primary: CabinetRGB, secondary: CabinetRGB) -> CGImage? {
         let key = primary.key << 12 | secondary.key

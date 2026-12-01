@@ -5,7 +5,7 @@ import DaphtZingsCore
 
 // MARK: - Style selection
 
-/// Generic cabinet silhouettes. The real look comes from the downloaded artwork, never from the shape.
+/// Generic cabinet silhouettes. The real look comes from the downloaded artwork and data/cabinets.json.
 enum CabinetStyle: String, CaseIterable, Hashable, Sendable {
     case classicUpright
     case gunDeluxe
@@ -18,7 +18,7 @@ enum CabinetStyle: String, CaseIterable, Hashable, Sendable {
             .replacingOccurrences(of: " ", with: "")
     }
 
-    /// `cabinet:<style>` tags win; otherwise controls and ids decide.
+    /// `cabinet:<style>` tags win, then the cabinet table, then controls and ids.
     static func style(for game: Game) -> CabinetStyle {
         for tag in game.tags {
             let t = tag.lowercased()
@@ -26,6 +26,7 @@ enum CabinetStyle: String, CaseIterable, Hashable, Sendable {
             let name = normalised(String(t.dropFirst("cabinet:".count)))
             if let s = CabinetStyle.allCases.first(where: { normalised($0.rawValue) == name }) { return s }
         }
+        if let spec = CabinetSpecStore.shared.resolved(for: game) { return spec.kind.style }
         if game.controls == "lightgun" { return .gunDeluxe }
         let id = game.id.lowercased()
         let gt = normalised(game.launch?.gameType ?? "")
@@ -34,12 +35,37 @@ enum CabinetStyle: String, CaseIterable, Hashable, Sendable {
         if id == "firefox" || id == "gpworld" || gt == "firefox" || gt == "gpworld" { return .cockpitSitDown }
         return .classicUpright
     }
+
+    /// Dimensions of the style's built-in model (cabinet space, metres).
+    struct BaseDims {
+        var halfWidth: CGFloat
+        var depth: CGFloat
+        var screenW: CGFloat
+        var screenH: CGFloat
+        var resizableWidth: Bool
+        var sitDown: Bool
+    }
+
+    var baseDims: BaseDims {
+        switch self {
+        case .classicUpright:
+            return BaseDims(halfWidth: 0.36, depth: 0.88, screenW: 0.50, screenH: 0.375, resizableWidth: true, sitDown: false)
+        case .gunDeluxe:
+            return BaseDims(halfWidth: 0.46, depth: 0.88, screenW: 0.62, screenH: 0.465, resizableWidth: true, sitDown: false)
+        case .hologram:
+            return BaseDims(halfWidth: 0.40, depth: 0.94, screenW: 0.44, screenH: 0.33, resizableWidth: false, sitDown: false)
+        case .motorcycleSitDown:
+            return BaseDims(halfWidth: 0.36, depth: 1.84, screenW: 0.56, screenH: 0.42, resizableWidth: false, sitDown: true)
+        case .cockpitSitDown:
+            return BaseDims(halfWidth: 0.36, depth: 1.82, screenW: 0.62, screenH: 0.465, resizableWidth: false, sitDown: true)
+        }
+    }
 }
 
 /// Material / element slots of the merged cabinet body. The order is the element order of the geometry.
-/// Marquee and screen come first so the 12 m level of detail (dark, marquee, screen) lines up by index.
+/// `side` / `sideR` carry the printed art of the left / right panel, `paint` the plain palette paint (bike body, cockpit wings).
 enum CabinetSlot: Int, CaseIterable {
-    case dark = 0, marquee, screen, trim, panel, kick, side, tmold, frame, coin, backlight
+    case dark = 0, marquee, screen, trim, panel, kick, side, tmold, frame, coin, backlight, paint, sideR
 }
 
 /// Where the dynamic pieces (screen glass, bezel, panel decals, side decals) attach, in cabinet space.
@@ -54,6 +80,9 @@ struct CabinetAnchors {
     var screenW: CGFloat = 0.50
     var screenH: CGFloat = 0.375
     var hasFrame = true
+    /// Black bezel area around the tube that bezel art may cover.
+    var frameW: CGFloat = 0.64
+    var frameH: CGFloat = 0.49
 
     var marqueeCenter = SCNVector3(0, 1.745, 0.3015)
     var marqueeW: CGFloat = 0.62
@@ -69,12 +98,149 @@ struct CabinetAnchors {
     var sideWearCenter = CGPoint(x: -0.115, y: 0.775)     // (z, y)
     var sideWearSize = CGSize(width: 0.57, height: 1.45)  // (z extent, height)
 
-    var frontWearCenter = SCNVector3(0, 0.40, 0.2815)
-    var frontWearSize = CGSize(width: 0.64, height: 0.80)
+    var frontWearCenter = SCNVector3(0, 0.45, 0.2815)
+    var frontWearSize = CGSize(width: 0.64, height: 0.70)
     var stickerPos = SCNVector3(0, 0.45, 0.2893)
+    /// Free door area above the coin door where the game logo decal sits.
+    var logoDecalPos = SCNVector3(0, 0.725, 0.2815)
+    var logoDecalSize = CGSize(width: 0.40, height: 0.095)
 
     /// Panel-local (x, z) of the first buttons, used for the rare missing button.
     var buttonSpots: [CGPoint] = []
+}
+
+// MARK: - Side profile mesh (explicit UVs and element order, no SCNShape)
+
+/// Extrudes a (z, y) side profile across x. Elements: 0 = the two flat caps (carry the side art), 1 = the rim.
+enum CabinetProfileMesh {
+    private static func pointInside(_ p: SIMD2<Float>, _ a: SIMD2<Float>, _ b: SIMD2<Float>, _ c: SIMD2<Float>) -> Bool {
+        func cross(_ u: SIMD2<Float>, _ v: SIMD2<Float>, _ w: SIMD2<Float>) -> Float {
+            (v.x - u.x) * (w.y - u.y) - (v.y - u.y) * (w.x - u.x)
+        }
+        return cross(a, b, p) > 1e-9 && cross(b, c, p) > 1e-9 && cross(c, a, p) > 1e-9
+    }
+
+    /// Ear clipping. Returns counter-clockwise triangles (in the (z, y) plane) as indices into `pts`.
+    static func triangulate(_ pts: [SIMD2<Float>]) -> [UInt32] {
+        let n = pts.count
+        guard n >= 3 else { return [] }
+        var area: Float = 0
+        for i in 0..<n {
+            let a = pts[i], b = pts[(i + 1) % n]
+            area += a.x * b.y - b.x * a.y
+        }
+        var idx = Array(0..<n)
+        if area < 0 { idx.reverse() }
+        var tris: [UInt32] = []
+        var safety = 0
+        while idx.count > 3 && safety < 4096 {
+            safety += 1
+            var clipped = false
+            for k in 0..<idx.count {
+                let ia = idx[(k + idx.count - 1) % idx.count], ib = idx[k], ic = idx[(k + 1) % idx.count]
+                let a = pts[ia], b = pts[ib], c = pts[ic]
+                let cr = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+                if cr <= 1e-9 { continue }
+                var blocked = false
+                for j in idx where j != ia && j != ib && j != ic {
+                    if pointInside(pts[j], a, b, c) { blocked = true; break }
+                }
+                if blocked { continue }
+                tris.append(contentsOf: [UInt32(ia), UInt32(ib), UInt32(ic)])
+                idx.remove(at: k)
+                clipped = true
+                break
+            }
+            if !clipped {
+                // Degenerate input: drop a vertex so the loop always terminates.
+                let ia = idx[idx.count - 1], ib = idx[0], ic = idx[1]
+                tris.append(contentsOf: [UInt32(ia), UInt32(ib), UInt32(ic)])
+                idx.remove(at: 0)
+            }
+        }
+        if idx.count == 3 { tris.append(contentsOf: [UInt32(idx[0]), UInt32(idx[1]), UInt32(idx[2])]) }
+        return tris
+    }
+
+    private static func element(_ idx: [UInt32]) -> SCNGeometryElement {
+        SCNGeometryElement(data: idx.withUnsafeBufferPointer { Data(buffer: $0) },
+                           primitiveType: .triangles, primitiveCount: idx.count / 3, bytesPerIndex: 4)
+    }
+
+    /// `flipV` is true when v = 0 is the top row of an image. Cap u runs left to right as seen from outside the cabinet.
+    static func slab(profile: [(CGFloat, CGFloat)], x0: CGFloat, x1: CGFloat, flipV: Bool,
+                     mergeElements: Bool) -> SCNGeometry? {
+        let n = profile.count
+        guard n >= 3 else { return nil }
+        let pts = profile.map { SIMD2<Float>(Float($0.0), Float($0.1)) }     // x = z, y = y
+        var minZ = pts[0].x, maxZ = pts[0].x, minY = pts[0].y, maxY = pts[0].y
+        for p in pts {
+            minZ = min(minZ, p.x); maxZ = max(maxZ, p.x)
+            minY = min(minY, p.y); maxY = max(maxY, p.y)
+        }
+        let rz = max(maxZ - minZ, 1e-4), ry = max(maxY - minY, 1e-4)
+        let tris = triangulate(pts)
+        guard !tris.isEmpty else { return nil }
+
+        var pos: [Float] = [], nrm: [Float] = [], uv: [Float] = []
+        var capIdx: [UInt32] = [], rimIdx: [UInt32] = []
+        let xs: [Float] = [Float(x0), Float(x1)]
+
+        for cap in 0..<2 {
+            let sign: Float = cap == 0 ? -1 : 1
+            let base = UInt32(pos.count / 3)
+            for p in pts {
+                pos.append(contentsOf: [xs[cap], p.y, p.x])
+                nrm.append(contentsOf: [sign, 0, 0])
+                var u = (p.x - minZ) / rz
+                if sign > 0 { u = 1 - u }
+                var v = (p.y - minY) / ry
+                if flipV { v = 1 - v }
+                uv.append(contentsOf: [u, v])
+            }
+            var t = 0
+            while t + 2 < tris.count {
+                let a = tris[t] + base, b = tris[t + 1] + base, c = tris[t + 2] + base
+                if sign < 0 { capIdx.append(contentsOf: [a, b, c]) } else { capIdx.append(contentsOf: [a, c, b]) }
+                t += 3
+            }
+        }
+
+        var area: Float = 0
+        for i in 0..<n {
+            let a = pts[i], b = pts[(i + 1) % n]
+            area += a.x * b.y - b.x * a.y
+        }
+        let ccw = area > 0
+        var run: Float = 0
+        for i in 0..<n {
+            let p = pts[i], q = pts[(i + 1) % n]
+            let a = ccw ? p : q
+            let b = ccw ? q : p
+            let dz = b.x - a.x, dy = b.y - a.y
+            let len = max((dz * dz + dy * dy).squareRoot(), 1e-6)
+            let ny = -dz / len, nz = dy / len
+            let base = UInt32(pos.count / 3)
+            pos.append(contentsOf: [xs[0], a.y, a.x, xs[1], a.y, a.x, xs[1], b.y, b.x, xs[0], b.y, b.x])
+            for _ in 0..<4 { nrm.append(contentsOf: [0, ny, nz]) }
+            uv.append(contentsOf: [run, 0, run, 1, run + len, 1, run + len, 0])
+            run += len
+            rimIdx.append(contentsOf: [base, base + 1, base + 2, base, base + 2, base + 3])
+        }
+
+        let count = pos.count / 3
+        let vs = SCNGeometrySource(data: pos.withUnsafeBufferPointer { Data(buffer: $0) }, semantic: .vertex,
+                                   vectorCount: count, usesFloatComponents: true, componentsPerVector: 3,
+                                   bytesPerComponent: 4, dataOffset: 0, dataStride: 12)
+        let ns = SCNGeometrySource(data: nrm.withUnsafeBufferPointer { Data(buffer: $0) }, semantic: .normal,
+                                   vectorCount: count, usesFloatComponents: true, componentsPerVector: 3,
+                                   bytesPerComponent: 4, dataOffset: 0, dataStride: 12)
+        let ts = SCNGeometrySource(data: uv.withUnsafeBufferPointer { Data(buffer: $0) }, semantic: .texcoord,
+                                   vectorCount: count, usesFloatComponents: true, componentsPerVector: 2,
+                                   bytesPerComponent: 4, dataOffset: 0, dataStride: 8)
+        let elements = mergeElements ? [element(capIdx + rimIdx)] : [element(capIdx), element(rimIdx)]
+        return SCNGeometry(sources: [vs, ns, ts], elements: elements)
+    }
 }
 
 // MARK: - Mesh builder: merges many SceneKit primitives into one multi-element geometry
@@ -150,24 +316,17 @@ struct CabinetMeshBuilder {
         add(g, Self.translation(x, y, z), [slot])
     }
 
-    /// Two mirrored side panels from a (z, y) profile, extruded across x, with 0.01 bevels.
+    /// Two mirrored side panels from a (z, y) profile, extruded across x. `slots` = [cap slot, rim slot] of the
+    /// left panel; the right panel uses `rightSlots` when given. With x == 0 a single slab centred on the
+    /// origin is added (used for solid prisms and the bike body).
     mutating func sides(_ profile: [(CGFloat, CGFloat)], x: CGFloat, depth: CGFloat,
-                        slots: [CabinetSlot] = [.side, .side, .dark, .dark, .dark]) {
-        let path = NSBezierPath()
-        for (i, pt) in profile.enumerated() {
-            let p = CGPoint(x: pt.0, y: pt.1)
-            if i == 0 { path.move(to: p) } else { path.line(to: p) }
-        }
-        path.close()
-        let shape = SCNShape(path: path, extrusionDepth: depth)
-        shape.chamferRadius = 0.01
-        let bb = shape.boundingBox
-        let cz = (bb.min.z + bb.max.z) / 2
+                        slots: [CabinetSlot] = [.side, .dark], rightSlots: [CabinetSlot]? = nil) {
         let signs: [CGFloat] = x == 0 ? [1] : [-1, 1]
         for sx in signs {
-            add(shape,
-                Self.translation(sx * x, 0, 0) * Self.rotation(y: -CGFloat.pi / 2) * Self.translation(0, 0, -cz),
-                slots)
+            let cx = sx * x
+            guard let g = CabinetProfileMesh.slab(profile: profile, x0: cx - depth / 2, x1: cx + depth / 2,
+                                                  flipV: CabinetFactory.flipV, mergeElements: false) else { continue }
+            add(g, matrix_identity_float4x4, sx > 0 ? (rightSlots ?? slots) : slots)
         }
     }
 
@@ -318,38 +477,46 @@ enum CabinetStyleBuilder {
         var builder: CabinetMeshBuilder
         var anchors: CabinetAnchors
         var controls: SCNNode?
-        var hull: [HullBox]
+        /// Side silhouette of the main body in cabinet space, used for the mid and far levels of detail.
+        var profile: [(CGFloat, CGFloat)]
+        /// Extra boxes outside the profile (cockpit tubs, bike platform), used for the mid and far levels of detail.
+        var extraHull: [HullBox]
     }
 
-    static func build(_ style: CabinetStyle) -> Output {
-        switch style {
-        case .classicUpright: return classic()
-        case .gunDeluxe: return gunDeluxe()
-        case .hologram: return hologram()
-        case .motorcycleSitDown: return motorcycle()
-        case .cockpitSitDown: return cockpit()
+    static func build(_ v: CabinetVariant) -> Output {
+        switch v.style {
+        case .classicUpright: return classic(v)
+        case .gunDeluxe: return gunDeluxe(v)
+        case .hologram: return hologram(v)
+        case .motorcycleSitDown: return motorcycle(v)
+        case .cockpitSitDown: return cockpit(v)
         }
+    }
+
+    private static func fitScreen(hw: CGFloat, _ w: CGFloat) -> CGFloat {
+        min(w, (hw - 0.04) * 2 - 0.06)
     }
 
     // MARK: Shared upright body (classic, deluxe and the monitor housing of the sit-down styles)
 
-    private static func uprightBody(_ b: inout CabinetMeshBuilder, hw: CGFloat, screenW: CGFloat, screenH: CGFloat,
-                                    screenY: CGFloat, panel: Bool, rails: Bool) {
+    private static func uprightBody(_ b: inout CabinetMeshBuilder, hw: CGFloat, screenW rawScreenW: CGFloat,
+                                    screenH: CGFloat, screenY: CGFloat, panel: Bool, rails: Bool) {
         let iw = hw - 0.04
         let W = iw * 2
         let sx = hw - 0.02
+        let screenW = fitScreen(hw: hw, rawScreenW)
         typealias B = CabinetMeshBuilder
 
-        b.sides(CabinetDim.profile, x: sx, depth: 0.04)
+        b.sides(CabinetDim.profile, x: sx, depth: 0.04, slots: [.side, .dark], rightSlots: [.sideR, .dark])
 
         // Back and top closure.
         b.box(W, 1.55, 0.02, 0, 0.775, -0.41, slot: .dark)
         b.box(W, 0.352, 0.02, 0, 1.715, -0.36, rx: 0.349, slot: .dark)
         b.box(W, 0.02, 0.60, 0, 1.87, 0, slot: .dark)
 
-        // Lower front: door, kick plate, coin door with two lit slots.
-        b.box(W, 0.80, 0.02, 0, 0.40, 0.27, slot: .dark)
-        b.box(W, 0.10, 0.012, 0, 0.06, 0.282, slot: .kick)
+        // Lower front: door above a recessed toe-kick, kick plate, coin door with two lit slots.
+        b.box(W, 0.70, 0.02, 0, 0.45, 0.27, slot: .dark)
+        b.box(W, 0.10, 0.012, 0, 0.05, 0.222, slot: .kick, bevel: 0.002)
         b.box(W, 0.014, 0.014, 0, 0.125, 0.286, slot: .tmold)
         b.box(0.23, 0.30, 0.008, 0, 0.47, 0.279, slot: .frame)
         b.box(0.20, 0.27, 0.012, 0, 0.47, 0.282, slot: .trim)
@@ -367,9 +534,9 @@ enum CabinetStyleBuilder {
             }
         }
 
-        // T-moulding glow.
+        // T-moulding.
         for s: CGFloat in [-1, 1] {
-            b.box(0.014, 0.80, 0.014, s * (hw - 0.002), 0.40, 0.286, slot: .tmold)
+            b.box(0.014, 0.70, 0.014, s * (hw - 0.002), 0.45, 0.286, slot: .tmold)
             b.box(0.014, 0.34, 0.014, s * (hw - 0.002), 1.71, 0.304, slot: .tmold)
         }
 
@@ -387,7 +554,7 @@ enum CabinetStyleBuilder {
 
         // Tilted CRT: board, recessed bezel frame and the curved screen quad.
         b.group(B.translation(0, screenY, 0.22) * B.rotation(x: -0.165)) { (g: inout CabinetMeshBuilder) in
-            let frameH = screenH + 0.115
+            let frameH = max(screenH + 0.115, 0.49)
             g.box(W, frameH, 0.02, 0, 0, 0, slot: .dark)
             let tb = frameH / 2 - (screenH / 2 - 0.002)
             let ty = (frameH / 2 + screenH / 2 - 0.002) / 2
@@ -409,13 +576,7 @@ enum CabinetStyleBuilder {
         }
     }
 
-    private static func uprightHull(hw: CGFloat, zs: CGFloat) -> [HullBox] {
-        [HullBox(-hw, 0, -0.42 + zs, hw, 0.80, 0.28 + zs),
-         HullBox(-hw, 0.80, -0.42 + zs, hw, 1.54, 0.18 + zs),
-         HullBox(-hw, 1.54, -0.42 + zs, hw, 1.88, 0.30 + zs)]
-    }
-
-    private static func uprightAnchors(hw: CGFloat, zs: CGFloat, screenW: CGFloat, screenH: CGFloat,
+    private static func uprightAnchors(hw: CGFloat, zs: CGFloat, screenW rawScreenW: CGFloat, screenH: CGFloat,
                                        screenY: CGFloat, panel: Bool) -> CabinetAnchors {
         var a = CabinetAnchors()
         let W = (hw - 0.04) * 2
@@ -424,8 +585,10 @@ enum CabinetStyleBuilder {
         a.frontZ = 0.46 + zs
         a.sideX = hw
         a.screenCenter = SCNVector3(0, screenY, 0.22 + zs)
-        a.screenW = screenW
+        a.screenW = fitScreen(hw: hw, rawScreenW)
         a.screenH = screenH
+        a.frameW = W
+        a.frameH = max(screenH + 0.115, 0.49)
         a.marqueeCenter = SCNVector3(0, 1.745, 0.3015 + zs)
         a.marqueeW = W - 0.02
         a.marqueeH = 0.25
@@ -433,10 +596,16 @@ enum CabinetStyleBuilder {
         a.panelCenter = SCNVector3(0, 0.975, 0.36 + zs)
         a.panelW = W
         a.sideWearCenter = CGPoint(x: -0.115 + zs, y: 0.775)
-        a.frontWearCenter = SCNVector3(0, 0.40, 0.2815 + zs)
-        a.frontWearSize = CGSize(width: W, height: 0.80)
+        a.frontWearCenter = SCNVector3(0, 0.45, 0.2815 + zs)
+        a.frontWearSize = CGSize(width: W, height: 0.70)
         a.stickerPos = SCNVector3(0, 0.45, 0.2893 + zs)
+        a.logoDecalPos = SCNVector3(0, 0.725, 0.2815 + zs)
+        a.logoDecalSize = CGSize(width: min(0.40, W - 0.16), height: 0.095)
         return a
+    }
+
+    private static func shifted(_ profile: [(CGFloat, CGFloat)], zs: CGFloat) -> [(CGFloat, CGFloat)] {
+        profile.map { ($0.0 + zs, $0.1) }
     }
 
     // MARK: Controls (shared, flattened per style)
@@ -452,6 +621,16 @@ enum CabinetStyleBuilder {
 
     private static func flatten(_ holder: SCNNode) -> SCNNode {
         holder.flattenedClone()
+    }
+
+    private static func cylinderNode(radius: CGFloat, height: CGFloat, segments: Int = 12, material: SCNMaterial,
+                                     at p: SCNVector3) -> SCNNode {
+        let g = SCNCylinder(radius: radius, height: height)
+        g.radialSegmentCount = segments
+        g.firstMaterial = material
+        let n = SCNNode(geometry: g)
+        n.position = p
+        return n
     }
 
     private static func joystickControls(_ a: CabinetAnchors) -> SCNNode {
@@ -489,18 +668,105 @@ enum CabinetStyleBuilder {
         CGPoint(x: 0.0, y: 0.012), CGPoint(x: 0.06, y: 0.012), CGPoint(x: 0.12, y: 0.012)
     ]
 
-    private static func cableSegment(from a: SIMD3<Float>, to b: SIMD3<Float>, material: SCNMaterial) -> SCNNode {
-        let d = b - a
-        let len = simd_length(d)
-        let cyl = SCNCylinder(radius: 0.0045, height: CGFloat(max(len, 0.001)))
-        cyl.radialSegmentCount = 6
-        cyl.firstMaterial = material
-        let n = SCNNode(geometry: cyl)
-        n.simdPosition = (a + b) / 2
-        if len > 1e-5 {
-            n.simdOrientation = simd_quatf(from: SIMD3<Float>(0, 1, 0), to: d / len)
+    /// Flight yoke: a post, a cross bar and two grips with red triggers.
+    private static func yokeControls(_ a: CabinetAnchors) -> SCNNode {
+        let (holder, panel) = holderWithPanel(a)
+        let top: CGFloat = 0.0125
+        panel.addChildNode(cylinderNode(radius: 0.018, height: 0.11, material: CabinetFactory.chrome,
+                                        at: SCNVector3(0, top + 0.055, -0.02)))
+        let bar = cylinderNode(radius: 0.012, height: 0.30, segments: 10, material: CabinetFactory.gunMat,
+                               at: SCNVector3(0, top + 0.115, -0.02))
+        bar.eulerAngles.z = CGFloat.pi / 2
+        panel.addChildNode(bar)
+        for s: CGFloat in [-1, 1] {
+            panel.addChildNode(cylinderNode(radius: 0.017, height: 0.10, segments: 10, material: CabinetFactory.gunMat,
+                                            at: SCNVector3(s * 0.15, top + 0.165, -0.02)))
+            let btn = SCNSphere(radius: 0.012)
+            btn.segmentCount = 8
+            btn.firstMaterial = CabinetFactory.redGloss
+            let tn = SCNNode(geometry: btn)
+            tn.position = SCNVector3(s * 0.15, top + 0.22, -0.035)
+            panel.addChildNode(tn)
         }
+        return flatten(holder)
+    }
+
+    /// A steering wheel in cabinet space. The wheel axis (local Y) points at the player and upwards by `tilt`.
+    private static func wheelNode(at p: SCNVector3, tilt: CGFloat) -> SCNNode {
+        let n = SCNNode()
+        n.position = p
+        n.eulerAngles.x = tilt
+        let rim = SCNTorus(ringRadius: 0.095, pipeRadius: 0.013)
+        rim.ringSegmentCount = 28
+        rim.pipeSegmentCount = 8
+        rim.firstMaterial = CabinetFactory.bodyDark
+        n.addChildNode(SCNNode(geometry: rim))
+        n.addChildNode(cylinderNode(radius: 0.03, height: 0.02, segments: 14, material: CabinetFactory.chrome,
+                                    at: SCNVector3(0, 0, 0)))
+        for k in 0..<2 {
+            let spoke = SCNBox(width: 0.19, height: 0.008, length: 0.012, chamferRadius: 0)
+            spoke.firstMaterial = CabinetFactory.chrome
+            let sn = SCNNode(geometry: spoke)
+            sn.eulerAngles.y = k == 0 ? 0 : CGFloat.pi / 2
+            n.addChildNode(sn)
+        }
+        n.addChildNode(cylinderNode(radius: 0.012, height: 0.12, segments: 8, material: CabinetFactory.chrome,
+                                    at: SCNVector3(0, -0.07, 0)))
         return n
+    }
+
+    private static func wheelControls(_ a: CabinetAnchors) -> SCNNode {
+        let holder = SCNNode()
+        let c = a.panelCenter
+        holder.addChildNode(wheelNode(at: SCNVector3(c.x, c.y + 0.11, c.z + 0.02), tilt: 0.95))
+        return flatten(holder)
+    }
+
+    private static func trackballControls(_ a: CabinetAnchors) -> SCNNode {
+        let (holder, panel) = holderWithPanel(a)
+        let top: CGFloat = 0.0125
+        let ball = SCNSphere(radius: 0.04)
+        ball.segmentCount = 16
+        ball.firstMaterial = CabinetFactory.redGloss
+        let bn = SCNNode(geometry: ball); bn.position = SCNVector3(-0.12, top + 0.012, -0.02)
+        panel.addChildNode(bn)
+        let ring = SCNTorus(ringRadius: 0.046, pipeRadius: 0.006)
+        ring.ringSegmentCount = 20
+        ring.pipeSegmentCount = 6
+        ring.firstMaterial = CabinetFactory.chrome
+        let rn = SCNNode(geometry: ring); rn.position = SCNVector3(-0.12, top + 0.004, -0.02)
+        panel.addChildNode(rn)
+        for (i, s) in joystickSpots.prefix(4).enumerated() {
+            let cyl = SCNCylinder(radius: 0.016, height: 0.012)
+            cyl.radialSegmentCount = 14
+            cyl.firstMaterial = CabinetFactory.buttonMats[i % CabinetFactory.buttonMats.count]
+            let n = SCNNode(geometry: cyl)
+            n.position = SCNVector3(s.x + 0.06, top + 0.006, s.y)
+            panel.addChildNode(n)
+        }
+        return flatten(holder)
+    }
+
+    /// Small keypad: a dark tray with three rows of keys (Thayer's Quest style).
+    private static func keypadControls(_ a: CabinetAnchors) -> SCNNode {
+        let (holder, panel) = holderWithPanel(a)
+        let top: CGFloat = 0.0125
+        let tray = SCNBox(width: 0.30, height: 0.010, length: 0.10, chamferRadius: 0.004)
+        tray.chamferSegmentCount = 1
+        tray.firstMaterial = CabinetFactory.bodyDark
+        let tn = SCNNode(geometry: tray); tn.position = SCNVector3(0, top + 0.005, 0.0)
+        panel.addChildNode(tn)
+        for row in 0..<3 {
+            for col in 0..<8 {
+                let key = SCNBox(width: 0.026, height: 0.008, length: 0.022, chamferRadius: 0.002)
+                key.chamferSegmentCount = 1
+                key.firstMaterial = CabinetFactory.buttonMats[4]
+                let kn = SCNNode(geometry: key)
+                kn.position = SCNVector3(-0.1 + CGFloat(col) * 0.0285, top + 0.013, -0.032 + CGFloat(row) * 0.03)
+                panel.addChildNode(kn)
+            }
+        }
+        return flatten(holder)
     }
 
     private static func lightgunControls(_ a: CabinetAnchors) -> SCNNode {
@@ -550,45 +816,71 @@ enum CabinetStyleBuilder {
         return flatten(holder)
     }
 
-    // MARK: Classic upright
-
-    private static func classic() -> Output {
-        var b = CabinetMeshBuilder()
-        let hw: CGFloat = 0.36
-        uprightBody(&b, hw: hw, screenW: 0.50, screenH: 0.375, screenY: 1.26, panel: true, rails: false)
-        var a = uprightAnchors(hw: hw, zs: 0, screenW: 0.50, screenH: 0.375, screenY: 1.26, panel: true)
-        a.buttonSpots = joystickSpots
-        return Output(builder: b, anchors: a, controls: joystickControls(a), hull: uprightHull(hw: hw, zs: 0))
+    private static func cableSegment(from a: SIMD3<Float>, to b: SIMD3<Float>, material: SCNMaterial) -> SCNNode {
+        let d = b - a
+        let len = simd_length(d)
+        let cyl = SCNCylinder(radius: 0.0045, height: CGFloat(max(len, 0.001)))
+        cyl.radialSegmentCount = 6
+        cyl.firstMaterial = material
+        let n = SCNNode(geometry: cyl)
+        n.simdPosition = (a + b) / 2
+        if len > 1e-5 {
+            n.simdOrientation = simd_quatf(from: SIMD3<Float>(0, 1, 0), to: d / len)
+        }
+        return n
     }
 
-    // MARK: Gun deluxe: wide upright, big screen, two holstered guns on cables
+    private static func uprightControls(_ kind: CabinetControls, _ a: CabinetAnchors) -> SCNNode {
+        switch kind {
+        case .yoke: return yokeControls(a)
+        case .wheel: return wheelControls(a)
+        case .trackball: return trackballControls(a)
+        case .keyboard: return keypadControls(a)
+        case .lightgun: return lightgunControls(a)
+        case .joystick: return joystickControls(a)
+        }
+    }
 
-    private static func gunDeluxe() -> Output {
+    // MARK: Classic upright
+
+    private static func classic(_ v: CabinetVariant) -> Output {
         var b = CabinetMeshBuilder()
-        let hw: CGFloat = 0.46
-        uprightBody(&b, hw: hw, screenW: 0.62, screenH: 0.465, screenY: 1.265, panel: true, rails: true)
-        let a = uprightAnchors(hw: hw, zs: 0, screenW: 0.62, screenH: 0.465, screenY: 1.265, panel: true)
-        return Output(builder: b, anchors: a, controls: lightgunControls(a), hull: uprightHull(hw: hw, zs: 0))
+        let hw = v.halfWidth
+        uprightBody(&b, hw: hw, screenW: v.screenW, screenH: v.screenH, screenY: 1.26, panel: true, rails: false)
+        var a = uprightAnchors(hw: hw, zs: 0, screenW: v.screenW, screenH: v.screenH, screenY: 1.26, panel: true)
+        if v.controls == .joystick { a.buttonSpots = joystickSpots }
+        return Output(builder: b, anchors: a, controls: uprightControls(v.controls, a),
+                      profile: CabinetDim.profile, extraHull: [])
+    }
+
+    // MARK: Gun deluxe: big-screen upright, two holstered guns on cables
+
+    private static func gunDeluxe(_ v: CabinetVariant) -> Output {
+        var b = CabinetMeshBuilder()
+        let hw = v.halfWidth
+        uprightBody(&b, hw: hw, screenW: v.screenW, screenH: v.screenH, screenY: 1.265, panel: true, rails: true)
+        let a = uprightAnchors(hw: hw, zs: 0, screenW: v.screenW, screenH: v.screenH, screenY: 1.265, panel: true)
+        return Output(builder: b, anchors: a, controls: lightgunControls(a), profile: CabinetDim.profile, extraHull: [])
     }
 
     // MARK: Hologram: dark pedestal, concave mirror bowl, screen floating inside
 
-    private static func hologram() -> Output {
+    private static func hologram(_ v: CabinetVariant) -> Output {
         typealias B = CabinetMeshBuilder
         var b = CabinetMeshBuilder()
-        let hw: CGFloat = 0.40
+        let hw = v.halfWidth
         let iw = hw - 0.04
         let W = iw * 2
         let profile: [(CGFloat, CGFloat)] = [
             (-0.42, 0), (0.40, 0), (0.40, 0.72), (0.52, 0.84), (0.52, 0.90), (0.16, 0.98),
             (0.0, 1.30), (0.0, 1.88), (-0.42, 1.88)
         ]
-        b.sides(profile, x: hw - 0.02, depth: 0.04)
+        b.sides(profile, x: hw - 0.02, depth: 0.04, slots: [.side, .dark], rightSlots: [.sideR, .dark])
         b.box(W, 1.88, 0.02, 0, 0.94, -0.41, slot: .dark)
         b.box(W, 0.02, 0.44, 0, 1.87, -0.20, slot: .dark)
         // Pedestal front.
         b.box(W, 0.72, 0.02, 0, 0.36, 0.39, slot: .dark)
-        b.box(W, 0.10, 0.012, 0, 0.06, 0.402, slot: .kick)
+        b.box(W, 0.10, 0.012, 0, 0.06, 0.402, slot: .kick, bevel: 0.002)
         b.box(W, 0.014, 0.014, 0, 0.125, 0.406, slot: .tmold)
         b.box(0.23, 0.30, 0.008, 0, 0.45, 0.399, slot: .frame)
         b.box(0.20, 0.27, 0.012, 0, 0.45, 0.402, slot: .trim)
@@ -621,7 +913,7 @@ enum CabinetStyleBuilder {
             b.box(0.012, 0.04, 0.004, -span / 2 + span * CGFloat(i) / 8, 1.585, 0.0105, slot: .frame)
         }
         // Floating screen (no solid frame): just the curved quad.
-        let screenW: CGFloat = 0.44, screenH: CGFloat = 0.33
+        let screenW = min(v.screenW, W - 0.1), screenH = v.screenH
         b.group(B.translation(0, 1.30, 0.22) * B.rotation(x: -0.25)) { (g: inout CabinetMeshBuilder) in
             g.add(CabinetFactory.curvedPlane(width: screenW, height: screenH, bulge: 0.012),
                   B.translation(0, 0, 0.014), [.screen])
@@ -637,6 +929,8 @@ enum CabinetStyleBuilder {
         a.screenW = screenW
         a.screenH = screenH
         a.hasFrame = false
+        a.frameW = screenW * 1.35
+        a.frameH = screenH * 1.35
         a.marqueeCenter = SCNVector3(0, 1.745, 0.0015)
         a.marqueeW = W - 0.02
         a.panelCenter = SCNVector3(0, 0.945, 0.34)
@@ -645,21 +939,23 @@ enum CabinetStyleBuilder {
         a.panelD = 0.38
         a.sideWearCenter = CGPoint(x: -0.20, y: 0.75)
         a.sideWearSize = CGSize(width: 0.55, height: 1.35)
-        a.frontWearCenter = SCNVector3(0, 0.36, 0.3995)
-        a.frontWearSize = CGSize(width: W, height: 0.72)
+        a.frontWearCenter = SCNVector3(0, 0.41, 0.3995)
+        a.frontWearSize = CGSize(width: W, height: 0.62)
         a.stickerPos = SCNVector3(0, 0.425, 0.4093)
-        let hull = [HullBox(-hw, 0, -0.42, hw, 0.90, 0.40), HullBox(-hw, 0.90, -0.42, hw, 1.88, 0.0)]
-        return Output(builder: b, anchors: a, controls: joystickControls(a), hull: hull)
+        a.logoDecalPos = SCNVector3(0, 0.665, 0.3995)
+        a.logoDecalSize = CGSize(width: min(0.40, W - 0.16), height: 0.085)
+        return Output(builder: b, anchors: a, controls: uprightControls(v.controls == .lightgun ? .joystick : v.controls, a),
+                      profile: profile, extraHull: [])
     }
 
     // MARK: Sit-down: motorcycle
 
-    private static func motorcycle() -> Output {
+    private static func motorcycle(_ v: CabinetVariant) -> Output {
         typealias B = CabinetMeshBuilder
         var b = CabinetMeshBuilder()
         let hw: CGFloat = 0.36
         let zs: CGFloat = -0.30
-        let screenW: CGFloat = 0.56, screenH: CGFloat = 0.42, screenY: CGFloat = 1.28
+        let screenW = v.screenW, screenH = v.screenH, screenY: CGFloat = 1.28
         b.group(B.translation(0, 0, zs)) { (g: inout CabinetMeshBuilder) in
             uprightBody(&g, hw: hw, screenW: screenW, screenH: screenH, screenY: screenY, panel: false, rails: false)
         }
@@ -669,7 +965,7 @@ enum CabinetStyleBuilder {
             (0.22, 0.08), (1.0, 0.08), (1.04, 0.30), (0.98, 0.52), (0.88, 0.58), (0.62, 0.56),
             (0.55, 0.72), (0.40, 0.78), (0.28, 0.70), (0.20, 0.50), (0.18, 0.30)
         ]
-        b.sides(body, x: 0.0, depth: 0.30, slots: [.side, .side, .side, .side, .side])
+        b.sides(body, x: 0.0, depth: 0.30, slots: [.paint, .paint])
         b.box(0.30, 0.07, 0.42, 0, 0.60, 0.78, slot: .dark, bevel: 0.02)
         b.cylinder(0.012, 0.62, 0, 0.98, 0.34, rz: CGFloat.pi / 2, slot: .trim)
         b.cylinder(0.015, 0.22, 0, 0.87, 0.34, slot: .trim)
@@ -696,18 +992,19 @@ enum CabinetStyleBuilder {
             bn.position = SCNVector3(s * 0.20, 1.02, 0.30)
             holder.addChildNode(bn)
         }
-        let hull = uprightHull(hw: hw, zs: zs) + [HullBox(-0.35, 0, 0.07, 0.35, 0.60, 1.12)]
-        return Output(builder: b, anchors: a, controls: flatten(holder), hull: hull)
+        let extra = [HullBox(-0.35, 0, 0.07, 0.35, 0.60, 1.12)]
+        return Output(builder: b, anchors: a, controls: flatten(holder),
+                      profile: shifted(CabinetDim.profile, zs: zs), extraHull: extra)
     }
 
     // MARK: Sit-down: cockpit
 
-    private static func cockpit() -> Output {
+    private static func cockpit(_ v: CabinetVariant) -> Output {
         typealias B = CabinetMeshBuilder
         var b = CabinetMeshBuilder()
         let hw: CGFloat = 0.36
         let zs: CGFloat = -0.30
-        let screenW: CGFloat = 0.62, screenH: CGFloat = 0.465, screenY: CGFloat = 1.265
+        let screenW = v.screenW, screenH = v.screenH, screenY: CGFloat = 1.265
         b.group(B.translation(0, 0, zs)) { (g: inout CabinetMeshBuilder) in
             uprightBody(&g, hw: hw, screenW: screenW, screenH: screenH, screenY: screenY, panel: false, rails: false)
         }
@@ -715,7 +1012,7 @@ enum CabinetStyleBuilder {
         let wing: [(CGFloat, CGFloat)] = [
             (0.20, 0.0), (1.05, 0.0), (1.05, 0.55), (0.95, 0.85), (0.70, 0.90), (0.50, 0.82), (0.30, 0.80), (0.20, 0.70)
         ]
-        b.sides(wing, x: 0.40, depth: 0.05, slots: [.side, .side, .dark, .dark, .dark])
+        b.sides(wing, x: 0.40, depth: 0.05, slots: [.paint, .dark])
         b.box(0.90, 0.08, 0.85, 0, 0.04, 0.62, slot: .dark)
         b.group(B.translation(0, 0.86, 0.30) * B.rotation(x: 0.35)) { (g: inout CabinetMeshBuilder) in
             g.box(0.64, 0.025, 0.30, 0, 0, 0, slot: .panel)
@@ -736,74 +1033,92 @@ enum CabinetStyleBuilder {
         a.panelD = 0.30
 
         let holder = SCNNode()
-        for s: CGFloat in [-1, 1] {
-            let grip = SCNCylinder(radius: 0.018, height: 0.10)
-            grip.radialSegmentCount = 10
-            grip.firstMaterial = CabinetFactory.gunMat
-            let gn = SCNNode(geometry: grip)
-            gn.position = SCNVector3(s * 0.22, 0.98, 0.36)
-            holder.addChildNode(gn)
-            let btn = SCNSphere(radius: 0.018)
-            btn.segmentCount = 10
-            btn.firstMaterial = CabinetFactory.redGloss
-            let bn = SCNNode(geometry: btn)
-            bn.position = SCNVector3(s * 0.22, 1.05, 0.36)
-            holder.addChildNode(bn)
+        if v.controls == .wheel {
+            holder.addChildNode(wheelNode(at: SCNVector3(0, 1.0, 0.50), tilt: 1.05))
+        } else {
+            for s: CGFloat in [-1, 1] {
+                let grip = SCNCylinder(radius: 0.018, height: 0.10)
+                grip.radialSegmentCount = 10
+                grip.firstMaterial = CabinetFactory.gunMat
+                let gn = SCNNode(geometry: grip)
+                gn.position = SCNVector3(s * 0.22, 0.98, 0.36)
+                holder.addChildNode(gn)
+                let btn = SCNSphere(radius: 0.018)
+                btn.segmentCount = 10
+                btn.firstMaterial = CabinetFactory.redGloss
+                let bn = SCNNode(geometry: btn)
+                bn.position = SCNVector3(s * 0.22, 1.05, 0.36)
+                holder.addChildNode(bn)
+            }
         }
-        let hull = uprightHull(hw: hw, zs: zs) + [HullBox(-0.40, 0, 0.20, 0.40, 0.90, 1.10)]
-        return Output(builder: b, anchors: a, controls: flatten(holder), hull: hull)
+        let extra = [HullBox(-0.40, 0, 0.20, 0.40, 0.90, 1.10)]
+        return Output(builder: b, anchors: a, controls: flatten(holder),
+                      profile: shifted(CabinetDim.profile, zs: zs), extraHull: extra)
     }
 }
 
-// MARK: - Shared per-style prototype
+// MARK: - Shared per-variant prototype
 
-/// One per style: merged body geometry (with levels of detail) and shared controls. Cabinets copy the geometry
+/// One per variant: merged body geometry (with levels of detail) and shared controls. Cabinets copy the geometry
 /// to own unique materials, but share all vertex data.
 @MainActor
 final class CabinetPrototype {
-    let style: CabinetStyle
+    let variant: CabinetVariant
     let anchors: CabinetAnchors
     let body: SCNGeometry
-    /// Beyond 12 m: dark box + marquee + screen (elements line up with slots dark, marquee, screen).
+    /// Beyond 12 m: the real side profile as a solid prism (elements: dark, marquee, screen, left side, right side).
     let lod12: SCNGeometry
-    /// Beyond 25 m: a single box, one material.
+    /// Beyond 25 m: the same prism in one dark element plus the marquee quad (elements: dark, marquee).
     let lod25: SCNGeometry
     let controls: SCNNode?
 
-    private static var cache: [CabinetStyle: CabinetPrototype] = [:]
+    var style: CabinetStyle { variant.style }
 
-    static func shared(_ style: CabinetStyle) -> CabinetPrototype {
-        if let hit = cache[style] { return hit }
-        let p = CabinetPrototype(style: style)
-        cache[style] = p
+    private static var cache: [CabinetVariant: CabinetPrototype] = [:]
+
+    static func shared(_ variant: CabinetVariant) -> CabinetPrototype {
+        if let hit = cache[variant] { return hit }
+        let p = CabinetPrototype(variant: variant)
+        cache[variant] = p
         return p
     }
 
-    private init(style: CabinetStyle) {
+    static func shared(_ style: CabinetStyle) -> CabinetPrototype {
+        shared(CabinetVariant.standard(style))
+    }
+
+    private init(variant: CabinetVariant) {
         typealias B = CabinetMeshBuilder
-        self.style = style
-        let out = CabinetStyleBuilder.build(style)
+        self.variant = variant
+        let out = CabinetStyleBuilder.build(variant)
         let a = out.anchors
         anchors = a
 
         let fallback = SCNBox(width: a.halfWidth * 2, height: a.height, length: a.frontZ - a.backZ, chamferRadius: 0.01)
         body = out.builder.makeGeometry(order: CabinetSlot.allCases) ?? fallback
 
-        // 12 m level: hull boxes plus flat marquee and screen quads.
+        // Mid level: the real silhouette as a solid prism with the side art on its caps, plus flat marquee and screen.
         var l1 = CabinetMeshBuilder()
         var l2 = CabinetMeshBuilder()
-        for h in out.hull {
+        l1.sides(out.profile, x: 0, depth: a.halfWidth * 2, slots: [.dark, .dark])
+        l2.sides(out.profile, x: 0, depth: a.halfWidth * 2, slots: [.dark, .dark])
+        // Thin printed panels just outside the prism carry the side art.
+        l1.sides(out.profile, x: a.halfWidth + 0.006, depth: 0.01, slots: [.side, .dark], rightSlots: [.sideR, .dark])
+        for h in out.extraHull {
             let w = h.x1 - h.x0, ht = h.y1 - h.y0, d = h.z1 - h.z0
             l1.box(w, ht, d, (h.x0 + h.x1) / 2, (h.y0 + h.y1) / 2, (h.z0 + h.z1) / 2, slot: .dark, bevel: 0)
             l2.box(w, ht, d, (h.x0 + h.x1) / 2, (h.y0 + h.y1) / 2, (h.z0 + h.z1) / 2, slot: .dark, bevel: 0)
         }
         l1.plane(a.marqueeW, a.marqueeH, a.marqueeCenter.x, a.marqueeCenter.y, a.marqueeCenter.z + 0.003, slot: .marquee)
+        l2.plane(a.marqueeW, a.marqueeH, a.marqueeCenter.x, a.marqueeCenter.y, a.marqueeCenter.z + 0.003, slot: .marquee)
         l1.group(B.translation(a.screenCenter.x, a.screenCenter.y, a.screenCenter.z) * B.rotation(x: a.screenTilt)) {
             (g: inout CabinetMeshBuilder) in
             g.plane(a.screenW, a.screenH, 0, 0, 0.03, slot: .screen)
         }
-        lod12 = l1.makeGeometry(order: [.dark, .marquee, .screen]) ?? SCNBox(width: 0.7, height: 1.8, length: 0.7, chamferRadius: 0)
-        lod25 = l2.makeGeometry(order: [.dark]) ?? SCNBox(width: 0.7, height: 1.8, length: 0.7, chamferRadius: 0)
+        lod12 = l1.makeGeometry(order: [.dark, .marquee, .screen, .side, .sideR])
+            ?? SCNBox(width: 0.7, height: 1.8, length: 0.7, chamferRadius: 0)
+        lod25 = l2.makeGeometry(order: [.dark, .marquee])
+            ?? SCNBox(width: 0.7, height: 1.8, length: 0.7, chamferRadius: 0)
 
         if let c = out.controls {
             CabinetFactory.applyHideLOD(to: c)
