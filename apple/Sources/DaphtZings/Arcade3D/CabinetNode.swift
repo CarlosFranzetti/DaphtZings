@@ -854,6 +854,12 @@ final class CabinetNode {
             }
             for src in g.sources(for: .texcoord) { out += "  texcoord vectors=\(src.vectorCount)\n" }
         }
+        out += "  screenMat: \(desc(screenMat)) video=\(video != nil) pending=\(videoPending)\n"
+        screenHolder.enumerateChildNodes { n, _ in
+            if let m = n.geometry?.firstMaterial {
+                out += "  screenLayer z=\(String(format: "%.4f", n.position.z)) order=\(n.renderingOrder) hidden=\(n.isHidden) \(desc(m)) transp=\(m.transparency) reflective=\(m.reflective.contents != nil)\n"
+            }
+        }
         root.enumerateChildNodes { n, _ in
             if let g = n.geometry, let m = g.firstMaterial, m.emission.intensity > 0.3 || m.lightingModel == .constant {
                 let b = n.boundingBox

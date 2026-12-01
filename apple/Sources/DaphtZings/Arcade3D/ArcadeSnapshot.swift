@@ -55,12 +55,14 @@ enum ArcadeSnapshotRunner {
                 do {
                     try data.write(to: url)
                     print("arcade-shots: wrote \(url.path)")
+                    if plan.name.hasPrefix("03-") {
+                        for cab in arcade.cabinets where cab.detail == .near { print(cab.debugReport()) }
+                    }
                 } catch {
                     print("arcade-shots: could not write \(url.path): \(error)")
                 }
             }
         }
-        for cab in arcade.cabinets.prefix(4) { print(cab.debugReport()) }
         NSApp.terminate(nil)
     }
 }
