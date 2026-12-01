@@ -397,7 +397,7 @@ final class ArcadeSession: ObservableObject {
             }
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             guard let self, let idx = self.arcade.cabinets.firstIndex(where: { $0.game.id == id }) else {
-                print("arcade-watch: no cabinet for \(id)")
+                NSLog("arcade-watch: no cabinet for %@ (cabinets=%d)", id, self?.arcade.cabinets.count ?? -1)
                 return
             }
             let c = self.arcade.cabinets[idx]
@@ -405,9 +405,16 @@ final class ArcadeSession: ObservableObject {
             self.player.teleport(x: c.worldX + c.facingX * d, z: c.worldZ + c.facingZ * d,
                                  yaw: atan2(c.facingX, c.facingZ))
             try? await Task.sleep(nanoseconds: 2_500_000_000)
-            self.setFocus(idx)
+            guard let idx2 = self.arcade.cabinets.firstIndex(where: { $0.game.id == id }) else { return }
+            self.setFocus(idx2)
+            NSLog("arcade-watch: focused=%@ videos=%d spot=%@", self.arcade.focusedCabinet()?.game.id ?? "nil",
+                  GameVideos.videos(for: self.arcade.cabinets[idx2].game).count,
+                  self.arcade.watchSpot(for: self.arcade.cabinets[idx2]) == nil ? "nil" : "ok")
             self.startWatch()
-            print("arcade-watch: started=\(self.watch != nil) videos=\(self.watch?.videos.count ?? 0) for \(id)")
+            NSLog("arcade-watch: started=%d toast=%@", self.watch != nil ? 1 : 0, self.toast ?? "-")
+            try? await Task.sleep(nanoseconds: 7_000_000_000)
+            NSLog("arcade-watch: settled=%d blocked=%d rect=%@ video=%@", (self.watch?.settled ?? false) ? 1 : 0,
+                  (self.watch?.blocked ?? false) ? 1 : 0, NSStringFromRect(self.watchRect), self.watch?.current.id ?? "-")
             if args.contains("--arcade-watch-fullscreen") {
                 try? await Task.sleep(nanoseconds: 9_000_000_000)
                 self.toggleWatchFullscreen()
