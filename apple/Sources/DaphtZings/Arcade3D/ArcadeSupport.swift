@@ -37,8 +37,8 @@ enum ArcadeQuality: String, CaseIterable, Identifiable, Sendable {
     var bloomIntensity: CGFloat {
         switch self {
         case .low: return 0
-        case .medium: return 0.8
-        case .high: return 1.25
+        case .medium: return 0.45
+        case .high: return 0.7
         }
     }
 

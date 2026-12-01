@@ -68,9 +68,10 @@ final class ArcadeScene {
         camera.fieldOfView = 70
         camera.zNear = 0.05
         camera.wantsExposureAdaptation = false
+        camera.exposureOffset = -0.35
         camera.vignettingIntensity = 0.4
         camera.vignettingPower = 1.0
-        camera.bloomThreshold = 0.85
+        camera.bloomThreshold = 1.15   // only bright emissives (marquees, screens, neon) bloom
 
         // Lights (5 in total, no shadows): ambient ~0.35, one soft directional, three moving omni tubes.
         let amb = SCNLight()
@@ -577,7 +578,7 @@ final class ArcadeScene {
     private static let carpetImage: CGImage? = ArcadeArt.carpet()
     private static let carpetRoughness: CGImage? = ArcadeArt.roughnessMap(size: 256, base: 0.9, variation: 0.12, seed: 0xCA9)
     private static let tileImage: CGImage? = ArcadeArt.tileFloor()
-    private static let tileRoughness: CGImage? = ArcadeArt.roughnessMap(size: 128, base: 0.35, variation: 0.15, seed: 0x711)
+    private static let tileRoughness: CGImage? = ArcadeArt.roughnessMap(size: 128, base: 0.62, variation: 0.12, seed: 0x711)
     private static let wallImage: CGImage? = ArcadeArt.paintedWall()
 
     private func makeSign(text: String, color: NSColor, width: CGFloat, doubleSided: Bool) -> SCNNode {
