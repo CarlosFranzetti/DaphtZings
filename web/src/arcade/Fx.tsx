@@ -105,7 +105,7 @@ export function Lights({ world }: { world: World }) {
   })
   return (
     <>
-      <hemisphereLight args={['#6f62b8', '#1a1020', 0.34]} />
+      <hemisphereLight args={['#7a6cc4', '#241830', 0.55]} />
       <pointLight ref={(l) => { refs.current[0] = l }} intensity={0} distance={20} decay={1.7} />
       <pointLight ref={(l) => { refs.current[1] = l }} intensity={0} distance={20} decay={1.7} />
     </>

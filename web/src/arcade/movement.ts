@@ -1,13 +1,15 @@
 /** Frame-rate independent first-person movement physics (pure, no three.js). */
 export const MOVE = {
-  SPEED: 2.4, // single constant walking speed, m/s
-  ACCEL: 9.6, // full speed in ~0.25 s
-  FRICTION: 12, // stop in ~0.2 s
-  STEP: 0.7, // stride length, m
-  BOB_V: 0.012, BOB_H: 0.006,
-  LEAN_MAX: (0.8 * Math.PI) / 180,
+  SPEED: 3.6, // single constant walking speed, m/s (no run key)
+  ACCEL: 3.6 / 0.18, // full speed in ~0.18 s
+  FRICTION: 3.6 / 0.15, // stop in ~0.15 s
+  STEP: 0.75, // one footfall every 0.75 m
+  BOB_V: 0.035, // bounce amplitude (zero to peak), m
+  BOB_H: 0.01, // lateral sway, m
+  ROLL_GAIT: (0.3 * Math.PI) / 180, // gait roll
+  LEAN_MAX: (0.6 * Math.PI) / 180, // hard cap on total roll (gait roll + strafe/turn lean)
   SPRING: 14, // yaw critically damped spring rate
-  TURN_RATE: 1.9,
+  TURN_RATE: 2.2,
   EYE: 1.65,
   DT_MAX: 1 / 30,
 } as const
@@ -15,10 +17,10 @@ export const MOVE = {
 export interface PlayerState {
   x: number; z: number; vx: number; vz: number
   yaw: number; yawVel: number; yawTarget: number
-  dist: number; moved: number; bobAmp: number; bobX: number; bobY: number; roll: number
+  dist: number; moved: number; bobAmp: number; bobX: number; bobY: number; roll: number; lean: number
 }
 export function createPlayer(x = 0, z = 1.2, yaw = Math.PI): PlayerState {
-  return { x, z, vx: 0, vz: 0, yaw, yawVel: 0, yawTarget: yaw, dist: 0, moved: 0, bobAmp: 0, bobX: 0, bobY: 0, roll: 0 }
+  return { x, z, vx: 0, vz: 0, yaw, yawVel: 0, yawTarget: yaw, dist: 0, moved: 0, bobAmp: 0, bobX: 0, bobY: 0, roll: 0, lean: 0 }
 }
 const TWO_PI = Math.PI * 2
 export const wrapPi = (a: number) => a - TWO_PI * Math.floor((a + Math.PI) / TWO_PI)
@@ -78,18 +80,23 @@ export function moveWithCollision(s: PlayerState, dt: number, walk: (x: number, 
   return hit
 }
 
-/** Stride-tied head bob (eases out on stop) and a <=0.8 degree lean into strafes and turns. */
+/** Bounce profile in [-0.56, 1]: peak at mid-stance, shallow rounded trough so the dip at heel strike stays soft. */
+export const bounce = (sn: number) => sn * (0.78 + 0.22 * sn)
+
+/** Stride-tied bounce gait (one bounce per footfall), lateral sway and a tiny roll; all fade with speed. Total roll <= 0.6 degrees. */
 export function stepBob(s: PlayerState, dt: number) {
   s.dist += s.moved
   const speed = dt > 0 ? s.moved / dt : 0
   const target = Math.min(1, speed / MOVE.SPEED)
-  s.bobAmp += (target - s.bobAmp) * (1 - Math.exp(-(target > s.bobAmp ? 10 : 6) * dt))
-  s.bobY = MOVE.BOB_V * s.bobAmp * Math.sin((TWO_PI * s.dist) / MOVE.STEP)
-  s.bobX = MOVE.BOB_H * s.bobAmp * Math.sin((Math.PI * s.dist) / MOVE.STEP)
+  s.bobAmp += (target - s.bobAmp) * (1 - Math.exp(-(target > s.bobAmp ? 10 : 7) * dt))
+  const ph = (TWO_PI * s.dist) / MOVE.STEP
+  s.bobY = MOVE.BOB_V * s.bobAmp * bounce(Math.sin(ph))
+  s.bobX = MOVE.BOB_H * s.bobAmp * Math.sin(ph / 2)
   const sy = Math.sin(s.yaw), cy = Math.cos(s.yaw)
   const lat = s.vx * cy - s.vz * sy // component along camera-right
-  const raw = -(lat / MOVE.SPEED) * MOVE.LEAN_MAX + clamp(s.yawVel / 2.5, -1, 1) * MOVE.LEAN_MAX * 0.6
-  s.roll += (clamp(raw, -MOVE.LEAN_MAX, MOVE.LEAN_MAX) - s.roll) * (1 - Math.exp(-8 * dt))
+  const raw = -(lat / MOVE.SPEED) * MOVE.LEAN_MAX * 0.5 + clamp(s.yawVel / 2.5, -1, 1) * MOVE.LEAN_MAX * 0.3
+  s.lean += (clamp(raw, -MOVE.LEAN_MAX * 0.55, MOVE.LEAN_MAX * 0.55) - s.lean) * (1 - Math.exp(-8 * dt))
+  s.roll = clamp(s.lean + MOVE.ROLL_GAIT * s.bobAmp * Math.sin(ph / 2 + 0.6), -MOVE.LEAN_MAX, MOVE.LEAN_MAX)
 }
 
 /** Arrive steering along a polyline: same physics, desired velocity eases to zero at the end. */

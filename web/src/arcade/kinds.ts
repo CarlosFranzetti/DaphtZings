@@ -1,12 +1,13 @@
 import type { Game } from '../lib/types'
 
 /** Cabinet silhouettes. */
-export type CabKind = 'classic' | 'deluxe' | 'hologram' | 'bike' | 'cockpit'
+export type CabKind = 'classic' | 'deluxe' | 'hologram' | 'bike' | 'cockpit' | 'flight'
 
 export function kindOf(g: Pick<Game, 'id' | 'controls'>): CabKind {
   if (g.id === 'timetraveler') return 'hologram'
   if (g.id === 'star-rider') return 'bike'
-  if (g.id === 'firefox' || g.id === 'gpworld') return 'cockpit'
+  if (g.id === 'firefox') return 'flight'
+  if (g.id === 'gpworld') return 'cockpit'
   if (g.controls === 'lightgun') return 'deluxe'
   return 'classic'
 }
@@ -18,6 +19,7 @@ export const DIMS: Record<CabKind, { w: number; d: number; h: number }> = {
   hologram: { w: 1.04, d: 1.04, h: 2.3 },
   bike: { w: 0.8, d: 1.25, h: 1.75 },
   cockpit: { w: 0.95, d: 1.25, h: 1.85 },
+  flight: { w: 0.95, d: 1.25, h: 1.85 },
 }
 
 export const MQ_ASPECT = 160 / 67
@@ -30,6 +32,7 @@ export const SURF: Record<CabKind, { bezel: { w: number; l: number }; panel: { w
   hologram: { bezel: { w: 0.78, l: 0.58 }, panel: { w: 0.4, l: 0.15 } },
   bike: { bezel: { w: 0.66, l: 0.5 }, panel: { w: 0.5, l: 0.2 } },
   cockpit: { bezel: { w: 0.8, l: 0.58 }, panel: { w: 0.7, l: 0.27 } },
+  flight: { bezel: { w: 0.8, l: 0.58 }, panel: { w: 0.7, l: 0.27 } },
 }
 
 export interface PanelItem { u: number; s: number; t: 'stick' | 'btn' | 'gun'; c?: number }
@@ -47,4 +50,5 @@ export const PANEL_ITEMS: Record<CabKind, PanelItem[]> = {
   hologram: [{ u: 0.3, s: 0.5, t: 'btn', c: 0 }, { u: 0.5, s: 0.5, t: 'btn', c: 1 }, { u: 0.7, s: 0.5, t: 'btn', c: 2 }],
   bike: [{ u: 0.3, s: 0.5, t: 'btn', c: 0 }, { u: 0.7, s: 0.5, t: 'btn', c: 2 }],
   cockpit: [{ u: 0.18, s: 0.55, t: 'btn', c: 1 }, { u: 0.3, s: 0.55, t: 'btn', c: 0 }, { u: 0.7, s: 0.55, t: 'btn', c: 2 }, { u: 0.82, s: 0.55, t: 'btn', c: 3 }],
+  flight: [{ u: 0.2, s: 0.55, t: 'btn', c: 1 }, { u: 0.32, s: 0.55, t: 'btn', c: 0 }, { u: 0.68, s: 0.55, t: 'btn', c: 2 }, { u: 0.8, s: 0.55, t: 'btn', c: 3 }],
 }

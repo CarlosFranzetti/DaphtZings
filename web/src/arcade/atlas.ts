@@ -160,31 +160,20 @@ function drawPanel(ctx: CanvasRenderingContext2D, vw: number, vh: number, kind: 
 }
 
 function drawDoor(ctx: CanvasRenderingContext2D, vw: number, vh: number) {
-  const g = ctx.createLinearGradient(0, 0, vw, 0); g.addColorStop(0, '#6c717c'); g.addColorStop(0.5, '#a9aeb9'); g.addColorStop(1, '#5e636e')
+  const g = ctx.createLinearGradient(0, 0, vw, 0); g.addColorStop(0, '#5f646f'); g.addColorStop(0.5, '#9a9fab'); g.addColorStop(1, '#575c67')
   ctx.fillStyle = g; ctx.fillRect(0, 0, vw, vh)
-  ctx.strokeStyle = '#2a2d35'; ctx.lineWidth = vh * 0.02; ctx.strokeRect(vh * 0.02, vh * 0.02, vw - vh * 0.04, vh * 0.96)
-  for (const cx of [0.3, 0.7]) {
-    ctx.fillStyle = '#0a0a0c'; rr(ctx, vw * (cx - 0.13), vh * 0.14, vw * 0.26, vh * 0.3, vh * 0.02); ctx.fill()
-    ctx.fillStyle = '#ffb93a'; ctx.shadowColor = '#ffb93a'; ctx.shadowBlur = vh * 0.04; ctx.fillRect(vw * (cx - 0.02), vh * 0.19, vw * 0.04, vh * 0.2); ctx.shadowBlur = 0
+  ctx.strokeStyle = '#25282f'; ctx.lineWidth = vh * 0.02; ctx.strokeRect(vh * 0.02, vh * 0.02, vw - vh * 0.04, vh * 0.96)
+  ctx.fillStyle = '#2a2d35'; for (const [sx, sy] of [[0.1, 0.06], [0.9, 0.06], [0.1, 0.94], [0.9, 0.94]]) { ctx.beginPath(); ctx.arc(vw * sx, vh * sy, vh * 0.018, 0, 7); ctx.fill() } // door screws
+  for (const cx of [0.28, 0.72]) {
+    ctx.fillStyle = '#0a0a0c'; rr(ctx, vw * (cx - 0.12), vh * 0.1, vw * 0.24, vh * 0.34, vh * 0.02); ctx.fill()
+    ctx.fillStyle = '#ffb93a'; ctx.shadowColor = '#ffb93a'; ctx.shadowBlur = vh * 0.04; ctx.fillRect(vw * (cx - 0.012), vh * 0.14, vw * 0.024, vh * 0.2); ctx.shadowBlur = 0
+    ctx.fillStyle = '#e8e6df'; ctx.font = `800 ${vh * 0.06}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('25¢', vw * cx, vh * 0.395)
+    ctx.fillStyle = '#16161a'; rr(ctx, vw * (cx - 0.09), vh * 0.5, vw * 0.18, vh * 0.1, vh * 0.012); ctx.fill() // coin return flap
+    ctx.fillStyle = '#6b707b'; ctx.fillRect(vw * (cx - 0.07), vh * 0.52, vw * 0.14, vh * 0.012)
   }
-  ctx.fillStyle = '#16161a'; rr(ctx, vw * 0.3, vh * 0.55, vw * 0.4, vh * 0.2, vh * 0.03); ctx.fill()
-  ctx.fillStyle = '#c33'; ctx.fillRect(vw * 0.4, vh * 0.82, vw * 0.2, vh * 0.05)
+  ctx.fillStyle = '#c33'; ctx.fillRect(vw * 0.42, vh * 0.68, vw * 0.16, vh * 0.045)
+  ctx.fillStyle = '#16161a'; ctx.beginPath(); ctx.arc(vw * 0.5, vh * 0.8, vh * 0.035, 0, 7); ctx.fill() // lock
   ctx.fillStyle = 'rgba(40,30,10,.25)'; ctx.fillRect(0, vh * 0.7, vw, vh * 0.3)
-}
-
-function drawSide(ctx: CanvasRenderingContext2D, x0: number, y0: number, w: number, h: number, s: Scheme, r: () => number) {
-  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip(); ctx.translate(x0, y0)
-  // u: along depth, v: top (0) to floor (h)
-  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, hexMix(s.a, '#ffffff', 0.08)); g.addColorStop(1, hexMix(s.a, '#000000', 0.45))
-  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h)
-  ctx.fillStyle = s.b
-  const bands = [[0.3 + r() * 0.1, 0.07], [0.52 + r() * 0.1, 0.03], [0.9, 0.1]]
-  for (const [y, t] of bands) ctx.fillRect(0, h * y, w, h * t)
-  ctx.fillStyle = s.c; ctx.globalAlpha = 0.8
-  ctx.beginPath(); ctx.ellipse(w * (0.3 + r() * 0.4), h * 0.2, w * 0.2, h * 0.07, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 16; i++) ctx.fillRect(r() * w, h * (0.6 + r() * 0.4), 2 + r() * 6, 1 + r() * 2) // scuffs
-  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(0, 0, 1.5, h); ctx.fillRect(w - 1.5, 0, 1.5, h) // edge wear
-  ctx.restore()
 }
 
 export function drawCell(ctx: CanvasRenderingContext2D, ox: number, oy: number, q: number, job: CellJob) {
@@ -197,8 +186,6 @@ export function drawCell(ctx: CanvasRenderingContext2D, ox: number, oy: number, 
   inRegion(ctx, ox, oy, q, REGIONS.bezel, S.bezel.w / S.bezel.l, (vw, vh) => drawBezel(ctx, vw, vh, game, scheme, S.bezel.w / S.bezel.l, r, wear))
   inRegion(ctx, ox, oy, q, REGIONS.panel, S.panel.w / S.panel.l, (vw, vh) => drawPanel(ctx, vw, vh, kind, scheme, r))
   inRegion(ctx, ox, oy, q, REGIONS.door, DOOR_ASPECT, (vw, vh) => drawDoor(ctx, vw, vh))
-  const sd = REGIONS.side
-  drawSide(ctx, ox + sd[0] * q, oy + sd[1] * q, (sd[2] - sd[0]) * q, (sd[3] - sd[1]) * q, scheme, r)
 }
 
 const COLS = 12

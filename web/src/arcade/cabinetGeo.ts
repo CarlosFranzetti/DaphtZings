@@ -4,7 +4,7 @@ import { RECT, bezelWindow, type Rect } from './layout'
 import { DIMS, DOOR_ASPECT, MQ_ASPECT, PANEL_ITEMS, SURF, type CabKind } from './kinds'
 
 /** Shader material kinds (see Cabinets.tsx). */
-export const K = { BODY: 0, ART: 1, EMIT_ART: 2, EMIT_B: 3, CHROME: 4, BLACK: 5, ACC: 6, AMBER: 7, RED: 8, YELLOW: 9, WHITE: 10, BLUE: 11 }
+export const K = { BODY: 0, ART: 1, EMIT_ART: 2, EMIT_B: 3, CHROME: 4, BLACK: 5, ACC: 6, AMBER: 7, RED: 8, YELLOW: 9, WHITE: 10, BLUE: 11, SIDE: 12, TMOLD: 13, DARK: 14 }
 const BTN = [K.RED, K.YELLOW, K.BLUE, K.WHITE]
 const D2R = Math.PI / 180
 const SOLID: Rect = [0, 0, 0.01, 0.01]
@@ -50,15 +50,12 @@ function body(profile: P2[], width: number, bv = 0.012) {
   g.translate(0, 0, -(width - 2 * bv) / 2); g.rotateY(-Math.PI / 2)
   if (g.index) g = g.toNonIndexed()
   g.computeVertexNormals()
-  let zmin = 1e9, zmax = -1e9, ymax = 0
-  for (const [z, y] of profile) { zmin = Math.min(zmin, z); zmax = Math.max(zmax, z); ymax = Math.max(ymax, y) }
-  const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv, side = RECT.side
+  const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv
   const kind = new Float32Array(pos.count)
   for (let i = 0; i < pos.count; i++) {
     if (Math.abs(nor.getX(i)) > 0.9) {
-      kind[i] = K.ART
-      const u = (pos.getZ(i) - zmin) / (zmax - zmin), v = pos.getY(i) / ymax
-      uv.setXY(i, side[0] + u * (side[2] - side[0]), side[1] + (1 - v) * (side[3] - side[1]))
+      kind[i] = K.SIDE // procedural side art + wear in the shader (see Cabinets.tsx)
+      uv.setXY(i, 0, 0)
     } else { kind[i] = K.BODY; uv.setXY(i, 0, 0) }
   }
   for (const n of Object.keys(g.attributes)) if (n !== 'position' && n !== 'normal' && n !== 'uv') g.deleteAttribute(n)
@@ -67,7 +64,8 @@ function body(profile: P2[], width: number, bv = 0.012) {
   return g
 }
 
-const tm = (w: number, h: number, d: number, x: number, y: number, z: number, rx = 0) => box(w, h, d, K.EMIT_B, x, y, z, rx)
+/** T-molding: coloured plastic strip (the cabinet's accent colour), only faintly lit. */
+const tm = (w: number, h: number, d: number, x: number, y: number, z: number, rx = 0) => box(w, h, d, K.TMOLD, x, y, z, rx)
 
 /** Controls placed on a sloped edge (lip p0 -> rear p1). */
 function controls(kind: CabKind, p0: P2, p1: P2, w: number, lift = 0.003): THREE.BufferGeometry[] {
@@ -77,25 +75,53 @@ function controls(kind: CabKind, p0: P2, p1: P2, w: number, lift = 0.003): THREE
   const at = (u: number, s: number, off: number): [number, number, number] => [(u - 0.5) * w, p0[1] + dy * s + ny * off, p0[0] + dz * s + nz * off]
   PANEL_ITEMS[kind].forEach((it, i) => {
     if (it.t === 'stick') {
-      let p = at(it.u, it.s, lift + 0.004); out.push(cyl(0.032, 0.036, 0.008, 14, K.BLACK, ...p, b))
+      let p = at(it.u, it.s, lift + 0.004); out.push(cyl(0.034, 0.038, 0.008, 14, K.BLACK, ...p, b)) // base plate
+      p = at(it.u, it.s, lift + 0.011); out.push(cyl(0.022, 0.026, 0.012, 12, K.DARK, ...p, b)) // dust washer
       p = at(it.u, it.s, 0.055); out.push(cyl(0.007, 0.007, 0.1, 8, K.CHROME, ...p, b))
-      p = at(it.u, it.s, 0.115); out.push(sph(0.024, K.RED, ...p))
+      p = at(it.u, it.s, 0.115); out.push(sph(0.025, K.RED, ...p))
     } else if (it.t === 'btn') {
       let p = at(it.u, it.s, lift + 0.003); out.push(cyl(0.03, 0.03, 0.006, 16, K.ACC, ...p, b))
       p = at(it.u, it.s, lift + 0.014); out.push(cyl(0.021, 0.023, 0.018, 14, BTN[it.c ?? 0], ...p, b, 0, 0, i)) // part index: can be hidden per cabinet
-    } else { // holstered light gun
-      let p = at(it.u, it.s, 0.045); out.push(box(0.1, 0.09, 0.2, K.BLACK, ...p, b))
-      p = at(it.u, it.s, 0.115); out.push(box(0.04, 0.045, 0.24, K.ACC, p[0], p[1], p[2] - 0.0, b))
-      p = at(it.u, it.s, 0.1); out.push(box(0.04, 0.11, 0.05, K.ACC, p[0], p[1] + 0.0, p[2] + 0.06, b + 0.35))
-      p = at(it.u, it.s, 0.135); out.push(box(0.012, 0.012, 0.03, K.RED, p[0], p[1], p[2] - 0.13, b))
-      out.push(cyl(0.006, 0.006, 0.4, 6, K.BLACK, (it.u - 0.5) * w, 0.78, p[2] - 0.02))
+    } else { // holstered light gun: cradle, pistol (slide, barrel, grip, trigger guard, sight) and a coiled cable
+      const x = (it.u - 0.5) * w, c0 = at(it.u, it.s, 0.0)
+      out.push(box(0.11, 0.05, 0.22, K.BLACK, ...at(it.u, it.s, 0.025), b)) // cradle
+      out.push(box(0.012, 0.075, 0.2, K.DARK, x - 0.05, c0[1] + ny * 0.07, c0[2] + nz * 0.07, b), box(0.012, 0.075, 0.2, K.DARK, x + 0.05, c0[1] + ny * 0.07, c0[2] + nz * 0.07, b))
+      out.push(box(0.042, 0.05, 0.19, K.ACC, ...at(it.u, it.s, 0.085), b)) // slide / body
+      out.push(cyl(0.013, 0.013, 0.1, 8, K.BLACK, x, c0[1] + ny * 0.085, c0[2] + nz * 0.085 - 0.13, b + Math.PI / 2, 0, 0)) // barrel
+      const g = at(it.u, it.s, 0.075); out.push(box(0.04, 0.1, 0.05, K.BLACK, g[0], g[1] - 0.012, g[2] + 0.07, b + 0.35)) // grip
+      out.push(box(0.012, 0.03, 0.05, K.DARK, ...at(it.u, it.s, 0.05).map((v, k) => (k === 2 ? v + 0.03 : v)) as [number, number, number], b)) // trigger guard
+      out.push(box(0.012, 0.012, 0.03, K.RED, ...at(it.u, it.s, 0.115).map((v, k) => (k === 2 ? v - 0.08 : v)) as [number, number, number], b)) // front sight
+      out.push(cyl(0.006, 0.006, 0.42, 6, K.BLACK, x, 0.78, c0[2] + 0.02)) // tether
     }
   })
+  if (kind === 'classic' || kind === 'deluxe') { // 1P / 2P start buttons (lit) and a worn panel edge
+    for (const sx of [-0.07, 0.07]) { let p = at(0.5 + sx / w * 0.9, 0.84, lift + 0.003); out.push(cyl(0.017, 0.017, 0.005, 12, K.ACC, ...p, b)); p = at(0.5 + sx / w * 0.9, 0.84, lift + 0.011); out.push(cyl(0.013, 0.015, 0.012, 12, K.AMBER, ...p, b)) }
+  }
   return out
+}
+/** Thin bar along a sloped edge (side rails of a control panel etc). */
+function slopeBar(p0: P2, p1: P2, x: number, t: number, kind: number, off = 0.004) {
+  const dz = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dz, dy), nz = dy / len, ny = -dz / len
+  return box(t, t, len, kind, x, (p0[1] + p1[1]) / 2 + ny * off, (p0[0] + p1[0]) / 2 + nz * off, Math.atan2(nz, ny))
+}
+
+/** Real coin door: lit coin entries, return buttons, lock, lower cash-box door seams. */
+function coinDoor(w: number, zl: number, kickH: number, out: THREE.BufferGeometry[]) {
+  const dw = 0.26, dh = dw / DOOR_ASPECT, dy = 0.5 + dh / 2 - 0.02
+  out.push(quad(dw, dh, K.ART, RECT.door, 0, dy, zl + 0.003, 0))
+  for (const sx of [-1, 1]) {
+    out.push(box(0.075, 0.016, 0.018, K.CHROME, sx * 0.055, dy + dh * 0.2 + 0.065, zl + 0.01), box(0.075, 0.016, 0.018, K.CHROME, sx * 0.055, dy + dh * 0.2 - 0.065, zl + 0.01), box(0.012, 0.04, 0.006, K.AMBER, sx * 0.055, dy + dh * 0.22, zl + 0.008)) // coin entry frame + lit slot
+    out.push(cyl(0.011, 0.011, 0.012, 10, sx < 0 ? K.RED : K.YELLOW, sx * 0.055, dy - dh * 0.3, zl + 0.012, Math.PI / 2)) // credit button
+  }
+  out.push(cyl(0.014, 0.014, 0.01, 10, K.CHROME, 0, dy - dh * 0.46, zl + 0.01, Math.PI / 2), box(0.004, 0.012, 0.004, K.DARK, 0, dy - dh * 0.46, zl + 0.016))
+  out.push(box(w - 0.03, kickH, 0.006, K.BLACK, 0, kickH / 2, zl + 0.003)) // kick plate
+  for (const yy of [0.2, 0.5 - 0.02]) out.push(box(w - 0.08, 0.004, 0.004, K.DARK, 0, yy, zl + 0.004)) // cash-box door seams
+  for (const sx of [-1, 1]) out.push(box(0.004, 0.3, 0.004, K.DARK, sx * (w / 2 - 0.04), 0.35, zl + 0.004))
 }
 
 interface UprightCfg { w: number; d: number; lowFront: number; lowH: number; panelAng: number; step: number; tilt: number; hood: number; guns: boolean; kind: CabKind }
 
+/** Upright cabinet: toe-kick, recessed coin door, overhanging control panel, angled monitor, marquee hood that overhangs the bezel and a slanted rear. */
 function upright(c: UprightCfg): THREE.BufferGeometry[] {
   const S = SURF[c.kind]
   const zf = c.d / 2, zb = -c.d / 2, zl = zf - c.lowFront, yl = c.lowH
@@ -109,7 +135,8 @@ function upright(c: UprightCfg): THREE.BufferGeometry[] {
   const mqW = c.w - 0.04, mqLen = mqW / MQ_ASPECT, mt = 3 * D2R
   const m1: P2 = [hoodOut[0] - Math.sin(mt) * mqLen, hoodOut[1] + Math.cos(mt) * mqLen]
   const top = m1[1] + 0.01
-  const profile: P2[] = [[zb, 0], [zl, 0], [zl, yl], lipBot, lipTop, p1, s1, b1, hoodOut, m1, [m1[0], top], [zb, top]]
+  const toe = 0.04
+  const profile: P2[] = [[zb, 0], [zl - toe, 0], [zl - toe, 0.1], [zl, 0.1], [zl, yl], lipBot, lipTop, p1, s1, b1, hoodOut, m1, [m1[0] - 0.02, top], [m1[0] - 0.16, top], [zb, yl + 0.36]]
   const out: THREE.BufferGeometry[] = [body(profile, c.w)]
   out.push(edgeQuad(hoodOut, m1, mqW, 0.003, K.EMIT_ART, RECT.marquee))
   out.push(edgeQuad(s1, b1, S.bezel.w, 0.003, K.ART, RECT.bezel))
@@ -117,21 +144,18 @@ function upright(c: UprightCfg): THREE.BufferGeometry[] {
   out.push(edgeQuad(s1, b1, S.bezel.w, 0.006, K.EMIT_ART, RECT.bezel, win))
   out.push(edgeQuad(lipTop, p1, S.panel.w, 0.002, K.ART, RECT.panel))
   out.push(...controls(c.kind, lipTop, p1, S.panel.w))
-  // coin door, slots, kick plate
-  const dw = 0.26, dh = dw / DOOR_ASPECT, dy = 0.5 + dh / 2 - 0.02
-  out.push(quad(dw, dh, K.ART, RECT.door, 0, dy, zl + 0.003, 0))
-  for (const sx of [-0.055, 0.055]) out.push(box(0.01, 0.04, 0.006, K.AMBER, sx, dy + dh * 0.22, zl + 0.006))
-  out.push(box(c.w - 0.03, 0.2, 0.006, K.BLACK, 0, 0.1, zl + 0.003))
-  // T-molding glow
-  for (const sx of [-1, 1]) {
-    out.push(tm(0.014, yl - 0.2, 0.014, sx * (c.w / 2 - 0.004), 0.2 + (yl - 0.2) / 2, zl))
-  }
-  out.push(tm(c.w - 0.02, 0.012, 0.012, 0, lipTop[1] - 0.004, zf))
+  coinDoor(c.w, zl, 0.2, out)
+  // control panel: chrome front lip, side rails, under-panel shadow bar, T-molding up the front edges and around the hood
+  out.push(box(c.w - 0.01, 0.014, 0.016, K.CHROME, 0, lipTop[1] + 0.002, zf + 0.004))
+  for (const sx of [-1, 1]) out.push(slopeBar(lipTop, p1, sx * (S.panel.w / 2 + 0.006), 0.014, K.TMOLD))
+  out.push(box(c.w - 0.04, 0.05, 0.14, K.DARK, 0, yl + 0.025, zl + 0.07))
+  for (const sx of [-1, 1]) out.push(tm(0.014, yl - 0.1, 0.014, sx * (c.w / 2 - 0.004), 0.1 + (yl - 0.1) / 2, zl))
   out.push(tm(mqW + 0.02, 0.014, 0.016, 0, hoodOut[1], hoodOut[0] + 0.004))
   out.push(tm(mqW + 0.02, 0.014, 0.016, 0, m1[1], m1[0] + 0.002))
   for (const sx of [-1, 1]) out.push(tm(0.014, mqLen, 0.014, sx * (mqW / 2 + 0.008), (hoodOut[1] + m1[1]) / 2, (hoodOut[0] + m1[0]) / 2 + 0.004, mt))
-  // speaker grille under the hood
+  // bezel frame + speaker grille (slotted) under the hood
   out.push(box(mqW, 0.05, 0.02, K.BLACK, 0, b1[1] + 0.01, b1[0] + 0.03))
+  for (let i = 0; i < 6; i++) out.push(box(mqW - 0.1, 0.004, 0.004, K.DARK, 0, b1[1] + 0.0 + (i - 2.5) * 0.007, b1[0] + 0.042))
   return out.filter((g) => g.attributes.position.count > 0)
 }
 
@@ -144,7 +168,7 @@ function towerProfile(zb: number, zt: number, w: number, kind: CabKind, yTop0: n
   const mqW = w - 0.04, mqLen = mqW / MQ_ASPECT
   const m1: P2 = [hoodOut[0] - Math.sin(3 * D2R) * mqLen, hoodOut[1] + Math.cos(3 * D2R) * mqLen]
   const top = m1[1] + 0.01
-  const profile: P2[] = [[zb, 0], [zt, 0], [zt, yTop0 - 0.02], s1, b1, hoodOut, m1, [m1[0], top], [zb, top]]
+  const profile: P2[] = [[zb, 0], [zt, 0], [zt, yTop0 - 0.02], s1, b1, hoodOut, m1, [m1[0] - 0.02, top], [m1[0] - 0.16, top], [zb, yTop0 + 0.3]]
   const out: THREE.BufferGeometry[] = [body(profile, w)]
   out.push(edgeQuad(hoodOut, m1, mqW, 0.003, K.EMIT_ART, RECT.marquee))
   out.push(edgeQuad(s1, b1, S.bezel.w, 0.003, K.ART, RECT.bezel))
@@ -175,25 +199,42 @@ function bike(): THREE.BufferGeometry[] {
   return out
 }
 
-function cockpit(): THREE.BufferGeometry[] {
+/** Sit-down cabinet. `fly`: yoke + throttle (flight games); otherwise bucket seat, wheel, pedals and shifter (driving games). */
+function cockpit(fly: boolean): THREE.BufferGeometry[] {
+  const kind: CabKind = fly ? 'flight' : 'cockpit'
   const w = 0.95
-  const { out } = towerProfile(-0.625, -0.2, w, 'cockpit', 0.9)
+  const { out } = towerProfile(-0.625, -0.2, w, kind, 0.9)
   // dash console with panel art
-  const S = SURF.cockpit, ang = 20 * D2R
+  const S = SURF[kind], ang = 20 * D2R
   const lip: P2 = [0.2, 0.5], rear: P2 = [lip[0] - Math.cos(ang) * S.panel.l, lip[1] + Math.sin(ang) * S.panel.l]
   out.push(body([[-0.2, 0], [0.2, 0], [0.2, 0.5], rear, [-0.2, rear[1]]], 0.84))
-  out.push(edgeQuad(lip, rear, S.panel.w, 0.002, K.ART, RECT.panel), ...controls('cockpit', lip, rear, S.panel.w))
-  const dw = 0.24, dh = dw / DOOR_ASPECT
-  out.push(quad(dw, dh, K.ART, RECT.door, 0, 0.3, 0.2 + 0.003), box(0.01, 0.04, 0.006, K.AMBER, -0.05, 0.3 + dh * 0.22, 0.206), box(0.01, 0.04, 0.006, K.AMBER, 0.05, 0.3 + dh * 0.22, 0.206))
-  out.push(tm(0.84, 0.012, 0.012, 0, 0.5, 0.2))
-  // seat
-  out.push(box(0.5, 0.12, 0.44, K.ACC, 0, 0.3, 0.4), box(0.5, 0.55, 0.1, K.BODY, 0, 0.6, 0.62, -0.12), box(0.3, 0.16, 0.08, K.BLACK, 0, 0.98, 0.64))
-  out.push(box(0.4, 0.2, 0.3, K.BODY, 0, 0.1, 0.42))
-  // wheel / yoke
-  out.push(tor(0.15, 0.018, K.BLACK, 0, 0.78, 0.08, -0.7), cyl(0.04, 0.04, 0.03, 10, K.CHROME, 0, 0.78, 0.08, -0.7 + Math.PI / 2), cyl(0.02, 0.02, 0.22, 8, K.CHROME, 0, 0.68, 0.0, 0.9))
-  out.push(box(0.5, 0.03, 0.3, K.BLACK, 0, 0.02, 0.0), box(0.08, 0.02, 0.12, K.CHROME, -0.1, 0.06, -0.02, 0.4), box(0.08, 0.02, 0.12, K.CHROME, 0.1, 0.06, -0.02, 0.4))
-  // wings
-  for (const sx of [-1, 1]) out.push(box(0.06, 0.5, 0.8, K.BODY, sx * 0.46, 0.35, 0.22), tm(0.014, 0.014, 0.8, sx * 0.46, 0.61, 0.22), box(0.06, 0.12, 0.2, K.BLACK, sx * 0.46, 0.64, 0.5))
+  out.push(edgeQuad(lip, rear, S.panel.w, 0.002, K.ART, RECT.panel), ...controls(kind, lip, rear, S.panel.w))
+  out.push(box(0.84, 0.014, 0.016, K.CHROME, 0, 0.504, 0.204), slopeBar(lip, rear, -0.4, 0.014, K.TMOLD), slopeBar(lip, rear, 0.4, 0.014, K.TMOLD))
+  coinDoor(0.84, 0.2, 0.16, out)
+  // floor deck + footwell, pedals
+  out.push(body([[-0.2, 0], [0.62, 0], [0.62, 0.1], [0.2, 0.1]], 0.86))
+  out.push(box(0.5, 0.012, 0.3, K.BLACK, 0, 0.115, 0.1))
+  // seat: bucket with bolsters, headrest, slider rails
+  out.push(box(0.46, 0.1, 0.44, K.ACC, 0, 0.3, 0.42), box(0.5, 0.52, 0.09, K.ACC, 0, 0.62, 0.62, -0.14), box(0.12, 0.2, 0.1, K.ACC, -0.22, 0.46, 0.62, -0.14), box(0.12, 0.2, 0.1, K.ACC, 0.22, 0.46, 0.62, -0.14))
+  out.push(box(0.3, 0.16, 0.08, K.ACC, 0, 0.98, 0.65, -0.14), box(0.5, 0.2, 0.3, K.BODY, 0, 0.18, 0.42), box(0.5, 0.012, 0.012, K.CHROME, 0, 0.12, 0.28))
+  for (const sx of [-1, 1]) out.push(box(0.03, 0.03, 0.4, K.CHROME, sx * 0.2, 0.125, 0.45))
+  if (fly) {
+    // yoke: tilted column, crossbar and two grips; throttle quadrant on the left console
+    out.push(cyl(0.022, 0.022, 0.36, 8, K.CHROME, 0, 0.7, 0.12, 0.9), box(0.44, 0.035, 0.035, K.BLACK, 0, 0.84, 0.0), box(0.03, 0.2, 0.05, K.BLACK, -0.22, 0.76, 0.0), box(0.03, 0.2, 0.05, K.BLACK, 0.22, 0.76, 0.0))
+    out.push(sph(0.03, K.RED, -0.22, 0.88, 0.0), sph(0.03, K.RED, 0.22, 0.88, 0.0), cyl(0.012, 0.012, 0.2, 8, K.CHROME, -0.34, 0.6, 0.3, 0.7), sph(0.03, K.YELLOW, -0.34, 0.69, 0.22), box(0.08, 0.2, 0.34, K.BLACK, -0.34, 0.5, 0.3))
+    for (const sx of [-1, 1]) out.push(box(0.06, 0.5, 0.8, K.BODY, sx * 0.46, 0.35, 0.22), tm(0.014, 0.014, 0.8, sx * 0.46, 0.61, 0.22), box(0.06, 0.12, 0.2, K.BLACK, sx * 0.46, 0.64, 0.5))
+  } else {
+    // steering wheel with spokes on a raked column, pedals, shifter
+    out.push(tor(0.15, 0.019, K.BLACK, 0, 0.78, 0.08, -0.7), cyl(0.045, 0.045, 0.035, 12, K.CHROME, 0, 0.78, 0.08, -0.7 + Math.PI / 2), cyl(0.02, 0.02, 0.24, 8, K.CHROME, 0, 0.68, 0.0, 0.9))
+    for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2 + Math.PI / 2; out.push(box(0.012, 0.012, 0.13, K.BLACK, Math.cos(a) * 0.075, 0.78 + Math.sin(a) * 0.075 * Math.cos(0.7), 0.08 - Math.sin(a) * 0.075 * Math.sin(0.7), -0.7, 0, a - Math.PI / 2)) }
+    out.push(box(0.08, 0.02, 0.14, K.CHROME, -0.1, 0.14, 0.04, 0.5), box(0.08, 0.02, 0.14, K.CHROME, 0.1, 0.14, 0.04, 0.5), box(0.1, 0.012, 0.01, K.BLACK, 0, 0.14, 0.09))
+    out.push(cyl(0.012, 0.012, 0.22, 8, K.CHROME, 0.33, 0.4, 0.34, -0.25), sph(0.03, K.BLACK, 0.325, 0.51, 0.31), box(0.1, 0.1, 0.22, K.DARK, 0.33, 0.32, 0.34))
+    // swept side fairings carrying the side art
+    for (const sx of [-1, 1]) {
+      const wing = body([[-0.2, 0.02], [0.62, 0.02], [0.62, 0.3], [0.34, 0.38], [0.14, 0.62], [-0.2, 0.78]], 0.05, 0.008)
+      wing.translate(sx * 0.46, 0, 0); out.push(wing, tm(0.014, 0.014, 0.5, sx * 0.46, 0.34, 0.45, 0.2))
+    }
+  }
   return out
 }
 
@@ -234,7 +275,8 @@ export function buildGeometry(kind: CabKind): THREE.BufferGeometry {
     case 'deluxe': parts = upright({ kind, w: 0.92, d: 1.0, lowFront: 0.16, lowH: 0.92, panelAng: 18, step: 0.03, tilt: 7, hood: 0.17, guns: true }); break
     case 'hologram': parts = hologram(); break
     case 'bike': parts = bike(); break
-    default: parts = cockpit()
+    case 'flight': parts = cockpit(true); break
+    default: parts = cockpit(false)
   }
   const g = mergeGeometries(parts, false)!
   parts.forEach((p) => p.dispose())

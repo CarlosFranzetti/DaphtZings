@@ -10,17 +10,11 @@ import { Cabinets } from '../arcade/Cabinets'
 import { Atmosphere, Lights } from '../arcade/Fx'
 import { FpsProbe, Joystick, Minimap } from '../arcade/Hud'
 import { Patrons } from '../arcade/Patrons'
+import { Env, PostFx } from '../arcade/PostFx'
+import { setSurfaceQuality } from '../arcade/surfaces'
 import { Room } from '../arcade/Room'
 import { Walker, type NavApi } from '../arcade/Walker'
 import { BOOTH, CONC, FOG, buildWorld, type Slot } from '../arcade/world'
-
-function noiseUrl() {
-  const c = document.createElement('canvas'); c.width = c.height = 128
-  const x = c.getContext('2d')!, img = x.createImageData(128, 128)
-  for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 30 }
-  x.putImageData(img, 0, 0)
-  return c.toDataURL()
-}
 
 /** Adaptive resolution: PerformanceMonitor lowers dpr (and regresses AdaptiveDpr) when the frame rate dips. */
 function Perf({ setDpr }: { setDpr: (n: number) => void }) {
@@ -39,10 +33,10 @@ export default function Arcade() {
   const world = useMemo(() => (games.length ? buildWorld(games) : null), [games])
   const [near, setNear] = useState<Slot | null>(null)
   const [dpr, setDpr] = useState(1.25)
-  const grain = useMemo(noiseUrl, [])
   const debug = useMemo(() => new URLSearchParams(window.location.search).has('debug') || window.location.hash.includes('debug'), [])
   const touch = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0, [])
   const low = useMemo(() => touch || window.innerWidth < 700, [touch])
+  setSurfaceQuality(low) // before any surface is generated (no-op afterwards)
   const fpsRef = useRef<HTMLDivElement>(null)
   const nearRef = useRef<Slot | null>(null)
   nearRef.current = near
@@ -74,16 +68,16 @@ export default function Arcade() {
         <Suspense fallback={null}>
           <Room world={world} slots={world.slots} />
           <Cabinets slots={world.slots} low={low} />
-          <Patrons world={world} count={16} />
+          <Patrons world={world} low={low} />
           <Atmosphere />
           <Lights world={world} />
+          <Env />
           <Walker world={world} navApi={navApi} onNear={setNear} onOpen={open} />
+          <PostFx />
           {debug && <FpsProbe target={fpsRef} />}
         </Suspense>
       </Canvas>
 
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.7) 100%)' }} />
-      <div aria-hidden="true" className="grain pointer-events-none absolute -inset-16 opacity-30 mix-blend-overlay" style={{ backgroundImage: `url(${grain})` }} />
       {debug && <div ref={fpsRef} className="pointer-events-none absolute right-2 top-2 rounded bg-black/70 px-2 py-1 font-mono text-[11px] text-lime-300">-- fps</div>}
 
       <div className={`pointer-events-none absolute left-3 flex flex-col items-start gap-2 ${touch ? 'top-3' : 'bottom-3'}`}>
