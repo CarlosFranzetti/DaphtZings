@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import Foundation
 @testable import DaphtZingsCore
 
 /// Serves canned responses so the scraper can run offline.
@@ -27,7 +28,7 @@ final class StubURLProtocol: URLProtocol {
     override func stopLoading() {}
 }
 
-final class ScrapingTests: XCTestCase {
+@Suite(.serialized) struct ScrapingTests {
     private func fixture(_ name: String) -> URL {
         return Bundle.module.resourceURL!
             .appendingPathComponent("Fixtures").appendingPathComponent("scraping").appendingPathComponent(name)
@@ -48,123 +49,123 @@ final class ScrapingTests: XCTestCase {
 
     // MARK: TitleMatcher
 
-    func testNormalize() {
-        XCTAssertEqual(TitleMatcher.normalize("Dragon's Lair (1080p Framework)"), "dragons lair")
-        XCTAssertEqual(TitleMatcher.normalize("Dragon’s Lair"), "dragons lair")
-        XCTAssertEqual(TitleMatcher.normalize("Mad Dog McCree (2-player)"), "mad dog mccree")
-        XCTAssertEqual(TitleMatcher.normalize("Space Ace Enhanced"), "space ace")
-        XCTAssertEqual(TitleMatcher.normalize("Cliff Hanger HD"), "cliff hanger")
-        XCTAssertEqual(TitleMatcher.normalize("The Last Bounty Hunter (legacy)"), "last bounty hunter")
-        XCTAssertEqual(TitleMatcher.normalize("Dragon's Lair 1080p"), "dragons lair")
-        XCTAssertEqual(TitleMatcher.normalize("Mad Dog McCree 2 players"), "mad dog mccree")
-        XCTAssertEqual(TitleMatcher.normalize("Us vs. Them"), "us vs them")
-        XCTAssertEqual(TitleMatcher.normalize("Fire & Ice"), "fire and ice")
+    @Test func testNormalize() {
+        #expect(TitleMatcher.normalize("Dragon's Lair (1080p Framework)") == "dragons lair")
+        #expect(TitleMatcher.normalize("Dragon’s Lair") == "dragons lair")
+        #expect(TitleMatcher.normalize("Mad Dog McCree (2-player)") == "mad dog mccree")
+        #expect(TitleMatcher.normalize("Space Ace Enhanced") == "space ace")
+        #expect(TitleMatcher.normalize("Cliff Hanger HD") == "cliff hanger")
+        #expect(TitleMatcher.normalize("The Last Bounty Hunter (legacy)") == "last bounty hunter")
+        #expect(TitleMatcher.normalize("Dragon's Lair 1080p") == "dragons lair")
+        #expect(TitleMatcher.normalize("Mad Dog McCree 2 players") == "mad dog mccree")
+        #expect(TitleMatcher.normalize("Us vs. Them") == "us vs them")
+        #expect(TitleMatcher.normalize("Fire & Ice") == "fire and ice")
         // Roman and arabic numerals compare equal but are not dropped.
-        XCTAssertEqual(TitleMatcher.normalize("Dragon's Lair II: Time Warp"), "dragons lair 2 time warp")
-        XCTAssertEqual(TitleMatcher.normalize("Dragon's Lair 2: Time Warp"), "dragons lair 2 time warp")
-        XCTAssertEqual(TitleMatcher.normalize("Mad Dog II: The Lost Gold (2-player)"), "mad dog 2 lost gold")
-        XCTAssertEqual(TitleMatcher.normalize("Café"), "cafe")
+        #expect(TitleMatcher.normalize("Dragon's Lair II: Time Warp") == "dragons lair 2 time warp")
+        #expect(TitleMatcher.normalize("Dragon's Lair 2: Time Warp") == "dragons lair 2 time warp")
+        #expect(TitleMatcher.normalize("Mad Dog II: The Lost Gold (2-player)") == "mad dog 2 lost gold")
+        #expect(TitleMatcher.normalize("Café") == "cafe")
     }
 
-    func testSimilarity() {
-        XCTAssertEqual(TitleMatcher.similarity("Dragon's Lair (1080p Framework)", "Dragon's Lair"), 1.0)
-        XCTAssertEqual(TitleMatcher.similarity("Mad Dog McCree (2-player)", "Mad Dog McCree"), 1.0)
-        XCTAssertEqual(TitleMatcher.similarity("Space Ace Enhanced", "Space Ace"), 1.0)
-        XCTAssertGreaterThanOrEqual(TitleMatcher.similarity("Spacce Ace", "Space Ace"), TitleMatcher.fuzzyThreshold)
+    @Test func testSimilarity() {
+        #expect(TitleMatcher.similarity("Dragon's Lair (1080p Framework)", "Dragon's Lair") == 1.0)
+        #expect(TitleMatcher.similarity("Mad Dog McCree (2-player)", "Mad Dog McCree") == 1.0)
+        #expect(TitleMatcher.similarity("Space Ace Enhanced", "Space Ace") == 1.0)
+        #expect(TitleMatcher.similarity("Spacce Ace", "Space Ace") >= TitleMatcher.fuzzyThreshold)
         // A sequel is a different game.
-        XCTAssertLessThan(TitleMatcher.similarity("Dragon's Lair II: Time Warp", "Dragon's Lair"), TitleMatcher.fuzzyThreshold)
-        XCTAssertLessThan(TitleMatcher.similarity("Mad Dog McCree", "Mad Dog II: The Lost Gold"), TitleMatcher.fuzzyThreshold)
-        XCTAssertEqual(TitleMatcher.similarity("", ""), 0)
+        #expect(TitleMatcher.similarity("Dragon's Lair II: Time Warp", "Dragon's Lair") < TitleMatcher.fuzzyThreshold)
+        #expect(TitleMatcher.similarity("Mad Dog McCree", "Mad Dog II: The Lost Gold") < TitleMatcher.fuzzyThreshold)
+        #expect(TitleMatcher.similarity("", "") == 0)
     }
 
     // MARK: LaunchBox metadata
 
-    func testParseMetadataFixture() throws {
+    @Test func testParseMetadataFixture() throws {
         let index = try loadFixtureIndex()
         // Games 4 (Nintendo 64, filtered out), 6 (no images) and the orphan image are dropped.
-        XCTAssertEqual(index.entries.map { $0.id }, [1, 2, 3, 5])
-        let lair = try XCTUnwrap(index.entries.first { $0.id == 1 })
-        XCTAssertEqual(lair.name, "Dragon's Lair")
-        XCTAssertEqual(lair.platform, "Arcade")
-        XCTAssertEqual(lair.year, 1983)
-        XCTAssertEqual(lair.alt, ["Dragons Lair Arcade"])
+        #expect(index.entries.map { $0.id } == [1, 2, 3, 5])
+        let lair = try #require(index.entries.first { $0.id == 1 })
+        #expect(lair.name == "Dragon's Lair")
+        #expect(lair.platform == "Arcade")
+        #expect(lair.year == 1983)
+        #expect(lair.alt == ["Dragons Lair Arcade"])
         // "Disc" is not a type we use.
-        XCTAssertEqual(lair.images.map { $0.type }, ["Arcade - Marquee", "Arcade - Cabinet", "Advertisement Flyer - Front"])
-        XCTAssertEqual(lair.images.first?.region, "World")
-        XCTAssertNil(lair.images[1].region)
-        let windows = try XCTUnwrap(index.entries.first { $0.id == 2 })
-        XCTAssertEqual(windows.year, 2013)
-        XCTAssertEqual(windows.images.count, 7)
+        #expect(lair.images.map { $0.type } == ["Arcade - Marquee", "Arcade - Cabinet", "Advertisement Flyer - Front"])
+        #expect(lair.images.first?.region == "World")
+        #expect(lair.images[1].region == nil)
+        let windows = try #require(index.entries.first { $0.id == 2 })
+        #expect(windows.year == 2013)
+        #expect(windows.images.count == 7)
     }
 
-    func testParseWithPlatformOverrideAndData() throws {
+    @Test func testParseWithPlatformOverrideAndData() throws {
         let data = try Data(contentsOf: fixture("Metadata.xml"))
         let index = try LaunchBoxMetadataParser.parse(data: data, platforms: ["nintendo 64"])
-        XCTAssertEqual(index.entries.map { $0.id }, [4])
+        #expect(index.entries.map { $0.id } == [4])
     }
 
-    func testIndexCodableRoundTrip() throws {
+    @Test func testIndexCodableRoundTrip() throws {
         let index = try loadFixtureIndex()
         let data = try JSONEncoder().encode(index)
         let again = try JSONDecoder().decode(LaunchBoxIndex.self, from: data)
-        XCTAssertEqual(again, index)
+        #expect(again == index)
     }
 
-    func testTypeToKindMapping() {
-        XCTAssertEqual(LaunchBoxImageTypes.types(for: .marquee), ["Arcade - Marquee", "Banner"])
-        XCTAssertEqual(LaunchBoxImageTypes.types(for: .boxart), ["Advertisement Flyer - Front", "Box - Front"])
-        XCTAssertEqual(LaunchBoxImageTypes.types(for: .snap), ["Screenshot - Gameplay"])
-        XCTAssertEqual(LaunchBoxImageTypes.types(for: .title), ["Screenshot - Game Title"])
-        XCTAssertEqual(LaunchBoxImageTypes.types(for: .logo), ["Clear Logo"])
-        XCTAssertEqual(LaunchBoxImageTypes.types(for: .fanart), ["Fanart - Background", "Arcade - Cabinet"])
-        XCTAssertEqual(LaunchBoxImageTypes.types(for: .cabinet), ["Arcade - Cabinet"])
-        XCTAssertEqual(Set(LaunchBoxImageTypes.kinds(forType: "Arcade - Cabinet")), [.cabinet, .fanart])
-        XCTAssertEqual(LaunchBoxImageTypes.kinds(forType: "Banner"), [.marquee])
-        XCTAssertEqual(LaunchBoxImageTypes.kinds(forType: "Disc"), [])
+    @Test func testTypeToKindMapping() {
+        #expect(LaunchBoxImageTypes.types(for: .marquee) == ["Arcade - Marquee", "Banner"])
+        #expect(LaunchBoxImageTypes.types(for: .boxart) == ["Advertisement Flyer - Front", "Box - Front"])
+        #expect(LaunchBoxImageTypes.types(for: .snap) == ["Screenshot - Gameplay"])
+        #expect(LaunchBoxImageTypes.types(for: .title) == ["Screenshot - Game Title"])
+        #expect(LaunchBoxImageTypes.types(for: .logo) == ["Clear Logo"])
+        #expect(LaunchBoxImageTypes.types(for: .fanart) == ["Fanart - Background", "Arcade - Cabinet"])
+        #expect(LaunchBoxImageTypes.types(for: .cabinet) == ["Arcade - Cabinet"])
+        #expect(Set(LaunchBoxImageTypes.kinds(forType: "Arcade - Cabinet")) == [.cabinet, .fanart])
+        #expect(LaunchBoxImageTypes.kinds(forType: "Banner") == [.marquee])
+        #expect(LaunchBoxImageTypes.kinds(forType: "Disc") == [])
     }
 
-    func testMatchingAndImageSelection() throws {
+    @Test func testMatchingAndImageSelection() throws {
         let matcher = LaunchBoxMatcher(index: try loadFixtureIndex())
 
         // Arcade entry sorts before Windows.
         let lair = matcher.match(title: "Dragon's Lair (1080p Framework)", year: 1983)
-        XCTAssertEqual(lair.map { $0.id }, [1, 2])
+        #expect(lair.map { $0.id } == [1, 2])
 
-        XCTAssertEqual(matcher.match(title: "Mad Dog McCree (2-player)").map { $0.id }, [5])
-        XCTAssertEqual(matcher.match(title: "Space Ace Enhanced").map { $0.id }, [3])
+        #expect(matcher.match(title: "Mad Dog McCree (2-player)").map { $0.id } == [5])
+        #expect(matcher.match(title: "Space Ace Enhanced").map { $0.id } == [3])
         // Alternate names are indexed too.
-        XCTAssertEqual(matcher.match(title: "Dragons Lair Arcade").first?.id, 1)
+        #expect(matcher.match(title: "Dragons Lair Arcade").first?.id == 1)
         // Fuzzy fallback.
-        XCTAssertEqual(matcher.match(title: "Spacce Ace").map { $0.id }, [3])
+        #expect(matcher.match(title: "Spacce Ace").map { $0.id } == [3])
         // Sequels and unknown titles do not match.
-        XCTAssertTrue(matcher.match(title: "Dragon's Lair II: Time Warp").isEmpty)
-        XCTAssertTrue(matcher.match(title: "Totally Unrelated Game").isEmpty)
+        #expect(matcher.match(title: "Dragon's Lair II: Time Warp").isEmpty)
+        #expect(matcher.match(title: "Totally Unrelated Game").isEmpty)
 
         let picked = LaunchBoxMatcher.pickImages(from: lair)
-        XCTAssertEqual(picked[.marquee]?.file, "aaaa-marquee.png")          // Arcade - Marquee beats Banner
-        XCTAssertEqual(picked[.cabinet]?.file, "aaaa-cabinet.jpg")
-        XCTAssertEqual(picked[.boxart]?.file, "aaaa-flyer.jpg")             // flyer beats Box - Front
-        XCTAssertEqual(picked[.snap]?.file, "bbbb-snap.jpg")
-        XCTAssertEqual(picked[.title]?.file, "bbbb-title.jpg")
-        XCTAssertEqual(picked[.logo]?.file, "bbbb-logo.png")
-        XCTAssertEqual(picked[.fanart]?.file, "bbbb-fanart.jpg")            // Fanart - Background beats cabinet
-        XCTAssertNil(picked[.preview])
+        #expect(picked[.marquee]?.file == "aaaa-marquee.png")          // Arcade - Marquee beats Banner
+        #expect(picked[.cabinet]?.file == "aaaa-cabinet.jpg")
+        #expect(picked[.boxart]?.file == "aaaa-flyer.jpg")             // flyer beats Box - Front
+        #expect(picked[.snap]?.file == "bbbb-snap.jpg")
+        #expect(picked[.title]?.file == "bbbb-title.jpg")
+        #expect(picked[.logo]?.file == "bbbb-logo.png")
+        #expect(picked[.fanart]?.file == "bbbb-fanart.jpg")            // Fanart - Background beats cabinet
+        #expect(picked[.preview] == nil)
 
         // Region preference: World beats Europe.
         let windowsOnly = lair.filter { $0.id == 2 }
-        XCTAssertEqual(LaunchBoxMatcher.pickImages(from: windowsOnly)[.boxart]?.file, "bbbb-box-world.png")
-        XCTAssertEqual(LaunchBoxMatcher.pickImages(from: windowsOnly)[.marquee]?.file, "bbbb-banner.png")
+        #expect(LaunchBoxMatcher.pickImages(from: windowsOnly)[.boxart]?.file == "bbbb-box-world.png")
+        #expect(LaunchBoxMatcher.pickImages(from: windowsOnly)[.marquee]?.file == "bbbb-banner.png")
     }
 
-    func testImageURLs() {
+    @Test func testImageURLs() {
         let urls = LaunchBoxMatcher.imageURLs(file: "abc 123.png")
-        XCTAssertEqual(urls.first?.absoluteString, "https://images.launchbox-app.com/abc%20123.png")
-        XCTAssertEqual(urls.count, 2)
+        #expect(urls.first?.absoluteString == "https://images.launchbox-app.com/abc%20123.png")
+        #expect(urls.count == 2)
     }
 
     // MARK: Other providers (pure parsing)
 
-    func testArcadeDatabaseParsing() {
+    @Test func testArcadeDatabaseParsing() {
         let json = """
         {"release":2,"result":[{"index":1,"game_name":"dlair","title":"Dragon's Lair",
           "url_image_marquee":"http://adb.arcadeitalia.net/media/mame.current/marquees/dlair.png",
@@ -174,15 +175,15 @@ final class ScrapingTests: XCTestCase {
         """
         let candidates = ArcadeDatabaseClient.candidates(fromJSON: Data(json.utf8))
         let kinds = Set(candidates.map { $0.kind })
-        XCTAssertEqual(kinds, [.marquee, .snap, .cabinet, .fanart])
+        #expect(kinds == [.marquee, .snap, .cabinet, .fanart])
         let marquee = candidates.first { $0.kind == .marquee }
-        XCTAssertEqual(marquee?.urls.first?.absoluteString, "https://adb.arcadeitalia.net/media/mame.current/marquees/dlair.png")
-        XCTAssertEqual(marquee?.provider, ScrapeProvider.arcadeDatabase)
-        XCTAssertTrue(ArcadeDatabaseClient.candidates(fromJSON: Data("{\"release\":2,\"result\":[]}".utf8)).isEmpty)
-        XCTAssertTrue(ArcadeDatabaseClient.candidates(fromJSON: Data("nope".utf8)).isEmpty)
+        #expect(marquee?.urls.first?.absoluteString == "https://adb.arcadeitalia.net/media/mame.current/marquees/dlair.png")
+        #expect(marquee?.provider == ScrapeProvider.arcadeDatabase)
+        #expect(ArcadeDatabaseClient.candidates(fromJSON: Data("{\"release\":2,\"result\":[]}".utf8)).isEmpty)
+        #expect(ArcadeDatabaseClient.candidates(fromJSON: Data("nope".utf8)).isEmpty)
     }
 
-    func testScreenScraperParsingAndRedaction() throws {
+    @Test func testScreenScraperParsingAndRedaction() throws {
         let credentials = ScreenScraperClient.Credentials(devID: "dev", devPassword: "devpw", user: "me", password: "pw")
         let jeu: [String: Any] = [
             "id": "123",
@@ -197,69 +198,69 @@ final class ScrapingTests: XCTestCase {
             ]
         ]
         let withoutVideo = ScreenScraperClient.candidates(fromJeu: jeu, includeVideo: false, credentials: credentials)
-        XCTAssertNil(withoutVideo.first { $0.kind == .preview })
+        #expect(withoutVideo.first { $0.kind == .preview } == nil)
         let byKind = Dictionary(uniqueKeysWithValues: withoutVideo.map { ($0.kind, $0) })
-        XCTAssertEqual(byKind[.boxart]?.sourceURL, "https://example.test/box-us.png")      // us before eu
-        XCTAssertEqual(byKind[.marquee]?.sourceURL, "https://example.test/screenmarquee.png")
-        XCTAssertEqual(byKind[.logo]?.sourceURL, "https://example.test/wheel.png")
+        #expect(byKind[.boxart]?.sourceURL == "https://example.test/box-us.png")      // us before eu
+        #expect(byKind[.marquee]?.sourceURL == "https://example.test/screenmarquee.png")
+        #expect(byKind[.logo]?.sourceURL == "https://example.test/wheel.png")
         // Credentials never reach sources.json.
-        let snap = try XCTUnwrap(byKind[.snap])
-        XCTAssertFalse(snap.sourceURL.contains("devpassword"))
-        XCTAssertFalse(snap.sourceURL.contains("sspassword"))
-        XCTAssertTrue(snap.sourceURL.contains("media=ss"))
+        let snap = try #require(byKind[.snap])
+        #expect(!(snap.sourceURL.contains("devpassword")))
+        #expect(!(snap.sourceURL.contains("sspassword")))
+        #expect(snap.sourceURL.contains("media=ss"))
         // ...but the download URL gets them when the API omitted them.
-        let box = try XCTUnwrap(byKind[.boxart]?.urls.first?.absoluteString)
-        XCTAssertTrue(box.contains("devid=dev"))
-        XCTAssertTrue(box.contains("ssid=me"))
+        let box = try #require(byKind[.boxart]?.urls.first?.absoluteString)
+        #expect(box.contains("devid=dev"))
+        #expect(box.contains("ssid=me"))
 
         let withVideo = ScreenScraperClient.candidates(fromJeu: jeu, includeVideo: true, credentials: credentials)
-        XCTAssertEqual(withVideo.first { $0.kind == .preview }?.sourceURL, "https://example.test/video.mp4")
+        #expect(withVideo.first { $0.kind == .preview }?.sourceURL == "https://example.test/video.mp4")
 
-        XCTAssertEqual(ScreenScraperClient.splitType("box-2D(us)").region, "us")
-        XCTAssertEqual(ScreenScraperClient.splitType("box-2D(us)").type, "box-2D")
-        XCTAssertNil(ScreenScraperClient.splitType("ss").region)
+        #expect(ScreenScraperClient.splitType("box-2D(us)").region == "us")
+        #expect(ScreenScraperClient.splitType("box-2D(us)").type == "box-2D")
+        #expect(ScreenScraperClient.splitType("ss").region == nil)
 
         let limits = ScreenScraperClient.limits(fromSSUser: ["maxthreads": "2", "maxrequestsperday": 20000, "requeststoday": "15"])
-        XCTAssertEqual(limits, ScreenScraperLimits(maxThreads: 2, maxPerMinute: nil, maxPerDay: 20000, usedToday: 15))
+        #expect(limits == ScreenScraperLimits(maxThreads: 2, maxPerMinute: nil, maxPerDay: 20000, usedToday: 15))
     }
 
-    func testScreenScraperRomName() {
+    @Test func testScreenScraperRomName() {
         var daphne = Game(id: "lair", title: "Dragon's Lair")
         daphne.launch = LaunchSpec(gameType: "lair", alternateTypes: [], rom: "lair.zip", vldpFolder: "lair", framefile: "lair.txt",
                                    zlua: nil, script: nil, usealt: nil, extraArgs: [])
-        XCTAssertEqual(ScreenScraperClient.romName(for: daphne), "lair.zip")
+        #expect(ScreenScraperClient.romName(for: daphne) == "lair.zip")
         var singe = Game(id: "x", title: "X")
         singe.launch = LaunchSpec(gameType: "singe", alternateTypes: [], rom: nil, vldpFolder: "x", framefile: "x.txt",
                                   zlua: nil, script: nil, usealt: nil, extraArgs: [])
-        XCTAssertNil(ScreenScraperClient.romName(for: singe))
+        #expect(ScreenScraperClient.romName(for: singe) == nil)
     }
 
     // MARK: Files
 
-    func testImageSnifferAndStore() throws {
-        XCTAssertEqual(ArtworkImageSniffer.fileExtension(for: Self.pngBytes), "png")
-        XCTAssertEqual(ArtworkImageSniffer.fileExtension(for: Self.jpgBytes), "jpg")
-        XCTAssertNil(ArtworkImageSniffer.fileExtension(for: Data("<html>error</html>".utf8)))
+    @Test func testImageSnifferAndStore() throws {
+        #expect(ArtworkImageSniffer.fileExtension(for: Self.pngBytes) == "png")
+        #expect(ArtworkImageSniffer.fileExtension(for: Self.jpgBytes) == "jpg")
+        #expect(ArtworkImageSniffer.fileExtension(for: Data("<html>error</html>".utf8)) == nil)
 
         let root = try makeTempDir()
         let store = ArtworkStore(paths: LibraryPaths(root: root))
         let dir = store.directory(for: "lair")
         _ = try store.write(Self.jpgBytes, kind: .marquee, ext: "jpg", in: dir)
-        XCTAssertNotNil(store.existingFile(kind: .marquee, in: dir))
+        #expect(store.existingFile(kind: .marquee, in: dir) != nil)
         _ = try store.write(Self.pngBytes, kind: .marquee, ext: "png", in: dir)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent("marquee.jpg").path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: dir.appendingPathComponent("marquee.png").path))
+        #expect(!(FileManager.default.fileExists(atPath: dir.appendingPathComponent("marquee.jpg").path)))
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("marquee.png").path))
 
         try store.mergeSources(gameID: "lair", entries: [.marquee: .init(file: "marquee.png", url: "https://a", provider: "P", downloaded: "now")], in: dir)
         try store.mergeSources(gameID: "lair", entries: [.snap: .init(file: "snap.jpg", url: "https://b", provider: "Q", downloaded: "now")], in: dir)
-        let sources = try XCTUnwrap(ArtworkSources.load(from: dir))
-        XCTAssertEqual(Set(sources.files.keys), ["marquee", "snap"])
-        XCTAssertEqual(sources.files["snap"]?.provider, "Q")
+        let sources = try #require(ArtworkSources.load(from: dir))
+        #expect(Set(sources.files.keys) == ["marquee", "snap"])
+        #expect(sources.files["snap"]?.provider == "Q")
     }
 
     // MARK: End to end (offline)
 
-    func testScrapeGameEndToEndWithStubbedNetwork() async throws {
+    @Test func testScrapeGameEndToEndWithStubbedNetwork() async throws {
         let root = try makeTempDir()
         let paths = LibraryPaths(root: root)
 
@@ -301,34 +302,34 @@ final class ScrapingTests: XCTestCase {
         let box = ProgressBox()
         let report = await scraper.scrape(games: [lair, fanGame, missing]) { box.record($0) }
 
-        XCTAssertEqual(Set(report.downloaded["lair"] ?? []), ["marquee", "snap", "fanart"])
-        XCTAssertNil(report.downloaded["fan"])
-        XCTAssertEqual(report.notFound, ["nomatch"])          // fan-made miss is silent
-        XCTAssertEqual(box.snapshot().count, 3)
-        XCTAssertEqual(box.snapshot().last?.completed, 3)
-        XCTAssertEqual(box.snapshot().last?.total, 3)
+        #expect(Set(report.downloaded["lair"] ?? []) == ["marquee", "snap", "fanart"])
+        #expect(report.downloaded["fan"] == nil)
+        #expect(report.notFound == ["nomatch"])          // fan-made miss is silent
+        #expect(box.snapshot().count == 3)
+        #expect(box.snapshot().last?.completed == 3)
+        #expect(box.snapshot().last?.total == 3)
         // Bad responses (HTML, 404) are reported, not thrown.
-        XCTAssertTrue(report.errors.contains { $0.contains("cabinet") })
-        XCTAssertTrue(report.errors.contains { $0.contains("logo") })
+        #expect(report.errors.contains { $0.contains("cabinet") })
+        #expect(report.errors.contains { $0.contains("logo") })
 
         let dir = paths.artwork.appendingPathComponent("lair")
-        XCTAssertTrue(FileManager.default.fileExists(atPath: dir.appendingPathComponent("marquee.png").path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: dir.appendingPathComponent("snap.jpg").path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: dir.appendingPathComponent("fanart.jpg").path))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent("title.jpg").path))   // existing title.png wins
-        XCTAssertFalse(StubURLProtocol.requestedURLs.contains { $0.contains("bbbb-title") })
-        XCTAssertTrue(StubURLProtocol.userAgents.allSatisfy { $0 == "DaphtZings/0.1 (personal frontend)" })
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("marquee.png").path))
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("snap.jpg").path))
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("fanart.jpg").path))
+        #expect(!(FileManager.default.fileExists(atPath: dir.appendingPathComponent("title.jpg").path)))   // existing title.png wins
+        #expect(!(StubURLProtocol.requestedURLs.contains { $0.contains("bbbb-title") }))
+        #expect(StubURLProtocol.userAgents.allSatisfy { $0 == "DaphtZings/0.1 (personal frontend)" })
 
-        let sources = try XCTUnwrap(ArtworkSources.load(from: dir))
-        XCTAssertEqual(sources.files["marquee"]?.provider, ScrapeProvider.launchBox)
-        XCTAssertEqual(sources.files["marquee"]?.url, "https://images.launchbox-app.com/aaaa-marquee.png")
-        XCTAssertEqual(sources.files["snap"]?.file, "snap.jpg")
+        let sources = try #require(ArtworkSources.load(from: dir))
+        #expect(sources.files["marquee"]?.provider == ScrapeProvider.launchBox)
+        #expect(sources.files["marquee"]?.url == "https://images.launchbox-app.com/aaaa-marquee.png")
+        #expect(sources.files["snap"]?.file == "snap.jpg")
 
         // Second run only retries what is still missing.
         StubURLProtocol.requestedURLs = []
         let again = await scraper.scrape(game: lair)
-        XCTAssertEqual(again, [])
-        XCTAssertFalse(StubURLProtocol.requestedURLs.contains { $0.contains("aaaa-marquee") })
+        #expect(again == [])
+        #expect(!(StubURLProtocol.requestedURLs.contains { $0.contains("aaaa-marquee") }))
     }
 }
 

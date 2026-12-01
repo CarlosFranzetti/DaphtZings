@@ -1,7 +1,8 @@
-import XCTest
+import Testing
+import Foundation
 @testable import DaphtZingsCore
 
-final class DaphtZingsCoreTests: XCTestCase {
+@Suite(.serialized) struct CoreTests {
     // MARK: Helpers
 
     private func fixture(_ name: String) -> URL {
@@ -26,28 +27,28 @@ final class DaphtZingsCoreTests: XCTestCase {
 
     // MARK: Catalog
 
-    func testCatalogDecodesRealData() throws {
+    @Test func testCatalogDecodesRealData() throws {
         let catalog = try loadCatalog()
-        XCTAssertEqual(catalog.schemaVersion, 1)
-        XCTAssertGreaterThan(catalog.games.count, 100)
-        let lair = try XCTUnwrap(catalog.games.first { $0.id == "lair" })
-        XCTAssertEqual(lair.workId, "dragons-lair")
-        XCTAssertEqual(lair.engine, .daphne)
-        XCTAssertEqual(lair.category, .arcadeOriginal)
-        XCTAssertEqual(lair.year, 1983)
-        XCTAssertEqual(lair.launch?.rom, "lair.zip")
-        XCTAssertNil(lair.launch?.zlua)
-        XCTAssertNil(lair.status)
-        XCTAssertTrue(catalog.games.contains { $0.launch == nil })
+        #expect(catalog.schemaVersion == 1)
+        #expect(catalog.games.count > 100)
+        let lair = try #require(catalog.games.first { $0.id == "lair" })
+        #expect(lair.workId == "dragons-lair")
+        #expect(lair.engine == .daphne)
+        #expect(lair.category == .arcadeOriginal)
+        #expect(lair.year == 1983)
+        #expect(lair.launch?.rom == "lair.zip")
+        #expect(lair.launch?.zlua == nil)
+        #expect(lair.status == nil)
+        #expect(catalog.games.contains { $0.launch == nil })
         let ids = Set(catalog.games.map { $0.id })
-        XCTAssertEqual(ids.count, catalog.games.count)
+        #expect(ids.count == catalog.games.count)
         // Round trip.
         let data = try JSONEncoder().encode(catalog)
         let again = try JSONDecoder().decode(Catalog.self, from: data)
-        XCTAssertEqual(again.games, catalog.games)
+        #expect(again.games == catalog.games)
     }
 
-    func testCatalogStoreMergesUserOverlay() throws {
+    @Test func testCatalogStoreMergesUserOverlay() throws {
         let dir = try makeTempDir()
         let userURL = dir.appendingPathComponent("catalog.user.json")
         try write("""
@@ -57,80 +58,80 @@ final class DaphtZingsCoreTests: XCTestCase {
         ]}
         """, to: userURL)
         let store = CatalogStore(bundledCatalogURL: fixture("catalog.json"), historyDirectoryURL: dir, userCatalogURL: userURL)
-        let lair = try XCTUnwrap(store.game(id: "lair"))
-        XCTAssertEqual(lair.title, "Dragon's Lair (mine)")
-        XCTAssertEqual(lair.launch?.gameType, "lair")
-        XCTAssertEqual(lair.launch?.extraArgs, ["-noissues"])
-        XCTAssertNotNil(store.game(id: "custom"))
-        XCTAssertFalse(store.versions(of: "dragons-lair").isEmpty)
+        let lair = try #require(store.game(id: "lair"))
+        #expect(lair.title == "Dragon's Lair (mine)")
+        #expect(lair.launch?.gameType == "lair")
+        #expect(lair.launch?.extraArgs == ["-noissues"])
+        #expect(store.game(id: "custom") != nil)
+        #expect(!(store.versions(of: "dragons-lair").isEmpty))
 
         try store.addUserGame(Game(id: "another", title: "Another"))
-        XCTAssertNotNil(store.game(id: "another"))
+        #expect(store.game(id: "another") != nil)
     }
 
     // MARK: Framefile
 
-    func testFramefileParsesRealFiles() throws {
+    @Test func testFramefileParsesRealFiles() throws {
         let tron = try FramefileParser.parse(url: fixture("Tron.txt"))
-        XCTAssertEqual(tron.mediaDirectory, "Video/")
-        XCTAssertEqual(tron.entries, [Framefile.Entry(frame: 0, file: "tron.m2v")])
+        #expect(tron.mediaDirectory == "Video/")
+        #expect(tron.entries == [Framefile.Entry(frame: 0, file: "tron.m2v")])
 
         let cp = try FramefileParser.parse(url: fixture("crimepatrol.txt"))
-        XCTAssertEqual(cp.mediaDirectory, "./")
-        XCTAssertGreaterThan(cp.entries.count, 3)
-        XCTAssertEqual(cp.entries[0].frame, 0)
-        XCTAssertEqual(cp.entries[0].file, "cdrom/a_cpintro.m2v")
-        XCTAssertEqual(cp.entries[1].frame, 1235)
+        #expect(cp.mediaDirectory == "./")
+        #expect(cp.entries.count > 3)
+        #expect(cp.entries[0].frame == 0)
+        #expect(cp.entries[0].file == "cdrom/a_cpintro.m2v")
+        #expect(cp.entries[1].frame == 1235)
     }
 
-    func testFramefileLeadingZerosAndNoDirectoryLine() {
+    @Test func testFramefileLeadingZerosAndNoDirectoryLine() {
         let ff = FramefileParser.parse("Video\n\n0 a.m2v\n08300  b c.m2v\n")
-        XCTAssertEqual(ff.mediaDirectory, "Video")
-        XCTAssertEqual(ff.entries.last, Framefile.Entry(frame: 8300, file: "b c.m2v"))
+        #expect(ff.mediaDirectory == "Video")
+        #expect(ff.entries.last == Framefile.Entry(frame: 8300, file: "b c.m2v"))
     }
 
     // MARK: History
 
-    func testHistoryParser() throws {
+    @Test func testHistoryParser() throws {
         let text = try String(contentsOf: fixture("history-sample.md"), encoding: .utf8)
         let doc = HistoryParser.parse(text)
-        XCTAssertEqual(doc.frontMatter["workId"], "dragons-lair")
-        XCTAssertEqual(doc.frontMatter["year"], "1983")
-        XCTAssertEqual(doc.confidence, "high")
-        XCTAssertEqual(doc.sources.count, 2)
-        XCTAssertEqual(doc.sources[0].label, "Dragon's Lair Project – Dragon's Lair")
-        XCTAssertEqual(doc.sources[1].url, "https://example.com/a?b=c")
-        XCTAssertTrue(doc.markdown.hasPrefix("## Overview"))
-        XCTAssertTrue(doc.markdown.contains("Body text."))
+        #expect(doc.frontMatter["workId"] == "dragons-lair")
+        #expect(doc.frontMatter["year"] == "1983")
+        #expect(doc.confidence == "high")
+        #expect(doc.sources.count == 2)
+        #expect(doc.sources[0].label == "Dragon's Lair Project – Dragon's Lair")
+        #expect(doc.sources[1].url == "https://example.com/a?b=c")
+        #expect(doc.markdown.hasPrefix("## Overview"))
+        #expect(doc.markdown.contains("Body text."))
     }
 
-    func testHistoryParserWithoutFrontMatter() {
+    @Test func testHistoryParserWithoutFrontMatter() {
         let doc = HistoryParser.parse("# Just markdown\n")
-        XCTAssertTrue(doc.frontMatter.isEmpty)
-        XCTAssertEqual(doc.markdown, "# Just markdown")
+        #expect(doc.frontMatter.isEmpty)
+        #expect(doc.markdown == "# Just markdown")
     }
 
     // MARK: gamelist + thumbnails
 
-    func testGamelistParser() throws {
+    @Test func testGamelistParser() throws {
         let entries = try GamelistParser.parse(url: fixture("gamelist.xml"))
-        XCTAssertEqual(entries.count, 2)
-        XCTAssertEqual(entries[0].path, "./lair.daphne")
-        XCTAssertEqual(entries[0].name, "Dragon's Lair")
-        XCTAssertEqual(entries[0].desc, "A cartoon & more")
-        XCTAssertEqual(entries[0].thumbnail, "./media/box/lair.png")
-        XCTAssertEqual(entries[0].video, "./media/videos/lair.mp4")
-        XCTAssertEqual(entries[0].players, "1")
-        XCTAssertEqual(entries[1].name, "Space Ace")
-        XCTAssertNil(entries[1].image)
+        #expect(entries.count == 2)
+        #expect(entries[0].path == "./lair.daphne")
+        #expect(entries[0].name == "Dragon's Lair")
+        #expect(entries[0].desc == "A cartoon & more")
+        #expect(entries[0].thumbnail == "./media/box/lair.png")
+        #expect(entries[0].video == "./media/videos/lair.mp4")
+        #expect(entries[0].players == "1")
+        #expect(entries[1].name == "Space Ace")
+        #expect(entries[1].image == nil)
     }
 
-    func testThumbnailSanitize() {
-        XCTAssertEqual(LibretroThumbnails.sanitize("Dragon's Lair II: Time Warp"), "Dragon's Lair II_ Time Warp")
-        XCTAssertEqual(LibretroThumbnails.sanitize("A&B*C/D:E`F<G>H?I\\J|K"), "A_B_C_D_E_F_G_H_I_J_K")
+    @Test func testThumbnailSanitize() {
+        #expect(LibretroThumbnails.sanitize("Dragon's Lair II: Time Warp") == "Dragon's Lair II_ Time Warp")
+        #expect(LibretroThumbnails.sanitize("A&B*C/D:E`F<G>H?I\\J|K") == "A_B_C_D_E_F_G_H_I_J_K")
     }
 
-    func testAssetResolverUsesOverridesAndGamelist() throws {
+    @Test func testAssetResolverUsesOverridesAndGamelist() throws {
         let root = try makeTempDir()
         let ext = try makeTempDir()
         var paths = LibraryPaths(root: root, externalRoots: [ext])
@@ -142,13 +143,13 @@ final class DaphtZingsCoreTests: XCTestCase {
         try FileManager.default.copyItem(at: fixture("gamelist.xml"), to: ext.appendingPathComponent("daphne/gamelist.xml"))
         try write("x", to: ext.appendingPathComponent("daphne/media/marquees/lair.png"))
 
-        let lair = try XCTUnwrap(loadCatalog().games.first { $0.id == "lair" })
+        let lair = try #require(loadCatalog().games.first { $0.id == "lair" })
         let assets = AssetResolver(paths: paths).assets(for: lair)
-        XCTAssertEqual(assets.boxart?.lastPathComponent, "boxart.png")
-        XCTAssertEqual(assets.previewVideo?.lastPathComponent, "preview.mp4")
-        XCTAssertEqual(assets.marquee?.lastPathComponent, "lair.png")
-        XCTAssertEqual(assets.bezel?.lastPathComponent, "lair.png")
-        XCTAssertNil(assets.snap)  // listed in gamelist but file doesn't exist
+        #expect(assets.boxart?.lastPathComponent == "boxart.png")
+        #expect(assets.previewVideo?.lastPathComponent == "preview.mp4")
+        #expect(assets.marquee?.lastPathComponent == "lair.png")
+        #expect(assets.bezel?.lastPathComponent == "lair.png")
+        #expect(assets.snap == nil)  // listed in gamelist but file doesn't exist
     }
 
     // MARK: Scanner + launch
@@ -157,7 +158,7 @@ final class DaphtZingsCoreTests: XCTestCase {
         try paths.createDirectories()
     }
 
-    func testScannerHypseusHomeAndEmuELEC() throws {
+    @Test func testScannerHypseusHomeAndEmuELEC() throws {
         let root = try makeTempDir()
         let ext = try makeTempDir()
         let paths = LibraryPaths(root: root, externalRoots: [ext])
@@ -181,28 +182,28 @@ final class DaphtZingsCoreTests: XCTestCase {
 
         let installs = LibraryScanner(paths: paths).scan(games: games)
 
-        let lair = try XCTUnwrap(installs["lair"])
-        XCTAssertEqual(lair.availability, .playable)
-        XCTAssertEqual(lair.source, .hypseusHome)
-        XCTAssertEqual(lair.homeDir?.path, paths.hypseusHome.path)
-        XCTAssertFalse(lair.warnings.isEmpty)  // no .ogg
+        let lair = try #require(installs["lair"])
+        #expect(lair.availability == .playable)
+        #expect(lair.source == .hypseusHome)
+        #expect(lair.homeDir?.path == paths.hypseusHome.path)
+        #expect(!(lair.warnings.isEmpty))  // no .ogg
 
-        let tron = try XCTUnwrap(installs["tron"])
-        XCTAssertEqual(tron.availability, .missingMedia(["tron.m2v"]))
-        XCTAssertNotNil(tron.zluaURL)
+        let tron = try #require(installs["tron"])
+        #expect(tron.availability == .missingMedia(["tron.m2v"]))
+        #expect(tron.zluaURL != nil)
 
-        let ace = try XCTUnwrap(installs["ace"])
-        XCTAssertEqual(ace.availability, .playable)
-        XCTAssertEqual(ace.source, .emulationStation(root: ext))
-        XCTAssertEqual(ace.homeDir?.lastPathComponent, "daphne")
-        XCTAssertNotNil(ace.romURL)
+        let ace = try #require(installs["ace"])
+        #expect(ace.availability == .playable)
+        #expect(ace.source == .emulationStation(root: ext))
+        #expect(ace.homeDir?.lastPathComponent == "daphne")
+        #expect(ace.romURL != nil)
 
-        XCTAssertEqual(installs["lair2"]?.availability, .notInstalled)
-        let historyOnly = try XCTUnwrap(games.first { $0.engine == .none })
-        XCTAssertEqual(installs[historyOnly.id]?.availability, .historyOnly)
+        #expect(installs["lair2"]?.availability == .notInstalled)
+        let historyOnly = try #require(games.first { $0.engine == .none })
+        #expect(installs[historyOnly.id]?.availability == .historyOnly)
     }
 
-    func testLaunchArgumentsDaphne() throws {
+    @Test func testLaunchArgumentsDaphne() throws {
         let root = try makeTempDir()
         let paths = LibraryPaths(root: root)
         try makeHome(paths)
@@ -211,8 +212,8 @@ final class DaphtZingsCoreTests: XCTestCase {
         try write("Video/\n\n0 lair.m2v\n", to: paths.vldp.appendingPathComponent("lair/lair.txt"))
         try write("x", to: paths.vldp.appendingPathComponent("lair/Video/lair.m2v"))
         try write("x", to: paths.bezels.appendingPathComponent("lair.png"))
-        let lair = try XCTUnwrap(games.first { $0.id == "lair" })
-        let install = try XCTUnwrap(LibraryScanner(paths: paths).scan(games: [lair])["lair"])
+        let lair = try #require(games.first { $0.id == "lair" })
+        let install = try #require(LibraryScanner(paths: paths).scan(games: [lair])["lair"])
 
         var settings = HypseusSettings()
         settings.scanlines = true
@@ -223,22 +224,22 @@ final class DaphtZingsCoreTests: XCTestCase {
         settings.extraArguments = ["-noissues"]
         let args = try LaunchCommandBuilder(paths: paths).arguments(for: lair, install: install, settings: settings)
 
-        XCTAssertEqual(Array(args.prefix(6)), ["lair", "vldp", "-framefile", install.framefileURL!.path, "-homedir", paths.hypseusHome.path])
-        XCTAssertTrue(args.contains("-fullscreen"))
-        XCTAssertTrue(args.contains("-linear_scale"))
-        XCTAssertTrue(args.contains("-scanlines"))
-        XCTAssertTrue(args.contains("-force_aspect_ratio"))
-        XCTAssertTrue(args.contains("-novsync"))
-        XCTAssertTrue(args.contains("-gamepad"))
-        XCTAssertFalse(args.contains("-romdir"))
-        XCTAssertEqual(args[args.firstIndex(of: "-scalefactor")! + 1], "80")
-        XCTAssertEqual(args[args.firstIndex(of: "-volume_vldp")! + 1], "32")
-        XCTAssertEqual(args[args.firstIndex(of: "-bezel")! + 1], "lair.png")
-        XCTAssertEqual(args[args.firstIndex(of: "-bezeldir")! + 1], paths.bezels.standardizedFileURL.path)
-        XCTAssertEqual(args.last, "-noissues")
+        #expect(Array(args.prefix(6)) == ["lair", "vldp", "-framefile", install.framefileURL!.path, "-homedir", paths.hypseusHome.path])
+        #expect(args.contains("-fullscreen"))
+        #expect(args.contains("-linear_scale"))
+        #expect(args.contains("-scanlines"))
+        #expect(args.contains("-force_aspect_ratio"))
+        #expect(args.contains("-novsync"))
+        #expect(args.contains("-gamepad"))
+        #expect(!(args.contains("-romdir")))
+        #expect(args[args.firstIndex(of: "-scalefactor")! + 1] == "80")
+        #expect(args[args.firstIndex(of: "-volume_vldp")! + 1] == "32")
+        #expect(args[args.firstIndex(of: "-bezel")! + 1] == "lair.png")
+        #expect(args[args.firstIndex(of: "-bezeldir")! + 1] == paths.bezels.standardizedFileURL.path)
+        #expect(args.last == "-noissues")
     }
 
-    func testLaunchArgumentsSingeZip() throws {
+    @Test func testLaunchArgumentsSingeZip() throws {
         let root = try makeTempDir()
         let paths = LibraryPaths(root: root)
         try makeHome(paths)
@@ -246,9 +247,9 @@ final class DaphtZingsCoreTests: XCTestCase {
         try write("x", to: paths.roms.appendingPathComponent("Tron.zip"))
         try write("Video/\n\n0 tron.m2v\n", to: paths.vldp.appendingPathComponent("Tron/Tron.txt"))
         try write("x", to: paths.vldp.appendingPathComponent("Tron/Video/tron.m2v"))
-        let tron = try XCTUnwrap(games.first { $0.id == "tron" })
-        let install = try XCTUnwrap(LibraryScanner(paths: paths).scan(games: [tron])["tron"])
-        XCTAssertEqual(install.availability, .playable)
+        let tron = try #require(games.first { $0.id == "tron" })
+        let install = try #require(LibraryScanner(paths: paths).scan(games: [tron])["tron"])
+        #expect(install.availability == .playable)
 
         var settings = HypseusSettings()
         settings.fullscreen = false
@@ -258,32 +259,36 @@ final class DaphtZingsCoreTests: XCTestCase {
         settings.sindenBorder = 4
         let args = try LaunchCommandBuilder(paths: paths).arguments(for: tron, install: install, settings: settings)
 
-        XCTAssertEqual(Array(args.prefix(4)), ["singe", "vldp", "-zlua", install.zluaURL!.path])
-        XCTAssertEqual(args[4], "-framefile")
-        XCTAssertFalse(args.contains("-fullscreen"))
-        XCTAssertEqual(args[args.firstIndex(of: "-x")! + 1], "1280")
-        XCTAssertEqual(args[args.firstIndex(of: "-y")! + 1], "720")
-        XCTAssertTrue(args.contains("-manymouse"))
+        #expect(Array(args.prefix(4)) == ["singe", "vldp", "-zlua", install.zluaURL!.path])
+        #expect(args[4] == "-framefile")
+        #expect(!(args.contains("-fullscreen")))
+        #expect(args[args.firstIndex(of: "-x")! + 1] == "1280")
+        #expect(args[args.firstIndex(of: "-y")! + 1] == "720")
+        #expect(args.contains("-manymouse"))
         let border = args.firstIndex(of: "-border")!
-        XCTAssertEqual(Array(args[border...(border + 2)]), ["-border", "4", "w"])
+        #expect(Array(args[border...(border + 2)]) == ["-border", "4", "w"])
     }
 
-    func testLaunchRefusesUnplayable() throws {
+    @Test func testLaunchRefusesUnplayable() throws {
         let paths = LibraryPaths(root: try makeTempDir())
         let games = try loadCatalog().games
-        let lair = try XCTUnwrap(games.first { $0.id == "lair" })
+        let lair = try #require(games.first { $0.id == "lair" })
         let install = GameInstall(gameID: "lair", availability: .missingRom("lair.zip"))
-        XCTAssertThrowsError(try LaunchCommandBuilder(paths: paths).arguments(for: lair, install: install, settings: HypseusSettings())) { error in
-            guard case LaunchError.notPlayable = error else { return XCTFail("wrong error \(error)") }
+        let builder = LaunchCommandBuilder(paths: paths)
+        #expect {
+            try builder.arguments(for: lair, install: install, settings: HypseusSettings())
+        } throws: { error in
+            if case LaunchError.notPlayable = error { return true }
+            return false
         }
     }
 
     // MARK: Settings
 
-    func testSettingsStore() throws {
+    @Test func testSettingsStore() throws {
         let dir = try makeTempDir()
         let store = SettingsStore(directory: dir)
-        XCTAssertTrue(store.global().fullscreen)
+        #expect(store.global().fullscreen)
         var s = HypseusSettings()
         s.fullscreen = false
         s.luma = 4
@@ -291,17 +296,17 @@ final class DaphtZingsCoreTests: XCTestCase {
         var o = HypseusSettings()
         o.scanlines = true
         try store.setOverride(o, for: "lair")
-        XCTAssertFalse(store.global().fullscreen)
-        XCTAssertEqual(store.global().luma, 4)
-        XCTAssertTrue(store.effective(for: "lair").scanlines)
-        XCTAssertFalse(store.effective(for: "ace").fullscreen)
+        #expect(!(store.global().fullscreen))
+        #expect(store.global().luma == 4)
+        #expect(store.effective(for: "lair").scanlines)
+        #expect(!(store.effective(for: "ace").fullscreen))
         try store.setOverride(nil, for: "lair")
-        XCTAssertNil(store.override(for: "lair"))
+        #expect(store.override(for: "lair") == nil)
     }
 
     // MARK: Import
 
-    func testImportService() throws {
+    @Test func testImportService() throws {
         let root = try makeTempDir()
         let src = try makeTempDir("src")
         let paths = LibraryPaths(root: root)
@@ -313,19 +318,19 @@ final class DaphtZingsCoreTests: XCTestCase {
 
         let service = ImportService(paths: paths, games: games)
         let report = try service.importItems([src], mode: .copy)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: paths.roms.appendingPathComponent("lair.zip").path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: paths.vldp.appendingPathComponent("Tron/Tron.txt").path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: paths.vldp.appendingPathComponent("Tron/Video/tron.m2v").path))
-        XCTAssertEqual(report.unmatched, ["notes.xyz"])
-        XCTAssertTrue(report.imported.contains { $0.gameID == "lair" })
+        #expect(FileManager.default.fileExists(atPath: paths.roms.appendingPathComponent("lair.zip").path))
+        #expect(FileManager.default.fileExists(atPath: paths.vldp.appendingPathComponent("Tron/Tron.txt").path))
+        #expect(FileManager.default.fileExists(atPath: paths.vldp.appendingPathComponent("Tron/Video/tron.m2v").path))
+        #expect(report.unmatched == ["notes.xyz"])
+        #expect(report.imported.contains { $0.gameID == "lair" })
 
         // Second import never overwrites.
         let again = try service.importItems([src.appendingPathComponent("lair.zip")], mode: .copy)
-        XCTAssertTrue(again.imported.isEmpty)
-        XCTAssertFalse(again.messages.isEmpty)
+        #expect(again.imported.isEmpty)
+        #expect(!(again.messages.isEmpty))
     }
 
-    func testImportDaphneFolder() throws {
+    @Test func testImportDaphneFolder() throws {
         let root = try makeTempDir()
         let src = try makeTempDir("src")
         let paths = LibraryPaths(root: root)
@@ -334,23 +339,23 @@ final class DaphtZingsCoreTests: XCTestCase {
         try write("v", to: folder.appendingPathComponent("Video/lair.m2v"))
         try write("zip", to: folder.appendingPathComponent("roms/lair.zip"))
         let report = try ImportService(paths: paths, games: try loadCatalog().games).importItems([folder], mode: .copy)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: paths.vldp.appendingPathComponent("lair/lair.txt").path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: paths.vldp.appendingPathComponent("lair/Video/lair.m2v").path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: paths.roms.appendingPathComponent("lair.zip").path))
-        XCTAssertGreaterThanOrEqual(report.imported.count, 3)
+        #expect(FileManager.default.fileExists(atPath: paths.vldp.appendingPathComponent("lair/lair.txt").path))
+        #expect(FileManager.default.fileExists(atPath: paths.vldp.appendingPathComponent("lair/Video/lair.m2v").path))
+        #expect(FileManager.default.fileExists(atPath: paths.roms.appendingPathComponent("lair.zip").path))
+        #expect(report.imported.count >= 3)
     }
 
     // MARK: Runner
 
-    func testLocateExecutable() throws {
+    @Test func testLocateExecutable() throws {
         let root = try makeTempDir()
         let paths = LibraryPaths(root: root)
         try paths.createDirectories()
-        XCTAssertNil(HypseusRunner.locateExecutable(paths: paths, bundleResources: nil)
-            .flatMap { $0.path.hasPrefix(root.path) ? $0 : nil })
+        #expect(HypseusRunner.locateExecutable(paths: paths, bundleResources: nil)
+            .flatMap { $0.path.hasPrefix(root.path) ? $0 : nil } == nil)
         let bin = paths.bin.appendingPathComponent("hypseus")
         try write("#!/bin/sh\necho hi\n", to: bin)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.path)
-        XCTAssertEqual(HypseusRunner.locateExecutable(paths: paths, bundleResources: nil)?.path, bin.path)
+        #expect(HypseusRunner.locateExecutable(paths: paths, bundleResources: nil)?.path == bin.path)
     }
 }
