@@ -43,7 +43,10 @@ fi
 
 mkdir -p "$SRC_DIR/build"
 cd "$SRC_DIR/build"
-cmake ../src -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
+# Note: don't pass CMAKE_OSX_ARCHITECTURES. Hypseus's TargetArch.cmake rejects "arm64";
+# a plain configure on Apple Silicon already builds a native arm64 binary.
+rm -f CMakeCache.txt
+cmake ../src -DCMAKE_BUILD_TYPE=Release
 make -j"$(sysctl -n hw.ncpu)"
 
 BIN="$(find "$SRC_DIR/build" -maxdepth 2 -type f -name hypseus -perm -u+x | head -n 1)"
