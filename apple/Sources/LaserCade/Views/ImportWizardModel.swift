@@ -257,9 +257,12 @@ final class ImportWizardModel: ObservableObject {
         let target = self.target
         let roots = sources
         let assigned = assignedFiles(for: game.id)
+        let revisions = BundledRevisions.database
+        let flags = app.globalSettings.extraArguments
         Task { [weak self] in
             let result = await Task.detached(priority: .userInitiated) {
-                ReadinessChecker(paths: paths, target: target, sourceRoots: roots, assigned: assigned).check(game)
+                ReadinessChecker(paths: paths, target: target, sourceRoots: roots, assigned: assigned,
+                                 revisions: revisions, launchFlags: flags).check(game)
             }.value
             guard let self else { return }
             self.readiness = result
@@ -353,6 +356,8 @@ final class ImportWizardModel: ObservableObject {
         }
         let paths = app.paths
         let target = self.target
+        let revisions = BundledRevisions.database
+        let flags = app.globalSettings.extraArguments
         Task { [weak self] in
             // Placed files can still need small repairs (frame file media line, odd letter case).
             let repaired = await Task.detached(priority: .userInitiated) { () -> Int in
@@ -365,7 +370,7 @@ final class ImportWizardModel: ObservableObject {
             }.value
             await self?.app.rescanAndWait()
             let final = await Task.detached(priority: .userInitiated) {
-                ReadinessChecker(paths: paths, target: target).check(game)
+                ReadinessChecker(paths: paths, target: target, revisions: revisions, launchFlags: flags).check(game)
             }.value
             guard let self else { return }
             if repaired > 0 {
@@ -398,10 +403,12 @@ final class ImportWizardModel: ObservableObject {
             }
         }
         let paths = app.paths
+        let revisions = BundledRevisions.database
+        let flags = app.globalSettings.extraArguments
         isCheckingLibrary = true
         Task { [weak self] in
             let results = await Task.detached(priority: .userInitiated) {
-                ReadinessChecker(paths: paths).check(candidates)
+                ReadinessChecker(paths: paths, revisions: revisions, launchFlags: flags).check(candidates)
             }.value
             guard let self else { return }
             self.libraryResults = results.sorted { a, b in

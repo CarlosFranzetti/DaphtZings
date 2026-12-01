@@ -94,6 +94,7 @@ struct GameDetailView: View {
     @State private var overviewExpanded = false
     @State private var override: HypseusSettings?
     @State private var settingsExpanded = false
+    @State private var revision: RevisionReport?
 
     var body: some View {
         let color = game.category.themeColor
@@ -671,6 +672,7 @@ struct GameDetailView: View {
     private func filesTab(availability: Availability) -> some View {
         VStack(alignment: .leading, spacing: 24) {
             availabilitySection(availability)
+            revisionSection
             settingsSection
         }
     }
@@ -724,6 +726,27 @@ struct GameDetailView: View {
                 Button("Show in Finder") { model.showInFinder(game) }
                     .controlSize(.small)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var revisionSection: some View {
+        Group {
+            if let report = revision {
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionHeader(title: "Revisions", systemImage: "checkmark.seal")
+                    RevisionReportView(
+                        report: report,
+                        variants: report.switchSuggestions.compactMap { suggestion in
+                            model.variant(forGameType: suggestion.gameType, near: game)
+                                .map { RevisionVariant(suggestion: suggestion, game: $0) }
+                        },
+                        onUse: { other in model.showDetail(other) })
+                }
+            }
+        }
+        .task(id: game.id + "|" + String(describing: model.availability(for: game))) {
+            revision = await model.revisionReport(for: game)
         }
     }
 

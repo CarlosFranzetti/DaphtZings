@@ -827,6 +827,26 @@ final class AppModel: ObservableObject {
         withAnimation(Theme.slide) { detailGameID = nil }
     }
 
+    // MARK: Revisions
+
+    /// The ROM and disc revision report for one game, or nil when the check doesn't apply (Singe games, unknown types).
+    func revisionReport(for game: Game) async -> RevisionReport? {
+        let paths = self.paths
+        let install = installs[game.id]
+        let extra = settingsStore.effective(for: game.id).extraArguments
+        return await Task.detached(priority: .userInitiated) {
+            RevisionChecker(paths: paths, database: BundledRevisions.database)
+                .report(for: game, install: install, extraArguments: extra)
+        }.value
+    }
+
+    /// The catalog entry that plays Hypseus game type `gameType`, preferring a version of the same work.
+    func variant(forGameType gameType: String, near game: Game) -> Game? {
+        let wanted = gameType.lowercased()
+        let matches = games.filter { $0.id != game.id && $0.launch?.gameType.lowercased() == wanted }
+        return matches.first { $0.workId == game.workId } ?? matches.first
+    }
+
     func handle(url: URL) {
         if url.isFileURL {
             importDropped([url])

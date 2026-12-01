@@ -63,6 +63,27 @@ The game type and `-framefile` are required (CmdLine.md). `-zlua` or `-script` i
 - On first use Hypseus parses each video and writes an index file next to it: `X.dat` (the code replaces the `.m2v` suffix with `dat`). ES-DE's example listing also shows `lair.dat`. Therefore **the media folder must be writable**, and the scanner should treat `*.dat` as ignorable, not as media. A read-only library works but is slow on every launch (**unverified**: not tested).
 - Singe 2 recoding recipes (video: MPEG-2 `.m2v`, audio: Vorbis `.ogg` at 44.1 kHz) are in hypseus_singe_data `README.md`. Do not implement conversion. Offer an ffmpeg hint only.
 
+### 1.6a The `.dat` index and the revision check
+
+`X.dat` is what the revision check reads to count a disc's frames (`src/vldp/vldp_internal.cpp`):
+
+- Header `{ uint8 version = 3; uint8 finished = 1; uint8 uses_fields; uint64 length }`. On 64-bit builds the struct is padded to 16 bytes (`length` at offset 8); on 32-bit x86 it is 12 bytes (`length` at offset 4). `length` is the size of the `.m2v` the index was built for; Hypseus rebuilds an index whose version, `finished` flag or `length` is wrong, and so does LaserCade (it ignores such a file).
+- After the header come 8-byte entries, one per picture. Frames = (file size - header size) / 8.
+- A disc's total frames = the start frame of its last video (from the frame file) + the frames in that video's `.dat`. With no `.dat` yet, the total is unknown and the check says so.
+- The `.m2v` itself gives NTSC or PAL: the first sequence header (`00 00 01 B3`) holds a 4-bit frame_rate_code (1 = 23.976, 3 = 25, 4 = 29.97) plus width and height.
+
+`data/revisions.json` (built by `tools/build_revisions.py` from the Hypseus Singe source) holds what each Hypseus game type loads and which disc it expects:
+
+```json
+{"version": 1, "source": "hypseus-singe <commit>",
+ "games": {"ace": {"title": "...", "romZip": "ace.zip", "files": [{"name": "...", "size": 8192, "crc32": "1234abcd"}],
+                   "family": "ace", "label": "...", "disc": {"id": "ace", "label": "..."}}},
+ "discs": {"ace": {"label": "...", "system": "NTSC", "frames": null, "fps": 29.97,
+                   "confidence": "documented|approximate|unknown", "notes": "...", "romTypes": ["ace"]}}}
+```
+
+`frames` is only filled when the Hypseus source states a total; landmark frames from its seek test are kept as `minFrames` (an "approximate" lower bound). Files that live in another game's zip carry that zip's name in `zip`.
+
 ### 1.7 Bezels
 
 - `-bezel <name.png>`: must end in `.png`, and the stem may only contain `[A-Za-z0-9_-/]` (no spaces or dots). Looked up as `<bezeldir>/<name>`.

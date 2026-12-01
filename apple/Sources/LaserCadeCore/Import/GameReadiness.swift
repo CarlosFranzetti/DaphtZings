@@ -8,8 +8,10 @@ public enum RequirementStatus: String, Hashable, Sendable, CaseIterable {
     case wrongPlace
     case wrongFormat
     case mismatch
+    /// The check couldn't reach an answer (for example no video to look at). Not a problem.
+    case unknown
 
-    public var isOK: Bool { self == .ok }
+    public var isOK: Bool { self == .ok || self == .unknown }
 
     public var label: String {
         switch self {
@@ -18,12 +20,15 @@ public enum RequirementStatus: String, Hashable, Sendable, CaseIterable {
         case .wrongPlace: return "Wrong place"
         case .wrongFormat: return "Wrong format"
         case .mismatch: return "Doesn't match"
+        case .unknown: return "Can't tell"
         }
     }
 }
 
 public enum RequirementKind: String, Hashable, Sendable, CaseIterable {
     case boardROM, scriptZip, singeScript, framework, framefile, mediaDirectory, video, audio
+    /// The ROM and disc revision check. Never blocks.
+    case revision
 
     public var displayName: String {
         switch self {
@@ -35,6 +40,7 @@ public enum RequirementKind: String, Hashable, Sendable, CaseIterable {
         case .mediaDirectory: return "Media folder"
         case .video: return "Video"
         case .audio: return "Audio"
+        case .revision: return "Revisions"
         }
     }
 }
@@ -112,6 +118,7 @@ public struct ReadinessRequirement: Identifiable, Hashable, Sendable {
 
     public var level: ReadinessLevel {
         if status == .ok { return .green }
+        if status == .unknown { return .unknown }
         if fromSelection, let fix = fix, fix.isAutomatic { return .yellow }
         return blocking ? .red : .yellow
     }
@@ -135,17 +142,20 @@ public struct GameReadiness: Identifiable, Hashable, Sendable {
     public var notes: [String]
     /// False for history-only entries that have nothing to install.
     public var isApplicable: Bool
+    /// The ROM and disc revision report, when the checker was given a revision database and the game has one.
+    public var revision: RevisionReport?
 
     public var id: String { gameID }
 
     public init(gameID: String, title: String, engine: Engine, requirements: [ReadinessRequirement] = [],
-                notes: [String] = [], isApplicable: Bool = true) {
+                notes: [String] = [], isApplicable: Bool = true, revision: RevisionReport? = nil) {
         self.gameID = gameID
         self.title = title
         self.engine = engine
         self.requirements = requirements
         self.notes = notes
         self.isApplicable = isApplicable
+        self.revision = revision
     }
 
     public static func notApplicable(for game: Game) -> GameReadiness {
@@ -205,13 +215,19 @@ public struct ReadinessChecker: Sendable {
     public let sourceRoots: [URL]
     /// Identified files with unexpected names (for example `Dragons Lair.zip`); they are renamed on placement.
     public let assigned: [AssignedFile]
+    /// When set, the check also adds the non-blocking "ROM revision", "Disc revision" and "ROM and disc agree" rows.
+    public let revisions: RevisionDatabase?
+    /// Hypseus options that are switched on (the user's extra arguments), which can change which disc a ROM plays.
+    public let launchFlags: [String]
 
     public init(paths: LibraryPaths, target: PlacementTarget = .library, sourceRoots: [URL] = [],
-                assigned: [AssignedFile] = []) {
+                assigned: [AssignedFile] = [], revisions: RevisionDatabase? = nil, launchFlags: [String] = []) {
         self.paths = paths
         self.target = target
         self.sourceRoots = sourceRoots
         self.assigned = assigned
+        self.revisions = revisions
+        self.launchFlags = launchFlags
     }
 
     public func check(_ game: Game, install: GameInstall? = nil) -> GameReadiness {
@@ -220,7 +236,8 @@ public struct ReadinessChecker: Sendable {
         }
         let found = install ?? LibraryScanner(paths: paths).scan(games: [game])[game.id]
         let run = ReadinessRun(paths: paths, game: game, launch: launch, install: found,
-                               target: target, sourceRoots: sourceRoots, assigned: assigned)
+                               target: target, sourceRoots: sourceRoots, assigned: assigned,
+                               revisions: revisions, launchFlags: launchFlags)
         return run.execute()
     }
 
@@ -248,11 +265,15 @@ private final class ReadinessRun {
     let target: PlacementTarget
     let sourceRoots: [URL]
     let assigned: [AssignedFile]
+    let revisions: RevisionDatabase?
+    let launchFlags: [String]
     let layout: PlacementLayout
     let lister = DirectoryLister()
     let zipCache = ZipEntryCache()
     var requirements: [ReadinessRequirement] = []
     var notes: [String] = []
+    /// Set by `checkFramefileAndMedia` for the revision check.
+    var revisionFramefile: Framefile?
 
     private lazy var sourceIndex: FileIndex = FileIndex(roots: sourceRoots, maxDepth: 8)
     /// Only this game's own folders plus loose files at the top of the library, so another game's files
@@ -261,7 +282,8 @@ private final class ReadinessRun {
     private lazy var scriptsIndex: FileIndex = FileIndex(roots: [paths.scripts], maxDepth: 5)
 
     init(paths: LibraryPaths, game: Game, launch: LaunchSpec, install: GameInstall?,
-         target: PlacementTarget, sourceRoots: [URL], assigned: [AssignedFile]) {
+         target: PlacementTarget, sourceRoots: [URL], assigned: [AssignedFile],
+         revisions: RevisionDatabase? = nil, launchFlags: [String] = []) {
         self.paths = paths
         self.game = game
         self.launch = launch
@@ -269,6 +291,8 @@ private final class ReadinessRun {
         self.target = target
         self.sourceRoots = sourceRoots
         self.assigned = assigned
+        self.revisions = revisions
+        self.launchFlags = launchFlags
         self.layout = PlacementLayout(paths: paths, game: game, launch: launch, target: target)
     }
 
@@ -282,8 +306,9 @@ private final class ReadinessRun {
             break
         }
         checkFramefileAndMedia()
+        let report = checkRevisions()
         return GameReadiness(gameID: game.id, title: game.title, engine: game.engine,
-                             requirements: requirements, notes: notes)
+                             requirements: requirements, notes: notes, revision: report)
     }
 
     // MARK: Small helpers
@@ -836,7 +861,87 @@ private final class ReadinessRun {
             }
         }
 
+        revisionFramefile = parsed
         checkMedia(files: referenced, base: mediaBase)
+    }
+
+    // MARK: Revisions
+
+    /// Adds the three non-blocking revision rows. Only for Hypseus board games the database knows, and only when
+    /// the checker was given a database.
+    private func checkRevisions() -> RevisionReport? {
+        guard let database = revisions, game.engine == .daphne else { return nil }
+        var familyZips = Set<String>()
+        if let declared = database.game(launch.gameType) {
+            for type in database.types(inFamily: database.canonical(declared).family) {
+                familyZips.insert(type.romZip.lowercased())
+            }
+        }
+
+        // ROM zips: the one the board ROM check found, files the user picked, and family zips in the library.
+        var candidates: [RevisionInputs.RomCandidate] = []
+        var seen = Set<String>()
+        func add(_ url: URL, fromSelection: Bool) {
+            let key = ImportFS.std(url)
+            if seen.contains(key) || !ImportFS.exists(url) { return }
+            seen.insert(key)
+            candidates.append(RevisionInputs.RomCandidate(url: url, fromSelection: fromSelection))
+        }
+        for requirement in requirements where requirement.kind == .boardROM {
+            if let url = requirement.foundAt, url.pathExtension.lowercased() == "zip" {
+                add(url, fromSelection: requirement.fromSelection)
+            }
+        }
+        for file in assigned where file.kind == .boardROMZip { add(file.url, fromSelection: true) }
+        if !sourceRoots.isEmpty {
+            for zip in sourceIndex.zips where familyZips.contains(zip.lastPathComponent.lowercased()) {
+                add(zip, fromSelection: true)
+            }
+        }
+        for entry in lister.contents(layout.romsDir) where familyZips.contains(entry.lowercased()) {
+            add(layout.romsDir.appendingPathComponent(entry), fromSelection: false)
+        }
+
+        // Video files, in frame file order, where the video checks found them.
+        var source: DiscSource?
+        if let parsed = revisionFramefile {
+            var parts: [DiscSource.Part] = []
+            var used = Set<String>()
+            for entry in parsed.entries where entry.file.lowercased().hasSuffix(".m2v") {
+                let rel = entry.file.replacingOccurrences(of: "\\", with: "/")
+                if used.contains(rel.lowercased()) { continue }
+                used.insert(rel.lowercased())
+                if let found = requirements.first(where: { $0.id == "video:" + rel.lowercased() }),
+                   let url = found.foundAt, url.pathExtension.lowercased() == "m2v", ImportFS.exists(url) {
+                    parts.append(DiscSource.Part(startFrame: entry.frame, url: url))
+                }
+            }
+            if !parts.isEmpty { source = DiscSource(parts: parts) }
+        }
+
+        var romDirs: [URL] = [layout.romsDir]
+        if !romDirs.contains(where: { ImportFS.std($0) == ImportFS.std(paths.roms) }) { romDirs.append(paths.roms) }
+        let inputs = RevisionInputs(expectedType: launch.gameType, launchFlags: launchFlags + launch.extraArgs,
+                                    romCandidates: candidates, romDirectories: romDirs, disc: source)
+        guard let report = RevisionAnalyzer(database: database).report(gameID: game.id, inputs: inputs) else { return nil }
+
+        func status(_ level: RevisionLevel) -> RequirementStatus {
+            switch level {
+            case .ok: return .ok
+            case .mismatch: return .mismatch
+            case .unknown: return .unknown
+            }
+        }
+        requirements.append(req("rev:rom", .revision, "ROM revision", status(report.romStatus.level),
+                                report.romStatus.message, blocking: false))
+        requirements.append(req("rev:disc", .revision, "Disc revision", status(report.discStatus.level),
+                                report.discStatus.message, blocking: false))
+        let agreeMessage = report.advice.isEmpty
+            ? report.verdict.reason
+            : report.verdict.reason + " " + report.advice.joined(separator: " ")
+        requirements.append(req("rev:agree", .revision, "ROM and disc agree", status(report.verdict.level),
+                                agreeMessage, blocking: false))
+        return report
     }
 
     /// The folder that holds `relative` (a file name, maybe with subfolders), searching near the frame file first.

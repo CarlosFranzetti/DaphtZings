@@ -1,0 +1,3784 @@
+{
+ "version": 1,
+ "source": "hypseus-singe a16e2521ee3233ef20c44e562008c47f4b4293df",
+ "games": {
+  "ace": {
+   "title": "Space Ace",
+   "romZip": "ace.zip",
+   "files": [
+    {
+     "name": "sa_a3_u1.bin",
+     "size": 8192,
+     "crc32": "427522d0"
+    },
+    {
+     "name": "sa_a3_u2.bin",
+     "size": 8192,
+     "crc32": "18d0262d"
+    },
+    {
+     "name": "sa_a3_u3.bin",
+     "size": 8192,
+     "crc32": "4646832d"
+    },
+    {
+     "name": "sa_a3_u4.bin",
+     "size": 8192,
+     "crc32": "57db2a79"
+    },
+    {
+     "name": "sa_a3_u5.bin",
+     "size": 8192,
+     "crc32": "85cbcdc4"
+    }
+   ],
+   "family": "space-ace",
+   "label": "Space Ace NTSC (rev A3)",
+   "revision": "rev A3",
+   "discFps": 23.976,
+   "disc": {
+    "id": "ace83-ntsc",
+    "label": "Space Ace '83 NTSC disc"
+   }
+  },
+  "ace_a2": {
+   "title": "Space Ace",
+   "romZip": "ace_a2.zip",
+   "files": [
+    {
+     "name": "sa_a2_u1.bin",
+     "size": 8192,
+     "crc32": "71b39e27"
+    },
+    {
+     "name": "sa_a3_u2.bin",
+     "size": 8192,
+     "crc32": "18d0262d",
+     "zip": "ace"
+    },
+    {
+     "name": "sa_a3_u3.bin",
+     "size": 8192,
+     "crc32": "4646832d",
+     "zip": "ace"
+    },
+    {
+     "name": "sa_a3_u4.bin",
+     "size": 8192,
+     "crc32": "57db2a79",
+     "zip": "ace"
+    },
+    {
+     "name": "sa_a3_u5.bin",
+     "size": 8192,
+     "crc32": "85cbcdc4",
+     "zip": "ace"
+    }
+   ],
+   "family": "space-ace",
+   "label": "Space Ace NTSC (rev A2)",
+   "revision": "rev A2",
+   "discFps": 23.976,
+   "disc": {
+    "id": "ace83-ntsc",
+    "label": "Space Ace '83 NTSC disc"
+   }
+  },
+  "ace_a": {
+   "title": "Space Ace",
+   "romZip": "ace_a.zip",
+   "files": [
+    {
+     "name": "sa_a_u1.bin",
+     "size": 8192,
+     "crc32": "8eb1889e"
+    },
+    {
+     "name": "sa_a3_u2.bin",
+     "size": 8192,
+     "crc32": "18d0262d",
+     "zip": "ace"
+    },
+    {
+     "name": "sa_a3_u3.bin",
+     "size": 8192,
+     "crc32": "4646832d",
+     "zip": "ace"
+    },
+    {
+     "name": "sa_a3_u4.bin",
+     "size": 8192,
+     "crc32": "57db2a79",
+     "zip": "ace"
+    },
+    {
+     "name": "sa_a3_u5.bin",
+     "size": 8192,
+     "crc32": "85cbcdc4",
+     "zip": "ace"
+    }
+   ],
+   "family": "space-ace",
+   "label": "Space Ace NTSC (rev A)",
+   "revision": "rev A",
+   "discFps": 23.976,
+   "disc": {
+    "id": "ace83-ntsc",
+    "label": "Space Ace '83 NTSC disc"
+   }
+  },
+  "ace91": {
+   "title": "Space Ace",
+   "romZip": "ace91.zip",
+   "files": [
+    {
+     "name": "ace91.bin",
+     "size": 65536,
+     "crc32": "de93a213"
+    }
+   ],
+   "family": "space-ace",
+   "label": "Space Ace '91",
+   "revision": "",
+   "discFps": 29.97,
+   "disc": {
+    "id": "ace91",
+    "label": "Space Ace '91 disc"
+   }
+  },
+  "ace91_euro": {
+   "title": "Space Ace",
+   "romZip": "ace91_euro.zip",
+   "files": [
+    {
+     "name": "sa91euro1.3.bin",
+     "size": 65536,
+     "crc32": "27dd0486"
+    }
+   ],
+   "family": "space-ace",
+   "label": "Space Ace '91 (v1.3)",
+   "revision": "v1.3",
+   "discFps": 29.97,
+   "disc": {
+    "id": "ace91",
+    "label": "Space Ace '91 disc"
+   }
+  },
+  "aceeuro": {
+   "title": "Space Ace",
+   "romZip": "aceeuro.zip",
+   "files": [
+    {
+     "name": "sa_u45a.bin",
+     "size": 8192,
+     "crc32": "41264d46"
+    },
+    {
+     "name": "sa_u46a.bin",
+     "size": 8192,
+     "crc32": "bc1c70cf"
+    },
+    {
+     "name": "sa_u47a.bin",
+     "size": 8192,
+     "crc32": "ff3f77c7"
+    },
+    {
+     "name": "sa_u48a.bin",
+     "size": 8192,
+     "crc32": "8c83ac81"
+    },
+    {
+     "name": "sa_u49a.bin",
+     "size": 8192,
+     "crc32": "03b58fc3"
+    },
+    {
+     "name": "sa_u33a.bin",
+     "size": 8192,
+     "crc32": "a8c14612"
+    }
+   ],
+   "family": "space-ace",
+   "label": "Space Ace PAL (aceeuro set)",
+   "revision": "aceeuro set",
+   "discFps": 25.0,
+   "disc": {
+    "id": "ace-pal-euro",
+    "label": "Space Ace PAL disc (European arcade)"
+   }
+  },
+  "astron": {
+   "title": "Astron Belt",
+   "romZip": "astron.zip",
+   "files": [
+    {
+     "name": "5473c",
+     "size": 16384,
+     "crc32": "0f24baaa"
+    },
+    {
+     "name": "5474a",
+     "size": 16384,
+     "crc32": "5d44603d"
+    },
+    {
+     "name": "5284",
+     "size": 16384,
+     "crc32": "eec6db27"
+    },
+    {
+     "name": "5285",
+     "size": 16384,
+     "crc32": "820e154e"
+    },
+    {
+     "name": "5280",
+     "size": 2048,
+     "crc32": "583af1ff"
+    },
+    {
+     "name": "5281",
+     "size": 2048,
+     "crc32": "7b5c820c"
+    },
+    {
+     "name": "5286",
+     "size": 16384,
+     "crc32": "8eb1c28e"
+    },
+    {
+     "name": "5338",
+     "size": 16384,
+     "crc32": "94ca5f9a"
+    },
+    {
+     "name": "5279",
+     "size": 512,
+     "crc32": "8716aeb5"
+    },
+    {
+     "name": "pr-5278.bin",
+     "size": 256,
+     "crc32": "e81613da"
+    },
+    {
+     "name": "pr-5277.bin",
+     "size": 256,
+     "crc32": "bf2c33ab"
+    },
+    {
+     "name": "pr-5276.bin",
+     "size": 32,
+     "crc32": "91267e8a"
+    },
+    {
+     "name": "pr-5275.bin",
+     "size": 32,
+     "crc32": "0c872a9b"
+    }
+   ],
+   "family": "astron",
+   "label": "Astron Belt (astron set)",
+   "revision": "astron set",
+   "discFps": 29.97,
+   "disc": {
+    "id": "astron",
+    "label": "Astron Belt disc"
+   }
+  },
+  "astronp": {
+   "title": "Astron Belt",
+   "romZip": "astronp.zip",
+   "files": [
+    {
+     "name": "abp-ic03.bin",
+     "size": 16384,
+     "crc32": "fd0dcfc9"
+    },
+    {
+     "name": "abp-ic10.bin",
+     "size": 16384,
+     "crc32": "a3746393"
+    },
+    {
+     "name": "5284",
+     "size": 16384,
+     "crc32": "eec6db27",
+     "zip": "astron"
+    },
+    {
+     "name": "5285",
+     "size": 16384,
+     "crc32": "820e154e",
+     "zip": "astron"
+    },
+    {
+     "name": "5280",
+     "size": 2048,
+     "crc32": "583af1ff",
+     "zip": "astron"
+    },
+    {
+     "name": "5281",
+     "size": 2048,
+     "crc32": "7b5c820c",
+     "zip": "astron"
+    },
+    {
+     "name": "5286",
+     "size": 16384,
+     "crc32": "8eb1c28e",
+     "zip": "astron"
+    },
+    {
+     "name": "5338",
+     "size": 16384,
+     "crc32": "94ca5f9a",
+     "zip": "astron"
+    },
+    {
+     "name": "5279",
+     "size": 512,
+     "crc32": "8716aeb5",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5278.bin",
+     "size": 256,
+     "crc32": "e81613da",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5277.bin",
+     "size": 256,
+     "crc32": "bf2c33ab",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5276.bin",
+     "size": 32,
+     "crc32": "91267e8a",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5275.bin",
+     "size": 32,
+     "crc32": "0c872a9b",
+     "zip": "astron"
+    }
+   ],
+   "family": "astron",
+   "label": "Astron Belt (astronp set)",
+   "revision": "astronp set",
+   "discFps": 29.97,
+   "disc": {
+    "id": "astron",
+    "label": "Astron Belt disc"
+   }
+  },
+  "badlandp": {
+   "title": "Badlands",
+   "romZip": "badlandp.zip",
+   "files": [
+    {
+     "name": "bl_hit_7a.bin",
+     "size": 8192,
+     "crc32": "a135e444"
+    },
+    {
+     "name": "bl_hit_6a.bin",
+     "size": 8192,
+     "crc32": "4c287f37"
+    },
+    {
+     "name": "bl_hit_9c.bin",
+     "size": 8192,
+     "crc32": "44c3441e"
+    },
+    {
+     "name": "bl_hit_4f.bin",
+     "size": 32,
+     "crc32": "0226f881"
+    }
+   ],
+   "family": "badlands",
+   "label": "Badlands (badlandp set)",
+   "revision": "badlandp set",
+   "discFps": 29.97,
+   "disc": {
+    "id": "badlands",
+    "label": "Badlands disc"
+   }
+  },
+  "badlands": {
+   "title": "Badlands",
+   "romZip": "badlands.zip",
+   "files": [
+    {
+     "name": "badlands.a13",
+     "size": 8192,
+     "crc32": "a44776d6"
+    },
+    {
+     "name": "badlands.a14",
+     "size": 8192,
+     "crc32": "82cb4614"
+    },
+    {
+     "name": "badlands.c8",
+     "size": 8192,
+     "crc32": "590209fe"
+    },
+    {
+     "name": "badlands.c4",
+     "size": 32,
+     "crc32": "6757be8d"
+    }
+   ],
+   "family": "badlands",
+   "label": "Badlands (badlands set)",
+   "revision": "badlands set",
+   "discFps": 29.97,
+   "disc": {
+    "id": "badlands",
+    "label": "Badlands disc"
+   }
+  },
+  "bega": {
+   "title": "Bega's Battle",
+   "romZip": "bega.zip",
+   "files": [
+    {
+     "name": "an05-3",
+     "size": 8192,
+     "crc32": "c917a283"
+    },
+    {
+     "name": "an04-3",
+     "size": 8192,
+     "crc32": "935b2b0a"
+    },
+    {
+     "name": "an03-3",
+     "size": 8192,
+     "crc32": "79438d80"
+    },
+    {
+     "name": "an02-3",
+     "size": 8192,
+     "crc32": "98ce4ca0"
+    },
+    {
+     "name": "an01",
+     "size": 8192,
+     "crc32": "15f8921d"
+    },
+    {
+     "name": "an00-3",
+     "size": 8192,
+     "crc32": "124a3a36"
+    },
+    {
+     "name": "an06",
+     "size": 8192,
+     "crc32": "cbbcd730"
+    },
+    {
+     "name": "an0c",
+     "size": 8192,
+     "crc32": "0c127207"
+    },
+    {
+     "name": "an0b",
+     "size": 8192,
+     "crc32": "09e4b780"
+    },
+    {
+     "name": "an0a",
+     "size": 8192,
+     "crc32": "e429305d"
+    },
+    {
+     "name": "an09",
+     "size": 8192,
+     "crc32": "b7375fd7"
+    },
+    {
+     "name": "an08",
+     "size": 8192,
+     "crc32": "b5518391"
+    },
+    {
+     "name": "an07",
+     "size": 8192,
+     "crc32": "6b8ad735"
+    }
+   ],
+   "family": "bega",
+   "label": "Bega's Battle (rev 3)",
+   "revision": "rev 3",
+   "discFps": 29.97,
+   "disc": {
+    "id": "bega",
+    "label": "Bega's Battle disc"
+   }
+  },
+  "begar1": {
+   "title": "Bega's Battle",
+   "romZip": "begar1.zip",
+   "files": [
+    {
+     "name": "an05",
+     "size": 8192,
+     "crc32": "91a05549"
+    },
+    {
+     "name": "an04",
+     "size": 8192,
+     "crc32": "670966fe"
+    },
+    {
+     "name": "an03",
+     "size": 8192,
+     "crc32": "d2d85cdf"
+    },
+    {
+     "name": "an02",
+     "size": 8192,
+     "crc32": "84d13c20"
+    },
+    {
+     "name": "an01",
+     "size": 8192,
+     "crc32": "15f8921d",
+     "zip": "bega"
+    },
+    {
+     "name": "an00",
+     "size": 8192,
+     "crc32": "184297f3"
+    },
+    {
+     "name": "an06",
+     "size": 8192,
+     "crc32": "cbbcd730",
+     "zip": "bega"
+    },
+    {
+     "name": "an0c",
+     "size": 8192,
+     "crc32": "0c127207",
+     "zip": "bega"
+    },
+    {
+     "name": "an0b",
+     "size": 8192,
+     "crc32": "09e4b780",
+     "zip": "bega"
+    },
+    {
+     "name": "an0a",
+     "size": 8192,
+     "crc32": "e429305d",
+     "zip": "bega"
+    },
+    {
+     "name": "an09",
+     "size": 8192,
+     "crc32": "b7375fd7",
+     "zip": "bega"
+    },
+    {
+     "name": "an08",
+     "size": 8192,
+     "crc32": "b5518391",
+     "zip": "bega"
+    },
+    {
+     "name": "an07",
+     "size": 8192,
+     "crc32": "6b8ad735",
+     "zip": "bega"
+    }
+   ],
+   "family": "bega",
+   "label": "Bega's Battle (rev 1)",
+   "revision": "rev 1",
+   "discFps": 29.97,
+   "disc": {
+    "id": "bega",
+    "label": "Bega's Battle disc"
+   }
+  },
+  "blazer": {
+   "title": "Star Blazer",
+   "romZip": "blazer.zip",
+   "files": [
+    {
+     "name": "epr-5590.bin",
+     "size": 16384,
+     "crc32": "c06e41bb"
+    },
+    {
+     "name": "epr-5591.bin",
+     "size": 16384,
+     "crc32": "b179d18c"
+    },
+    {
+     "name": "gr5592.bin",
+     "size": 16384,
+     "crc32": "d13715f8",
+     "zip": "galaxy"
+    },
+    {
+     "name": "gr5593.bin",
+     "size": 16384,
+     "crc32": "b0a557aa",
+     "zip": "galaxy"
+    },
+    {
+     "name": "gr5594.bin",
+     "size": 16384,
+     "crc32": "4403ef5a",
+     "zip": "galaxy"
+    },
+    {
+     "name": "gr5611.bin",
+     "size": 16384,
+     "crc32": "b16bdfe4",
+     "zip": "galaxy"
+    },
+    {
+     "name": "gr5595.bin",
+     "size": 16384,
+     "crc32": "ccbaec4f",
+     "zip": "galaxy"
+    },
+    {
+     "name": "gr5612.bin",
+     "size": 16384,
+     "crc32": "e312d080",
+     "zip": "galaxy"
+    },
+    {
+     "name": "5280",
+     "size": 2048,
+     "crc32": "583af1ff",
+     "zip": "astron"
+    },
+    {
+     "name": "5281",
+     "size": 2048,
+     "crc32": "7b5c820c",
+     "zip": "astron"
+    },
+    {
+     "name": "5279",
+     "size": 512,
+     "crc32": "8716aeb5",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5278.bin",
+     "size": 256,
+     "crc32": "e81613da",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5277.bin",
+     "size": 256,
+     "crc32": "bf2c33ab",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5276.bin",
+     "size": 32,
+     "crc32": "91267e8a",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5275.bin",
+     "size": 32,
+     "crc32": "0c872a9b",
+     "zip": "astron"
+    }
+   ],
+   "family": "blazer",
+   "label": "Star Blazer",
+   "revision": "",
+   "discFps": 29.97,
+   "disc": {
+    "id": "galaxy",
+    "label": "Galaxy Ranger / Star Blazer disc"
+   }
+  },
+  "cliff": {
+   "title": "Cliff Hanger",
+   "romZip": "cliff.zip",
+   "files": [
+    {
+     "name": "cliff_u1.bin",
+     "size": 8192,
+     "crc32": "a86ec38f"
+    },
+    {
+     "name": "cliff_u2.bin",
+     "size": 8192,
+     "crc32": "b8d33b6b"
+    },
+    {
+     "name": "cliff_u3.bin",
+     "size": 8192,
+     "crc32": "75a64cd2"
+    },
+    {
+     "name": "cliff_u4.bin",
+     "size": 8192,
+     "crc32": "906b2af1"
+    },
+    {
+     "name": "cliff_u5.bin",
+     "size": 8192,
+     "crc32": "5922e710"
+    }
+   ],
+   "family": "cliff-hanger",
+   "label": "Cliff Hanger (standard set)",
+   "revision": "standard set",
+   "discFps": 29.97,
+   "disc": {
+    "id": "cliff",
+    "label": "Cliff Hanger disc"
+   }
+  },
+  "cliffalt": {
+   "title": "Cliff Hanger",
+   "romZip": "cliffalt.zip",
+   "files": [
+    {
+     "name": "cliff_alt_0.bin",
+     "size": 8192,
+     "crc32": "27caa67c"
+    },
+    {
+     "name": "cliff_alt_1.bin",
+     "size": 8192,
+     "crc32": "6e5f1515"
+    },
+    {
+     "name": "cliff_alt_2.bin",
+     "size": 8192,
+     "crc32": "045f895d"
+    },
+    {
+     "name": "cliff_alt_3.bin",
+     "size": 8192,
+     "crc32": "54cdb4a1"
+    }
+   ],
+   "family": "cliff-hanger",
+   "label": "Cliff Hanger (alternate set)",
+   "revision": "alternate set",
+   "discFps": 29.97,
+   "disc": {
+    "id": "cliff",
+    "label": "Cliff Hanger disc"
+   }
+  },
+  "cliffalt2": {
+   "title": "Cliff Hanger",
+   "romZip": "cliffalt2.zip",
+   "files": [
+    {
+     "name": "cliff_alt2_0.bin",
+     "size": 8192,
+     "crc32": "598d57fc"
+    },
+    {
+     "name": "cliff_alt2_1.bin",
+     "size": 8192,
+     "crc32": "7bce618e"
+    },
+    {
+     "name": "cliff_alt2_2.bin",
+     "size": 8192,
+     "crc32": "65d2b984"
+    },
+    {
+     "name": "cliff_alt2_3.bin",
+     "size": 8192,
+     "crc32": "f43a5269"
+    }
+   ],
+   "family": "cliff-hanger",
+   "label": "Cliff Hanger (alternate set 2)",
+   "revision": "alternate set 2",
+   "discFps": 29.97,
+   "disc": {
+    "id": "cliff",
+    "label": "Cliff Hanger disc"
+   }
+  },
+  "cliff_ox": {
+   "title": "Cliff Hanger",
+   "romZip": "cliff_ox.zip",
+   "files": [
+    {
+     "name": "cliff-0X_u0.bin",
+     "size": 8192,
+     "crc32": "8a3dff2c"
+    },
+    {
+     "name": "cliff-0X_u1.bin",
+     "size": 8192,
+     "crc32": "ec2c00a9"
+    },
+    {
+     "name": "cliff-0X_u2.bin",
+     "size": 8192,
+     "crc32": "3423c748"
+    },
+    {
+     "name": "cliff-0X_u3.bin",
+     "size": 8192,
+     "crc32": "60a8de46"
+    },
+    {
+     "name": "cliff-0X_u4.bin",
+     "size": 8192,
+     "crc32": "b05438f8"
+    }
+   ],
+   "family": "cliff-hanger",
+   "label": "Cliff Hanger (V1.1, 2025)",
+   "revision": "V1.1, 2025",
+   "discFps": 29.97,
+   "disc": {
+    "id": "cliff",
+    "label": "Cliff Hanger disc"
+   }
+  },
+  "cobra": {
+   "title": "Cobra Command",
+   "romZip": "cobra.zip",
+   "files": [
+    {
+     "name": "au03-2",
+     "size": 8192,
+     "crc32": "8f0a8fba"
+    },
+    {
+     "name": "au02-2",
+     "size": 8192,
+     "crc32": "7db11acf"
+    },
+    {
+     "name": "au01-2",
+     "size": 8192,
+     "crc32": "523dd8f6"
+    },
+    {
+     "name": "au00-2",
+     "size": 8192,
+     "crc32": "6c0f1f16"
+    },
+    {
+     "name": "au06",
+     "size": 8192,
+     "crc32": "ccc94eb0"
+    },
+    {
+     "name": "au0c",
+     "size": 8192,
+     "crc32": "d00a2762"
+    },
+    {
+     "name": "au0b",
+     "size": 8192,
+     "crc32": "92247877"
+    },
+    {
+     "name": "au0a",
+     "size": 8192,
+     "crc32": "6aaedcf3"
+    },
+    {
+     "name": "au09",
+     "size": 8192,
+     "crc32": "74e93394"
+    },
+    {
+     "name": "au08",
+     "size": 8192,
+     "crc32": "63158274"
+    },
+    {
+     "name": "au07",
+     "size": 8192,
+     "crc32": "d4bf12a5"
+    }
+   ],
+   "family": "cobra",
+   "label": "Cobra Command (dedicated cabinet)",
+   "revision": "dedicated cabinet",
+   "discFps": 29.97,
+   "disc": {
+    "id": "cobra",
+    "label": "Cobra Command / Thunderstorm disc"
+   }
+  },
+  "cobraab": {
+   "title": "Cobra Command",
+   "romZip": "cobraab.zip",
+   "files": [
+    {
+     "name": "ic-1.bin",
+     "size": 16384,
+     "crc32": "079783c7"
+    },
+    {
+     "name": "ic-2.bin",
+     "size": 8192,
+     "crc32": "40c0b825"
+    },
+    {
+     "name": "ic-11.bin",
+     "size": 2048,
+     "crc32": "5a2e8f4e"
+    },
+    {
+     "name": "ic-12.bin",
+     "size": 2048,
+     "crc32": "4b89d7ed"
+    },
+    {
+     "name": "ic-7.bin",
+     "size": 8192,
+     "crc32": "9e12b19c"
+    },
+    {
+     "name": "ic-8.bin",
+     "size": 8192,
+     "crc32": "201041c0"
+    },
+    {
+     "name": "ic-13.bin",
+     "size": 512,
+     "crc32": "3547a14c"
+    },
+    {
+     "name": "pr-5278.bin",
+     "size": 256,
+     "crc32": "e81613da",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5277.bin",
+     "size": 256,
+     "crc32": "bf2c33ab",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5276.bin",
+     "size": 32,
+     "crc32": "91267e8a",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5275.bin",
+     "size": 32,
+     "crc32": "0c872a9b",
+     "zip": "astron"
+    }
+   ],
+   "family": "cobra",
+   "label": "Cobra Command (Astron Belt hardware)",
+   "revision": "Astron Belt hardware",
+   "discFps": 29.97,
+   "disc": {
+    "id": "cobra",
+    "label": "Cobra Command / Thunderstorm disc"
+   }
+  },
+  "cobraconv": {
+   "title": "Cobra Command",
+   "romZip": "cobraconv.zip",
+   "files": [
+    {
+     "name": "bd00",
+     "size": 8192,
+     "crc32": "8d9ad777"
+    },
+    {
+     "name": "bd01",
+     "size": 8192,
+     "crc32": "1b4db507"
+    },
+    {
+     "name": "bd02",
+     "size": 8192,
+     "crc32": "3d802707"
+    },
+    {
+     "name": "bd03",
+     "size": 8192,
+     "crc32": "f1b9df77"
+    },
+    {
+     "name": "bd07",
+     "size": 8192,
+     "crc32": "584d714a"
+    },
+    {
+     "name": "bd06",
+     "size": 8192,
+     "crc32": "b1340125"
+    },
+    {
+     "name": "bd05",
+     "size": 8192,
+     "crc32": "98412178"
+    },
+    {
+     "name": "bd04",
+     "size": 8192,
+     "crc32": "33013cc2"
+    },
+    {
+     "name": "vd0-c.bpr",
+     "size": 32,
+     "crc32": "02c27aa0"
+    },
+    {
+     "name": "vd0-t.bpr",
+     "size": 32,
+     "crc32": "78449942"
+    },
+    {
+     "name": "lp4-2.pld",
+     "size": 554,
+     "crc32": "4bc65ab0"
+    }
+   ],
+   "family": "cobra",
+   "label": "Cobra Command (conversion kit)",
+   "revision": "conversion kit",
+   "discFps": 29.97,
+   "disc": {
+    "id": "cobra",
+    "label": "Cobra Command / Thunderstorm disc"
+   }
+  },
+  "cobram3": {
+   "title": "Cobra Command",
+   "romZip": "cobram3.zip",
+   "files": [
+    {
+     "name": "bh03",
+     "size": 8192,
+     "crc32": "755cbbf5"
+    },
+    {
+     "name": "bh02",
+     "size": 8192,
+     "crc32": "928ef670"
+    },
+    {
+     "name": "bh01",
+     "size": 8192,
+     "crc32": "7d86ab08"
+    },
+    {
+     "name": "bh00",
+     "size": 8192,
+     "crc32": "c19ad038"
+    },
+    {
+     "name": "bh05",
+     "size": 8192,
+     "crc32": "d8f49994"
+    },
+    {
+     "name": "bh08",
+     "size": 8192,
+     "crc32": "d6439e2f"
+    },
+    {
+     "name": "bh07",
+     "size": 8192,
+     "crc32": "f94668d2"
+    },
+    {
+     "name": "bh06",
+     "size": 8192,
+     "crc32": "ab6c7cf1"
+    },
+    {
+     "name": "bh09",
+     "size": 4096,
+     "crc32": "8c5dfac0"
+    },
+    {
+     "name": "bh0a",
+     "size": 4096,
+     "crc32": "8b8da8dc"
+    }
+   ],
+   "family": "cobra",
+   "label": "Cobra Command (M.A.C.H. 3 hardware)",
+   "revision": "M.A.C.H. 3 hardware",
+   "discFps": 29.97,
+   "disc": {
+    "id": "cobra",
+    "label": "Cobra Command / Thunderstorm disc"
+   }
+  },
+  "dle11": {
+   "title": "Dragon's Lair",
+   "romZip": "dle11.zip",
+   "files": [
+    {
+     "name": "dle11u1l.bin",
+     "size": 8192,
+     "crc32": "9e65b33d"
+    },
+    {
+     "name": "dle11u2l.bin",
+     "size": 8192,
+     "crc32": "f16fa36f"
+    },
+    {
+     "name": "dle11u3l.bin",
+     "size": 8192,
+     "crc32": "b8d07a16"
+    },
+    {
+     "name": "dle11u4l.bin",
+     "size": 8192,
+     "crc32": "20fc79b7"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair Enhancement v1.1",
+   "revision": "",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   }
+  },
+  "dle2": {
+   "title": "Dragon's Lair",
+   "romZip": "dle21.zip",
+   "files": [
+    {
+     "name": "DLE21_U1.bin",
+     "size": 8192,
+     "crc32": "4f8af481"
+    },
+    {
+     "name": "DLE21_U2.bin",
+     "size": 8192,
+     "crc32": "5fca04c5"
+    },
+    {
+     "name": "DLE21_U3.bin",
+     "size": 8192,
+     "crc32": "c14f36b3"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair Enhancement v2.1 (alias of dle21)",
+   "revision": "",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   },
+   "aliasOf": "dle21"
+  },
+  "dle20": {
+   "title": "Dragon's Lair",
+   "romZip": "dle20.zip",
+   "files": [
+    {
+     "name": "DLE20_U1.bin",
+     "size": 8192,
+     "crc32": "0aca15b4"
+    },
+    {
+     "name": "DLE20_U2.bin",
+     "size": 8192,
+     "crc32": "1cea7622"
+    },
+    {
+     "name": "DLE20_U3.bin",
+     "size": 8192,
+     "crc32": "21a7e7ca"
+    },
+    {
+     "name": "DLE20_U4.bin",
+     "size": 8192,
+     "crc32": "4ae26073"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair Enhancement v2.0",
+   "revision": "",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   }
+  },
+  "dle21": {
+   "title": "Dragon's Lair",
+   "romZip": "dle21.zip",
+   "files": [
+    {
+     "name": "DLE21_U1.bin",
+     "size": 8192,
+     "crc32": "4f8af481"
+    },
+    {
+     "name": "DLE21_U2.bin",
+     "size": 8192,
+     "crc32": "5fca04c5"
+    },
+    {
+     "name": "DLE21_U3.bin",
+     "size": 8192,
+     "crc32": "c14f36b3"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair Enhancement v2.1",
+   "revision": "",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   }
+  },
+  "esh": {
+   "title": "Esh's Aurunmilla",
+   "romZip": "esh.zip",
+   "files": [
+    {
+     "name": "h8_is1.bin",
+     "size": 8192,
+     "crc32": "114c912b"
+    },
+    {
+     "name": "f8_is2.bin",
+     "size": 8192,
+     "crc32": "0e3b6e62"
+    },
+    {
+     "name": "m3_a.bin",
+     "size": 4096,
+     "crc32": "a04736d8"
+    },
+    {
+     "name": "l3_b.bin",
+     "size": 4096,
+     "crc32": "9366dde7"
+    },
+    {
+     "name": "k3_c.bin",
+     "size": 4096,
+     "crc32": "a936ef01"
+    },
+    {
+     "name": "j1_rgb.bin",
+     "size": 512,
+     "crc32": "1e9f795f"
+    },
+    {
+     "name": "c5_h.bin",
+     "size": 256,
+     "crc32": "abde5e4b"
+    },
+    {
+     "name": "c6_v.bin",
+     "size": 256,
+     "crc32": "7157ba22"
+    }
+   ],
+   "family": "esh-aurunmilla",
+   "label": "Esh's Aurunmilla",
+   "revision": "",
+   "discFps": 29.97,
+   "disc": {
+    "id": "esh",
+    "label": "Esh's Aurunmilla disc"
+   }
+  },
+  "eshalt": {
+   "title": "Esh's Aurunmilla",
+   "romZip": "eshalt.zip",
+   "files": [
+    {
+     "name": "h8_is1.bin",
+     "size": 8192,
+     "crc32": "114c912b",
+     "zip": "esh"
+    },
+    {
+     "name": "f8_alt1.bin",
+     "size": 8192,
+     "crc32": "7a562f49"
+    },
+    {
+     "name": "m3_a.bin",
+     "size": 4096,
+     "crc32": "a04736d8",
+     "zip": "esh"
+    },
+    {
+     "name": "l3_b.bin",
+     "size": 4096,
+     "crc32": "9366dde7",
+     "zip": "esh"
+    },
+    {
+     "name": "k3_c.bin",
+     "size": 4096,
+     "crc32": "a936ef01",
+     "zip": "esh"
+    },
+    {
+     "name": "j1_rgb.bin",
+     "size": 512,
+     "crc32": "1e9f795f",
+     "zip": "esh"
+    },
+    {
+     "name": "c5_h.bin",
+     "size": 256,
+     "crc32": "abde5e4b",
+     "zip": "esh"
+    },
+    {
+     "name": "c6_v.bin",
+     "size": 256,
+     "crc32": "7157ba22",
+     "zip": "esh"
+    }
+   ],
+   "family": "esh-aurunmilla",
+   "label": "Esh's Aurunmilla (alternate set 1)",
+   "revision": "alternate set 1",
+   "discFps": 29.97,
+   "disc": {
+    "id": "esh",
+    "label": "Esh's Aurunmilla disc"
+   }
+  },
+  "eshalt2": {
+   "title": "Esh's Aurunmilla",
+   "romZip": "eshalt2.zip",
+   "files": [
+    {
+     "name": "h8_alt2.bin",
+     "size": 8192,
+     "crc32": "8d27d363"
+    },
+    {
+     "name": "f8_is2.bin",
+     "size": 8192,
+     "crc32": "0e3b6e62",
+     "zip": "esh"
+    },
+    {
+     "name": "m3_a.bin",
+     "size": 4096,
+     "crc32": "a04736d8",
+     "zip": "esh"
+    },
+    {
+     "name": "l3_b.bin",
+     "size": 4096,
+     "crc32": "9366dde7",
+     "zip": "esh"
+    },
+    {
+     "name": "k3_c.bin",
+     "size": 4096,
+     "crc32": "a936ef01",
+     "zip": "esh"
+    },
+    {
+     "name": "j1_rgb.bin",
+     "size": 512,
+     "crc32": "1e9f795f",
+     "zip": "esh"
+    },
+    {
+     "name": "c5_h.bin",
+     "size": 256,
+     "crc32": "abde5e4b",
+     "zip": "esh"
+    },
+    {
+     "name": "c6_v.bin",
+     "size": 256,
+     "crc32": "7157ba22",
+     "zip": "esh"
+    }
+   ],
+   "family": "esh-aurunmilla",
+   "label": "Esh's Aurunmilla (alternate set 2)",
+   "revision": "alternate set 2",
+   "discFps": 29.97,
+   "disc": {
+    "id": "esh",
+    "label": "Esh's Aurunmilla disc"
+   }
+  },
+  "eshfix7": {
+   "title": "Esh's Aurunmilla",
+   "romZip": "eshfix7.zip",
+   "files": [
+    {
+     "name": "h8_is1.bin",
+     "size": 8192,
+     "crc32": "114c912b",
+     "zip": "esh"
+    },
+    {
+     "name": "f8_is2-fixed.bin",
+     "size": 8192,
+     "crc32": "1f05561d"
+    },
+    {
+     "name": "m3_a.bin",
+     "size": 4096,
+     "crc32": "a04736d8",
+     "zip": "esh"
+    },
+    {
+     "name": "l3_b.bin",
+     "size": 4096,
+     "crc32": "9366dde7",
+     "zip": "esh"
+    },
+    {
+     "name": "k3_c.bin",
+     "size": 4096,
+     "crc32": "a936ef01",
+     "zip": "esh"
+    },
+    {
+     "name": "j1_rgb.bin",
+     "size": 512,
+     "crc32": "1e9f795f",
+     "zip": "esh"
+    },
+    {
+     "name": "c5_h.bin",
+     "size": 256,
+     "crc32": "abde5e4b",
+     "zip": "esh"
+    },
+    {
+     "name": "c6_v.bin",
+     "size": 256,
+     "crc32": "7157ba22",
+     "zip": "esh"
+    }
+   ],
+   "family": "esh-aurunmilla",
+   "label": "Esh's Aurunmilla (stage7 fix)",
+   "revision": "stage7 fix",
+   "discFps": 29.97,
+   "disc": {
+    "id": "esh",
+    "label": "Esh's Aurunmilla disc"
+   }
+  },
+  "eshfix7alt": {
+   "title": "Esh's Aurunmilla",
+   "romZip": "eshfix7alt.zip",
+   "files": [
+    {
+     "name": "h8_is1.bin",
+     "size": 8192,
+     "crc32": "114c912b",
+     "zip": "esh"
+    },
+    {
+     "name": "f8_is2-fixed-alt.bin",
+     "size": 8192,
+     "crc32": "6b681736"
+    },
+    {
+     "name": "m3_a.bin",
+     "size": 4096,
+     "crc32": "a04736d8",
+     "zip": "esh"
+    },
+    {
+     "name": "l3_b.bin",
+     "size": 4096,
+     "crc32": "9366dde7",
+     "zip": "esh"
+    },
+    {
+     "name": "k3_c.bin",
+     "size": 4096,
+     "crc32": "a936ef01",
+     "zip": "esh"
+    },
+    {
+     "name": "j1_rgb.bin",
+     "size": 512,
+     "crc32": "1e9f795f",
+     "zip": "esh"
+    },
+    {
+     "name": "c5_h.bin",
+     "size": 256,
+     "crc32": "abde5e4b",
+     "zip": "esh"
+    },
+    {
+     "name": "c6_v.bin",
+     "size": 256,
+     "crc32": "7157ba22",
+     "zip": "esh"
+    }
+   ],
+   "family": "esh-aurunmilla",
+   "label": "Esh's Aurunmilla (stage7 fix for alt1)",
+   "revision": "stage7 fix for alt1",
+   "discFps": 29.97,
+   "disc": {
+    "id": "esh",
+    "label": "Esh's Aurunmilla disc"
+   }
+  },
+  "eshfix7alt2": {
+   "title": "Esh's Aurunmilla",
+   "romZip": "eshfix7alt2.zip",
+   "files": [
+    {
+     "name": "h8_alt2.bin",
+     "size": 8192,
+     "crc32": "8d27d363",
+     "zip": "eshalt2"
+    },
+    {
+     "name": "f8_is2-fixed.bin",
+     "size": 8192,
+     "crc32": "1f05561d"
+    },
+    {
+     "name": "m3_a.bin",
+     "size": 4096,
+     "crc32": "a04736d8",
+     "zip": "esh"
+    },
+    {
+     "name": "l3_b.bin",
+     "size": 4096,
+     "crc32": "9366dde7",
+     "zip": "esh"
+    },
+    {
+     "name": "k3_c.bin",
+     "size": 4096,
+     "crc32": "a936ef01",
+     "zip": "esh"
+    },
+    {
+     "name": "j1_rgb.bin",
+     "size": 512,
+     "crc32": "1e9f795f",
+     "zip": "esh"
+    },
+    {
+     "name": "c5_h.bin",
+     "size": 256,
+     "crc32": "abde5e4b",
+     "zip": "esh"
+    },
+    {
+     "name": "c6_v.bin",
+     "size": 256,
+     "crc32": "7157ba22",
+     "zip": "esh"
+    }
+   ],
+   "family": "esh-aurunmilla",
+   "label": "Esh's Aurunmilla (stage7 fix for alt2)",
+   "revision": "stage7 fix for alt2",
+   "discFps": 29.97,
+   "disc": {
+    "id": "esh",
+    "label": "Esh's Aurunmilla disc"
+   }
+  },
+  "galaxy": {
+   "title": "Galaxy Ranger",
+   "romZip": "galaxy.zip",
+   "files": [
+    {
+     "name": "gr5633.bin",
+     "size": 16384,
+     "crc32": "398f6b23"
+    },
+    {
+     "name": "gr5634.bin",
+     "size": 16384,
+     "crc32": "2c5be1b7"
+    },
+    {
+     "name": "gr5592.bin",
+     "size": 16384,
+     "crc32": "d13715f8"
+    },
+    {
+     "name": "gr5593.bin",
+     "size": 16384,
+     "crc32": "b0a557aa"
+    },
+    {
+     "name": "gr5594.bin",
+     "size": 16384,
+     "crc32": "4403ef5a"
+    },
+    {
+     "name": "gr5611.bin",
+     "size": 16384,
+     "crc32": "b16bdfe4"
+    },
+    {
+     "name": "gr5595.bin",
+     "size": 16384,
+     "crc32": "ccbaec4f"
+    },
+    {
+     "name": "gr5612.bin",
+     "size": 16384,
+     "crc32": "e312d080"
+    },
+    {
+     "name": "5280",
+     "size": 2048,
+     "crc32": "583af1ff",
+     "zip": "astron"
+    },
+    {
+     "name": "5281",
+     "size": 2048,
+     "crc32": "7b5c820c",
+     "zip": "astron"
+    },
+    {
+     "name": "5279",
+     "size": 512,
+     "crc32": "8716aeb5",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5278.bin",
+     "size": 256,
+     "crc32": "e81613da",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5277.bin",
+     "size": 256,
+     "crc32": "bf2c33ab",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5276.bin",
+     "size": 32,
+     "crc32": "91267e8a",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5275.bin",
+     "size": 32,
+     "crc32": "0c872a9b",
+     "zip": "astron"
+    }
+   ],
+   "family": "galaxy",
+   "label": "Galaxy Ranger (galaxy set)",
+   "revision": "galaxy set",
+   "discFps": 29.97,
+   "disc": {
+    "id": "galaxy",
+    "label": "Galaxy Ranger / Star Blazer disc"
+   }
+  },
+  "galaxyp": {
+   "title": "Galaxy Ranger",
+   "romZip": "galaxyp.zip",
+   "files": [
+    {
+     "name": "epr-5613.bin",
+     "size": 16384,
+     "crc32": "6617e702"
+    },
+    {
+     "name": "epr-5614.bin",
+     "size": 16384,
+     "crc32": "73ad8932"
+    },
+    {
+     "name": "gr5592.bin",
+     "size": 16384,
+     "crc32": "d13715f8",
+     "zip": "galaxy"
+    },
+    {
+     "name": "gr5593.bin",
+     "size": 16384,
+     "crc32": "b0a557aa",
+     "zip": "galaxy"
+    },
+    {
+     "name": "gr5594.bin",
+     "size": 16384,
+     "crc32": "4403ef5a",
+     "zip": "galaxy"
+    },
+    {
+     "name": "gr5611.bin",
+     "size": 16384,
+     "crc32": "b16bdfe4",
+     "zip": "galaxy"
+    },
+    {
+     "name": "gr5595.bin",
+     "size": 16384,
+     "crc32": "ccbaec4f",
+     "zip": "galaxy"
+    },
+    {
+     "name": "gr5612.bin",
+     "size": 16384,
+     "crc32": "e312d080",
+     "zip": "galaxy"
+    },
+    {
+     "name": "5280",
+     "size": 2048,
+     "crc32": "583af1ff",
+     "zip": "astron"
+    },
+    {
+     "name": "5281",
+     "size": 2048,
+     "crc32": "7b5c820c",
+     "zip": "astron"
+    },
+    {
+     "name": "5279",
+     "size": 512,
+     "crc32": "8716aeb5",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5278.bin",
+     "size": 256,
+     "crc32": "e81613da",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5277.bin",
+     "size": 256,
+     "crc32": "bf2c33ab",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5276.bin",
+     "size": 32,
+     "crc32": "91267e8a",
+     "zip": "astron"
+    },
+    {
+     "name": "pr-5275.bin",
+     "size": 32,
+     "crc32": "0c872a9b",
+     "zip": "astron"
+    }
+   ],
+   "family": "galaxy",
+   "label": "Galaxy Ranger (galaxyp set)",
+   "revision": "galaxyp set",
+   "discFps": 29.97,
+   "disc": {
+    "id": "galaxy",
+    "label": "Galaxy Ranger / Star Blazer disc"
+   }
+  },
+  "gpworld": {
+   "title": "GP World",
+   "romZip": "gpworld.zip",
+   "files": [
+    {
+     "name": "gpw_6162a.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6163.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6164.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6148.bin",
+     "size": 4096,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6149.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6150.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6151.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6152.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6153.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6154.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6155.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6156.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6157.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6158.bin",
+     "size": 16384,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6146.bin",
+     "size": 32,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_6147.bin",
+     "size": 256,
+     "crc32": "00000000"
+    },
+    {
+     "name": "gpw_5501.bin",
+     "size": 256,
+     "crc32": "00000000"
+    }
+   ],
+   "family": "gpworld",
+   "label": "GP World",
+   "revision": "",
+   "discFps": 29.97,
+   "disc": {
+    "id": "gpworld",
+    "label": "GP World disc"
+   }
+  },
+  "gtg": {
+   "title": "Goal to Go",
+   "romZip": "gtg.zip",
+   "files": [
+    {
+     "name": "gtg.rm0",
+     "size": 8192,
+     "crc32": "d8efddea"
+    },
+    {
+     "name": "gtg.rm1",
+     "size": 8192,
+     "crc32": "69953d38"
+    },
+    {
+     "name": "gtg.rm2",
+     "size": 8192,
+     "crc32": "b043e205"
+    },
+    {
+     "name": "gtg.rm3",
+     "size": 8192,
+     "crc32": "ec305f5e"
+    },
+    {
+     "name": "gtg.rm4",
+     "size": 8192,
+     "crc32": "9e4c8aa2"
+    }
+   ],
+   "family": "gtg",
+   "label": "Goal to Go",
+   "revision": "",
+   "discFps": 29.97,
+   "disc": {
+    "id": "gtg",
+    "label": "Goal to Go disc"
+   }
+  },
+  "interstellar": {
+   "title": "Interstellar Laser Fantasy",
+   "romZip": "interstellar.zip",
+   "files": [
+    {
+     "name": "rom2.top",
+     "size": 8192,
+     "crc32": "5d643381"
+    },
+    {
+     "name": "rom3.top",
+     "size": 8192,
+     "crc32": "ce5a2b09"
+    },
+    {
+     "name": "rom4.top",
+     "size": 8192,
+     "crc32": "7c2cb1f1"
+    },
+    {
+     "name": "rom5.top",
+     "size": 8192,
+     "crc32": "354377f6"
+    },
+    {
+     "name": "rom6.top",
+     "size": 8192,
+     "crc32": "0319bf40"
+    },
+    {
+     "name": "rom1.top",
+     "size": 8192,
+     "crc32": "4f34fb1d"
+    },
+    {
+     "name": "rom11.bot",
+     "size": 8192,
+     "crc32": "165cbc57"
+    },
+    {
+     "name": "rom7.bot",
+     "size": 8192,
+     "crc32": "1447ce3a"
+    },
+    {
+     "name": "rom8.bot",
+     "size": 8192,
+     "crc32": "e9c9e490"
+    },
+    {
+     "name": "rom9.bot",
+     "size": 8192,
+     "crc32": "9d79acb6"
+    },
+    {
+     "name": "red6b.bot",
+     "size": 256,
+     "crc32": "5c52f844"
+    },
+    {
+     "name": "green6c.bot",
+     "size": 256,
+     "crc32": "7d8c845c"
+    },
+    {
+     "name": "blue6d.bot",
+     "size": 256,
+     "crc32": "5ebb81f9"
+    }
+   ],
+   "family": "interstellar",
+   "label": "Interstellar",
+   "revision": "",
+   "discFps": 29.97,
+   "disc": {
+    "id": "interstellar",
+    "label": "Interstellar Laser Fantasy disc"
+   }
+  },
+  "lair": {
+   "title": "Dragon's Lair",
+   "romZip": "lair.zip",
+   "files": [
+    {
+     "name": "dl_f2_u1.bin",
+     "size": 8192,
+     "crc32": "f5ea3b9d"
+    },
+    {
+     "name": "dl_f2_u2.bin",
+     "size": 8192,
+     "crc32": "dcc1dff2"
+    },
+    {
+     "name": "dl_f2_u3.bin",
+     "size": 8192,
+     "crc32": "ab514e5b"
+    },
+    {
+     "name": "dl_f2_u4.bin",
+     "size": 8192,
+     "crc32": "f5ec23d2"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair NTSC (rev F2)",
+   "revision": "rev F2",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   }
+  },
+  "lair_f": {
+   "title": "Dragon's Lair",
+   "romZip": "lair_f.zip",
+   "files": [
+    {
+     "name": "dl_f_u1.bin",
+     "size": 8192,
+     "crc32": "06fc6941"
+    },
+    {
+     "name": "dl_f2_u2.bin",
+     "size": 8192,
+     "crc32": "dcc1dff2",
+     "zip": "lair"
+    },
+    {
+     "name": "dl_f2_u3.bin",
+     "size": 8192,
+     "crc32": "ab514e5b",
+     "zip": "lair"
+    },
+    {
+     "name": "dl_f_u4.bin",
+     "size": 8192,
+     "crc32": "a817324e"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair NTSC (rev F)",
+   "revision": "rev F",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   }
+  },
+  "lair_e": {
+   "title": "Dragon's Lair",
+   "romZip": "lair_e.zip",
+   "files": [
+    {
+     "name": "dl_e_u1.bin",
+     "size": 8192,
+     "crc32": "02980426"
+    },
+    {
+     "name": "dl_e_u2.bin",
+     "size": 8192,
+     "crc32": "979d4c97"
+    },
+    {
+     "name": "dl_e_u3.bin",
+     "size": 8192,
+     "crc32": "897bf075"
+    },
+    {
+     "name": "dl_e_u4.bin",
+     "size": 8192,
+     "crc32": "4ebffba5"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair NTSC (rev E)",
+   "revision": "rev E",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   }
+  },
+  "lair_d": {
+   "title": "Dragon's Lair",
+   "romZip": "lair_d.zip",
+   "files": [
+    {
+     "name": "dl_d_u1.bin",
+     "size": 8192,
+     "crc32": "0b5ab120"
+    },
+    {
+     "name": "dl_d_u2.bin",
+     "size": 8192,
+     "crc32": "93ebfffb"
+    },
+    {
+     "name": "dl_d_u3.bin",
+     "size": 8192,
+     "crc32": "22e6591f"
+    },
+    {
+     "name": "dl_d_u4.bin",
+     "size": 8192,
+     "crc32": "5f7212cb"
+    },
+    {
+     "name": "dl_d_u5.bin",
+     "size": 8192,
+     "crc32": "2b469c89"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair NTSC (rev D)",
+   "revision": "rev D",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   }
+  },
+  "lair_c": {
+   "title": "Dragon's Lair",
+   "romZip": "lair_c.zip",
+   "files": [
+    {
+     "name": "dl_c_u1.bin",
+     "size": 8192,
+     "crc32": "cebfe26a"
+    },
+    {
+     "name": "dl_b_u2.bin",
+     "size": 8192,
+     "crc32": "6751103d",
+     "zip": "lair_b"
+    },
+    {
+     "name": "dl_a_u3.bin",
+     "size": 8192,
+     "crc32": "52c59014",
+     "zip": "lair_a"
+    },
+    {
+     "name": "dl_a_u4.bin",
+     "size": 8192,
+     "crc32": "924d12f2",
+     "zip": "lair_a"
+    },
+    {
+     "name": "dl_a_u5.bin",
+     "size": 8192,
+     "crc32": "6ec2f9c1",
+     "zip": "lair_a"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair NTSC (rev C)",
+   "revision": "rev C",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   }
+  },
+  "lair_b": {
+   "title": "Dragon's Lair",
+   "romZip": "lair_b.zip",
+   "files": [
+    {
+     "name": "dl_a_u1.bin",
+     "size": 8192,
+     "crc32": "d76e83ec",
+     "zip": "lair_a"
+    },
+    {
+     "name": "dl_b_u2.bin",
+     "size": 8192,
+     "crc32": "6751103d"
+    },
+    {
+     "name": "dl_a_u3.bin",
+     "size": 8192,
+     "crc32": "52c59014",
+     "zip": "lair_a"
+    },
+    {
+     "name": "dl_a_u4.bin",
+     "size": 8192,
+     "crc32": "924d12f2",
+     "zip": "lair_a"
+    },
+    {
+     "name": "dl_a_u5.bin",
+     "size": 8192,
+     "crc32": "6ec2f9c1",
+     "zip": "lair_a"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair NTSC (rev B)",
+   "revision": "rev B",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   }
+  },
+  "lair_a": {
+   "title": "Dragon's Lair",
+   "romZip": "lair_a.zip",
+   "files": [
+    {
+     "name": "dl_a_u1.bin",
+     "size": 8192,
+     "crc32": "d76e83ec"
+    },
+    {
+     "name": "dl_a_u2.bin",
+     "size": 8192,
+     "crc32": "a6a723d8"
+    },
+    {
+     "name": "dl_a_u3.bin",
+     "size": 8192,
+     "crc32": "52c59014"
+    },
+    {
+     "name": "dl_a_u4.bin",
+     "size": 8192,
+     "crc32": "924d12f2"
+    },
+    {
+     "name": "dl_a_u5.bin",
+     "size": 8192,
+     "crc32": "6ec2f9c1"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair NTSC (rev A)",
+   "revision": "rev A",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   }
+  },
+  "lair_n1": {
+   "title": "Dragon's Lair",
+   "romZip": "lair_n1.zip",
+   "files": [
+    {
+     "name": "dl_n1_u1.bin",
+     "size": 8192,
+     "crc32": "a1856eac"
+    },
+    {
+     "name": "dl_n1_u2.bin",
+     "size": 8192,
+     "crc32": "1b34406f"
+    },
+    {
+     "name": "dl_n1_u3.bin",
+     "size": 8192,
+     "crc32": "cf3f4d3c"
+    },
+    {
+     "name": "dl_n1_u4.bin",
+     "size": 8192,
+     "crc32": "a98880c5"
+    },
+    {
+     "name": "dl_n1_u5.bin",
+     "size": 8192,
+     "crc32": "17b7336b"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair NTSC (prototype, DL machine serial #1)",
+   "revision": "prototype, DL machine serial #1",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   }
+  },
+  "lair_x": {
+   "title": "Dragon's Lair",
+   "romZip": "lair_x.zip",
+   "files": [
+    {
+     "name": "dl_x_u1.bin",
+     "size": 8192,
+     "crc32": "ea6d5498"
+    },
+    {
+     "name": "dl_x_u2.bin",
+     "size": 8192,
+     "crc32": "ffe84a95"
+    },
+    {
+     "name": "dl_x_u3.bin",
+     "size": 8192,
+     "crc32": "6363fd84"
+    },
+    {
+     "name": "dl_x_u4.bin",
+     "size": 8192,
+     "crc32": "84cabb86"
+    },
+    {
+     "name": "dl_x_u5.bin",
+     "size": 8192,
+     "crc32": "8cc8f073"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair NTSC (early set, unknown revision)",
+   "revision": "early set, unknown revision",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   }
+  },
+  "lairalt": {
+   "title": "Dragon's Lair",
+   "romZip": "lair_a.zip",
+   "files": [
+    {
+     "name": "dl_a_u1.bin",
+     "size": 8192,
+     "crc32": "d76e83ec"
+    },
+    {
+     "name": "dl_a_u2.bin",
+     "size": 8192,
+     "crc32": "a6a723d8"
+    },
+    {
+     "name": "dl_a_u3.bin",
+     "size": 8192,
+     "crc32": "52c59014"
+    },
+    {
+     "name": "dl_a_u4.bin",
+     "size": 8192,
+     "crc32": "924d12f2"
+    },
+    {
+     "name": "dl_a_u5.bin",
+     "size": 8192,
+     "crc32": "6ec2f9c1"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair NTSC (rev A) (alias of lair_a)",
+   "revision": "rev A",
+   "discFps": 23.976,
+   "disc": {
+    "id": "lair-ntsc",
+    "label": "Dragon's Lair NTSC disc"
+   },
+   "aliasOf": "lair_a"
+  },
+  "laireuro": {
+   "title": "Dragon's Lair",
+   "romZip": "laireuro.zip",
+   "files": [
+    {
+     "name": "elu45.bin",
+     "size": 8192,
+     "crc32": "4d3a9eac"
+    },
+    {
+     "name": "elu46.bin",
+     "size": 8192,
+     "crc32": "8479612b"
+    },
+    {
+     "name": "elu47.bin",
+     "size": 8192,
+     "crc32": "6a66f6b4"
+    },
+    {
+     "name": "elu48.bin",
+     "size": 8192,
+     "crc32": "36575106"
+    },
+    {
+     "name": "elu33.bin",
+     "size": 8192,
+     "crc32": "e7506d96"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair PAL (laireuro set)",
+   "revision": "laireuro set",
+   "discFps": 25.0,
+   "disc": {
+    "id": "lair-pal-euro",
+    "label": "Dragon's Lair PAL disc (European arcade)"
+   }
+  },
+  "lair_ita": {
+   "title": "Dragon's Lair",
+   "romZip": "lair_ita.zip",
+   "files": [
+    {
+     "name": "lair_ita_45.bin",
+     "size": 8192,
+     "crc32": "2ed85958"
+    },
+    {
+     "name": "elu46.bin",
+     "size": 8192,
+     "crc32": "8479612b",
+     "zip": "laireuro"
+    },
+    {
+     "name": "elu47.bin",
+     "size": 8192,
+     "crc32": "6a66f6b4",
+     "zip": "laireuro"
+    },
+    {
+     "name": "lair_ita_48.bin",
+     "size": 8192,
+     "crc32": "0c0b3011"
+    },
+    {
+     "name": "elu33.bin",
+     "size": 8192,
+     "crc32": "e7506d96",
+     "zip": "laireuro"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair PAL (Italian)",
+   "revision": "",
+   "discFps": 25.0,
+   "disc": {
+    "id": "lair-pal-euro",
+    "label": "Dragon's Lair PAL disc (European arcade)"
+   }
+  },
+  "lair_d2": {
+   "title": "Dragon's Lair",
+   "romZip": "lair_d2.zip",
+   "files": [
+    {
+     "name": "elu45_d2.bin",
+     "size": 8192,
+     "crc32": "329b354a"
+    },
+    {
+     "name": "elu46.bin",
+     "size": 8192,
+     "crc32": "8479612b",
+     "zip": "laireuro"
+    },
+    {
+     "name": "elu47.bin",
+     "size": 8192,
+     "crc32": "6a66f6b4",
+     "zip": "laireuro"
+    },
+    {
+     "name": "elu48.bin",
+     "size": 8192,
+     "crc32": "36575106",
+     "zip": "laireuro"
+    },
+    {
+     "name": "elu33.bin",
+     "size": 8192,
+     "crc32": "e7506d96",
+     "zip": "laireuro"
+    }
+   ],
+   "family": "dragons-lair",
+   "label": "Dragon's Lair PAL (lair_d2 set)",
+   "revision": "lair_d2 set",
+   "discFps": 25.0,
+   "disc": {
+    "id": "lair-pal-euro",
+    "label": "Dragon's Lair PAL disc (European arcade)"
+   }
+  },
+  "lair2": {
+   "title": "Dragon's Lair II: Time Warp",
+   "romZip": "lair2.zip",
+   "files": [
+    {
+     "name": "dl2_319.bin",
+     "size": 65536,
+     "crc32": "e9453a1b"
+    }
+   ],
+   "family": "dragons-lair-ii",
+   "label": "Dragon's Lair II: Time Warp (v3.19)",
+   "revision": "v3.19",
+   "discFps": 29.97,
+   "disc": {
+    "id": "lair2",
+    "label": "Dragon's Lair II: Time Warp disc"
+   }
+  },
+  "lair2_319_euro": {
+   "title": "Dragon's Lair II: Time Warp",
+   "romZip": "lair2_319_euro.zip",
+   "files": [
+    {
+     "name": "dl2euro3.19.bin",
+     "size": 65536,
+     "crc32": "cc23ad9f"
+    }
+   ],
+   "family": "dragons-lair-ii",
+   "label": "Dragon's Lair II: Time Warp (v3.19 Euro)",
+   "revision": "v3.19 Euro",
+   "discFps": 29.97,
+   "disc": {
+    "id": "lair2",
+    "label": "Dragon's Lair II: Time Warp disc"
+   }
+  },
+  "lair2_319_span": {
+   "title": "Dragon's Lair II: Time Warp",
+   "romZip": "lair2_319_span.zip",
+   "files": [
+    {
+     "name": "lair2_319_span.bin",
+     "size": 65536,
+     "crc32": "4b9a811d"
+    }
+   ],
+   "family": "dragons-lair-ii",
+   "label": "Dragon's Lair II: Time Warp (v3.19 Spanish)",
+   "revision": "v3.19 Spanish",
+   "discFps": 29.97,
+   "disc": {
+    "id": "lair2",
+    "label": "Dragon's Lair II: Time Warp disc"
+   }
+  },
+  "lair2_318": {
+   "title": "Dragon's Lair II: Time Warp",
+   "romZip": "lair2_318.zip",
+   "files": [
+    {
+     "name": "dl2_318.bin",
+     "size": 65536,
+     "crc32": "64706492"
+    }
+   ],
+   "family": "dragons-lair-ii",
+   "label": "Dragon's Lair II: Time Warp (v3.18)",
+   "revision": "v3.18",
+   "discFps": 29.97,
+   "disc": {
+    "id": "lair2",
+    "label": "Dragon's Lair II: Time Warp disc"
+   }
+  },
+  "lair2_316_euro": {
+   "title": "Dragon's Lair II: Time Warp",
+   "romZip": "lair2_316_euro.zip",
+   "files": [
+    {
+     "name": "lair2_316_euro.bin",
+     "size": 65536,
+     "crc32": "d68f1b13"
+    }
+   ],
+   "family": "dragons-lair-ii",
+   "label": "Dragon's Lair II: Time Warp (v3.16 Euro)",
+   "revision": "v3.16 Euro",
+   "discFps": 29.97,
+   "disc": {
+    "id": "lair2",
+    "label": "Dragon's Lair II: Time Warp disc"
+   }
+  },
+  "lair2_315": {
+   "title": "Dragon's Lair II: Time Warp",
+   "romZip": "lair2_315.zip",
+   "files": [
+    {
+     "name": "dl2_315.bin",
+     "size": 65536,
+     "crc32": "13ec0600"
+    }
+   ],
+   "family": "dragons-lair-ii",
+   "label": "Dragon's Lair II: Time Warp (v3.15)",
+   "revision": "v3.15",
+   "discFps": 29.97,
+   "disc": {
+    "id": "lair2",
+    "label": "Dragon's Lair II: Time Warp disc"
+   }
+  },
+  "lair2_314": {
+   "title": "Dragon's Lair II: Time Warp",
+   "romZip": "lair2_314.zip",
+   "files": [
+    {
+     "name": "dl2_314.bin",
+     "size": 65536,
+     "crc32": "af92b612"
+    }
+   ],
+   "family": "dragons-lair-ii",
+   "label": "Dragon's Lair II: Time Warp (v3.14)",
+   "revision": "v3.14",
+   "discFps": 29.97,
+   "disc": {
+    "id": "lair2",
+    "label": "Dragon's Lair II: Time Warp disc"
+   }
+  },
+  "lair2_300": {
+   "title": "Dragon's Lair II: Time Warp",
+   "romZip": "lair2_300.zip",
+   "files": [
+    {
+     "name": "dl2_300.bin",
+     "size": 65536,
+     "crc32": "dec4f2e3"
+    }
+   ],
+   "family": "dragons-lair-ii",
+   "label": "Dragon's Lair II: Time Warp (v3.00)",
+   "revision": "v3.00",
+   "discFps": 29.97,
+   "disc": {
+    "id": "lair2",
+    "label": "Dragon's Lair II: Time Warp disc"
+   }
+  },
+  "lair2_211": {
+   "title": "Dragon's Lair II: Time Warp",
+   "romZip": "lair2_211.zip",
+   "files": [
+    {
+     "name": "dl2_211.bin",
+     "size": 65536,
+     "crc32": "9f2660a3"
+    }
+   ],
+   "family": "dragons-lair-ii",
+   "label": "Dragon's Lair II: Time Warp (v2.11)",
+   "revision": "v2.11",
+   "discFps": 29.97,
+   "disc": {
+    "id": "lair2",
+    "label": "Dragon's Lair II: Time Warp disc"
+   }
+  },
+  "mach3": {
+   "title": "M.A.C.H. 3",
+   "romZip": "mach3.zip",
+   "files": [
+    {
+     "name": "m3rom4.bin",
+     "size": 8192,
+     "crc32": "8bfd5a44"
+    },
+    {
+     "name": "m3rom3.bin",
+     "size": 8192,
+     "crc32": "b1b045af"
+    },
+    {
+     "name": "m3rom2.bin",
+     "size": 8192,
+     "crc32": "fbdfb03d"
+    },
+    {
+     "name": "m3rom1.bin",
+     "size": 8192,
+     "crc32": "3b0ba80b"
+    },
+    {
+     "name": "m3rom0.bin",
+     "size": 8192,
+     "crc32": "70c12bf4"
+    },
+    {
+     "name": "m3drom1.bin",
+     "size": 4096,
+     "crc32": "a6e29212"
+    },
+    {
+     "name": "m3yrom1.bin",
+     "size": 4096,
+     "crc32": "eddf8872"
+    },
+    {
+     "name": "mach3fg3.bin",
+     "size": 8192,
+     "crc32": "472128b4"
+    },
+    {
+     "name": "mach3fg2.bin",
+     "size": 8192,
+     "crc32": "2a59e99e"
+    },
+    {
+     "name": "mach3fg1.bin",
+     "size": 8192,
+     "crc32": "9b88767b"
+    },
+    {
+     "name": "mach3fg0.bin",
+     "size": 8192,
+     "crc32": "0bae12a5"
+    },
+    {
+     "name": "m3target.bin",
+     "size": 971776,
+     "crc32": "a2a9f8e5"
+    },
+    {
+     "name": "mach3bg0.bin",
+     "size": 4096,
+     "crc32": "ea2f5257"
+    },
+    {
+     "name": "mach3bg1.bin",
+     "size": 4096,
+     "crc32": "f543e4ce"
+    }
+   ],
+   "family": "mach3",
+   "label": "M.A.C.H. 3",
+   "revision": "",
+   "discFps": 29.97,
+   "disc": {
+    "id": "mach3",
+    "label": "M.A.C.H. 3 disc"
+   }
+  },
+  "roadblaster": {
+   "title": "Road Blaster",
+   "romZip": "roadblaster.zip",
+   "files": [
+    {
+     "name": "01.bin",
+     "size": 8192,
+     "crc32": "e4733c49"
+    },
+    {
+     "name": "00.bin",
+     "size": 8192,
+     "crc32": "084d6ae2"
+    },
+    {
+     "name": "02.bin",
+     "size": 8192,
+     "crc32": "6c20335d"
+    },
+    {
+     "name": "05-08.bin",
+     "size": 8192,
+     "crc32": "4608b516"
+    },
+    {
+     "name": "04-07.bin",
+     "size": 8192,
+     "crc32": "da2c84d9"
+    },
+    {
+     "name": "03-06.bin",
+     "size": 8192,
+     "crc32": "d1ff5ffb"
+    }
+   ],
+   "family": "road-blaster",
+   "label": "Road Blaster",
+   "revision": "",
+   "discFps": 29.97,
+   "disc": {
+    "id": "roadblaster",
+    "label": "Road Blaster disc"
+   }
+  },
+  "sae": {
+   "title": "Space Ace",
+   "romZip": "sae.zip",
+   "files": [
+    {
+     "name": "sae10_u1.bin",
+     "size": 8192,
+     "crc32": "cbc5e425"
+    },
+    {
+     "name": "sae10_u2.bin",
+     "size": 8192,
+     "crc32": "71a26f47"
+    },
+    {
+     "name": "sae10_u3.bin",
+     "size": 8192,
+     "crc32": "bac5cdd8"
+    },
+    {
+     "name": "sae10_u4.bin",
+     "size": 8192,
+     "crc32": "e18380f9"
+    },
+    {
+     "name": "sae10_u5.bin",
+     "size": 8192,
+     "crc32": "8a536cb0"
+    }
+   ],
+   "family": "space-ace",
+   "label": "Space Ace Enhancement",
+   "revision": "",
+   "discFps": 23.976,
+   "disc": {
+    "id": "ace83-ntsc",
+    "label": "Space Ace '83 NTSC disc"
+   }
+  },
+  "sdq": {
+   "title": "Super Don Quix-ote",
+   "romZip": "sdq.zip",
+   "files": [
+    {
+     "name": "sdq-prog.bin",
+     "size": 16384,
+     "crc32": "96b931e2"
+    },
+    {
+     "name": "sdq-char.bin",
+     "size": 8192,
+     "crc32": "5fb0e440"
+    },
+    {
+     "name": "sdq-cprm.bin",
+     "size": 32,
+     "crc32": "96701569"
+    }
+   ],
+   "family": "super-don-quixote",
+   "label": "Super Don Quix-ote (standard set)",
+   "revision": "standard set",
+   "discFps": 29.97,
+   "disc": {
+    "id": "sdq",
+    "label": "Super Don Quix-ote disc"
+   }
+  },
+  "sdqshort": {
+   "title": "Super Don Quix-ote",
+   "romZip": "sdqshort.zip",
+   "files": [
+    {
+     "name": "sdq_c45.rom",
+     "size": 16384,
+     "crc32": "0f4d4832"
+    },
+    {
+     "name": "sdq-char.bin",
+     "size": 8192,
+     "crc32": "5fb0e440",
+     "zip": "sdq"
+    },
+    {
+     "name": "sdq-cprm.bin",
+     "size": 32,
+     "crc32": "96701569",
+     "zip": "sdq"
+    }
+   ],
+   "family": "super-don-quixote",
+   "label": "Super Don Quix-ote (short scenes)",
+   "revision": "short scenes",
+   "discFps": 29.97,
+   "disc": {
+    "id": "sdq",
+    "label": "Super Don Quix-ote disc"
+   }
+  },
+  "sdqshortalt": {
+   "title": "Super Don Quix-ote",
+   "romZip": "sdqshortalt.zip",
+   "files": [
+    {
+     "name": "sdq_c45alt.rom",
+     "size": 16384,
+     "crc32": "b12ce1f8"
+    },
+    {
+     "name": "sdq-char.bin",
+     "size": 8192,
+     "crc32": "5fb0e440",
+     "zip": "sdq"
+    },
+    {
+     "name": "sdq-cprm.bin",
+     "size": 32,
+     "crc32": "96701569",
+     "zip": "sdq"
+    }
+   ],
+   "family": "super-don-quixote",
+   "label": "Super Don Quix-ote (short scenes, alternate)",
+   "revision": "short scenes, alternate",
+   "discFps": 29.97,
+   "disc": {
+    "id": "sdq",
+    "label": "Super Don Quix-ote disc"
+   }
+  },
+  "superdon": {
+   "title": "Super Don Quix-ote",
+   "romZip": "sdq.zip",
+   "files": [
+    {
+     "name": "sdq-prog.bin",
+     "size": 16384,
+     "crc32": "96b931e2"
+    },
+    {
+     "name": "sdq-char.bin",
+     "size": 8192,
+     "crc32": "5fb0e440"
+    },
+    {
+     "name": "sdq-cprm.bin",
+     "size": 32,
+     "crc32": "96701569"
+    }
+   ],
+   "family": "super-don-quixote",
+   "label": "Super Don Quix-ote (standard set) (alias of sdq)",
+   "revision": "standard set",
+   "discFps": 29.97,
+   "disc": {
+    "id": "sdq",
+    "label": "Super Don Quix-ote disc"
+   },
+   "aliasOf": "sdq"
+  },
+  "tq": {
+   "title": "Thayer's Quest",
+   "romZip": "tq.zip",
+   "files": [
+    {
+     "name": "tq_u33.bin",
+     "size": 32768,
+     "crc32": "82df5d89"
+    },
+    {
+     "name": "tq_u1.bin",
+     "size": 8192,
+     "crc32": "e8e7f566"
+    },
+    {
+     "name": "tq_cop.bin",
+     "size": 1024,
+     "crc32": "6748e6b3"
+    }
+   ],
+   "family": "tq",
+   "label": "Thayer's Quest (standard set)",
+   "revision": "standard set",
+   "discFps": 29.97,
+   "disc": {
+    "id": "tq",
+    "label": "Thayer's Quest NTSC disc"
+   }
+  },
+  "tq_alt": {
+   "title": "Thayer's Quest",
+   "romZip": "tq_alt.zip",
+   "files": [
+    {
+     "name": "tq_u33.bin",
+     "size": 32768,
+     "crc32": "82df5d89",
+     "zip": "tq"
+    },
+    {
+     "name": "tq_u1.bin",
+     "size": 8192,
+     "crc32": "33817e25"
+    },
+    {
+     "name": "tq_cop.bin",
+     "size": 1024,
+     "crc32": "6748e6b3",
+     "zip": "tq"
+    }
+   ],
+   "family": "tq",
+   "label": "Thayer's Quest (alternate)",
+   "revision": "alternate",
+   "discFps": 29.97,
+   "disc": {
+    "id": "tq",
+    "label": "Thayer's Quest NTSC disc"
+   }
+  },
+  "tq_swear": {
+   "title": "Thayer's Quest",
+   "romZip": "tq_swear.zip",
+   "files": [
+    {
+     "name": "tq_u33_mod.bin",
+     "size": 32768,
+     "crc32": "7be981df"
+    },
+    {
+     "name": "tq_u1.bin",
+     "size": 8192,
+     "crc32": "e8e7f566",
+     "zip": "tq"
+    },
+    {
+     "name": "tq_cop.bin",
+     "size": 1024,
+     "crc32": "6748e6b3",
+     "zip": "tq"
+    }
+   ],
+   "family": "tq",
+   "label": "Thayer's Quest (JnK's swearing hack)",
+   "revision": "JnK's swearing hack",
+   "discFps": 29.97,
+   "disc": {
+    "id": "tq",
+    "label": "Thayer's Quest NTSC disc"
+   }
+  },
+  "uvt": {
+   "title": "Us vs. Them",
+   "romZip": "uvt.zip",
+   "files": [
+    {
+     "name": "usvs.rm4",
+     "size": 8192,
+     "crc32": "0d7a4072"
+    },
+    {
+     "name": "usvs.rm3",
+     "size": 8192,
+     "crc32": "6f32a671"
+    },
+    {
+     "name": "usvs.rm2",
+     "size": 8192,
+     "crc32": "36770716"
+    },
+    {
+     "name": "usvs.rm1",
+     "size": 8192,
+     "crc32": "697bc989"
+    },
+    {
+     "name": "usvs.rm0",
+     "size": 8192,
+     "crc32": "30cf6bd9"
+    },
+    {
+     "name": "usvsdrom.1",
+     "size": 8192,
+     "crc32": "c0b5cab0"
+    },
+    {
+     "name": "usvsyrom.1",
+     "size": 8192,
+     "crc32": "c3d245ca"
+    },
+    {
+     "name": "usvs.fg3",
+     "size": 16384,
+     "crc32": "98703015"
+    },
+    {
+     "name": "usvs.fg2",
+     "size": 16384,
+     "crc32": "d3990707"
+    },
+    {
+     "name": "usvs.fg1",
+     "size": 16384,
+     "crc32": "a2057430"
+    },
+    {
+     "name": "usvs.fg0",
+     "size": 16384,
+     "crc32": "7734e53f"
+    },
+    {
+     "name": "usvs.bg0",
+     "size": 4096,
+     "crc32": "8a0de09f"
+    },
+    {
+     "name": "usvs.bg1",
+     "size": 4096,
+     "crc32": "6fb64d3c"
+    }
+   ],
+   "family": "uvt",
+   "label": "Us vs Them",
+   "revision": "",
+   "discFps": 29.97,
+   "disc": {
+    "id": "uvt",
+    "label": "Us vs. Them disc"
+   }
+  }
+ },
+ "discs": {
+  "lair-ntsc": {
+   "label": "Dragon's Lair NTSC disc",
+   "system": "NTSC",
+   "fps": 23.976,
+   "frames": null,
+   "minFrames": 31616,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 323,
+     "what": "early1"
+    },
+    {
+     "frame": 31616,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 0 \"Dragon's Lair NTSC\"; lair.cpp m_disc_fps = 23.976",
+   "notes": "Used by the US arcade ROM sets and the Dragon's Lair Enhancement ROMs.",
+   "romTypes": [
+    "dle11",
+    "dle2",
+    "dle20",
+    "dle21",
+    "lair",
+    "lair_f",
+    "lair_e",
+    "lair_d",
+    "lair_c",
+    "lair_b",
+    "lair_a",
+    "lair_n1",
+    "lair_x",
+    "lairalt"
+   ]
+  },
+  "lair-pal-philips": {
+   "label": "Dragon's Lair PAL disc (Philips)",
+   "system": "PAL",
+   "fps": 25.0,
+   "frames": null,
+   "minFrames": null,
+   "confidence": "unknown",
+   "landmarks": [
+    {
+     "frame": 171,
+     "what": "early1 (NTSC 323 minus 152)"
+    }
+   ],
+   "source": "seektest preset 13; framemod.cpp MOD_PAL_DL (NTSC frame - 152); cmdline.cpp -pal_dl",
+   "notes": "Played with a US ROM set plus -pal_dl: frames are the NTSC frames minus 152.",
+   "romTypes": [],
+   "viaFlag": {
+    "flag": "-pal_dl",
+    "romTypes": [
+     "lair",
+     "lair_a",
+     "lair_b",
+     "lair_c",
+     "lair_d",
+     "lair_e",
+     "lair_f",
+     "lair_n1",
+     "lair_x",
+     "lairalt"
+    ]
+   }
+  },
+  "lair-pal-softwarecorner": {
+   "label": "Dragon's Lair PAL disc (Software Corner)",
+   "system": "PAL",
+   "fps": 25.0,
+   "frames": null,
+   "minFrames": null,
+   "confidence": "unknown",
+   "landmarks": [
+    {
+     "frame": 93,
+     "what": "early1 (NTSC 323 minus 230)"
+    }
+   ],
+   "source": "seektest preset 14; framemod.cpp MOD_PAL_DL_SC (NTSC frame - 230); cmdline.cpp -pal_dl_sc",
+   "notes": "Played with a US ROM set plus -pal_dl_sc: frames are the NTSC frames minus 230.",
+   "romTypes": [],
+   "viaFlag": {
+    "flag": "-pal_dl_sc",
+    "romTypes": [
+     "lair",
+     "lair_a",
+     "lair_b",
+     "lair_c",
+     "lair_d",
+     "lair_e",
+     "lair_f",
+     "lair_n1",
+     "lair_x",
+     "lairalt"
+    ]
+   }
+  },
+  "lair-pal-euro": {
+   "label": "Dragon's Lair PAL disc (European arcade)",
+   "system": "PAL",
+   "fps": 25.0,
+   "frames": null,
+   "minFrames": null,
+   "confidence": "unknown",
+   "landmarks": [],
+   "source": "laireuro.cpp m_disc_fps = 25.0",
+   "notes": "Played by the European arcade ROM sets (laireuro, lair_d2, lair_ita). The source does not say whether it is the same pressing as the Philips PAL disc, and gives no frame count.",
+   "romTypes": [
+    "laireuro",
+    "lair_ita",
+    "lair_d2"
+   ]
+  },
+  "ace83-ntsc": {
+   "label": "Space Ace '83 NTSC disc",
+   "system": "NTSC",
+   "fps": 23.976,
+   "frames": null,
+   "minFrames": 33186,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 1162,
+     "what": "early2"
+    },
+    {
+     "frame": 33186,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 1 \"Space Ace '83 NTSC\"; lair.cpp (ace derives lair, m_disc_fps = 23.976)",
+   "notes": "Used by the US arcade ROM sets (ace, ace_a2, ace_a) and Space Ace Enhancement.",
+   "romTypes": [
+    "ace",
+    "ace_a2",
+    "ace_a",
+    "sae"
+   ]
+  },
+  "ace83-pal-philips": {
+   "label": "Space Ace '83 PAL disc (Philips)",
+   "system": "PAL",
+   "fps": 25.0,
+   "frames": null,
+   "minFrames": null,
+   "confidence": "unknown",
+   "landmarks": [],
+   "source": "framemod.cpp MOD_PAL_SA (NTSC frame * 25/23.976); cmdline.cpp -pal_sa",
+   "notes": "Played with a US ROM set plus -pal_sa. The source says NTSC and PAL discs have a 1:1 time correspondence.",
+   "romTypes": [],
+   "viaFlag": {
+    "flag": "-pal_sa",
+    "romTypes": [
+     "ace",
+     "ace_a",
+     "ace_a2"
+    ]
+   }
+  },
+  "ace83-pal-softwarecorner": {
+   "label": "Space Ace '83 PAL disc (Software Corner)",
+   "system": "PAL",
+   "fps": 25.0,
+   "frames": null,
+   "minFrames": null,
+   "confidence": "unknown",
+   "landmarks": [],
+   "source": "framemod.cpp MOD_PAL_SA_SC; cmdline.cpp -pal_sa_sc",
+   "notes": "Played with a US ROM set plus -pal_sa_sc. The source says this disc has 79 more frames than the PAL Philips Space Ace disc.",
+   "romTypes": [],
+   "viaFlag": {
+    "flag": "-pal_sa_sc",
+    "romTypes": [
+     "ace",
+     "ace_a",
+     "ace_a2"
+    ]
+   }
+  },
+  "ace91": {
+   "label": "Space Ace '91 disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": null,
+   "confidence": "unknown",
+   "landmarks": [
+    {
+     "frame": 1687,
+     "what": "early2 (unverified, computed with the framemod formula)"
+    }
+   ],
+   "source": "seektest preset 20 \"Space Ace '91\"; framemod.cpp MOD_SA91; cmdline.cpp -spaceace91; lair2.cpp (ace91 derives lair2, 29.97)",
+   "notes": "The 1991 enhanced disc. Used by the '91 ROM sets (ace91, ace91_euro), or by a US ROM set plus -spaceace91 (Hypseus converts the 1983 frame numbers; the source adds 7.808 seconds). The source marks its landmark frames as unverified.",
+   "romTypes": [
+    "ace91",
+    "ace91_euro"
+   ],
+   "viaFlag": {
+    "flag": "-spaceace91",
+    "romTypes": [
+     "ace",
+     "ace_a",
+     "ace_a2"
+    ]
+   }
+  },
+  "ace-pal-euro": {
+   "label": "Space Ace PAL disc (European arcade)",
+   "system": "PAL",
+   "fps": 25.0,
+   "frames": null,
+   "minFrames": null,
+   "confidence": "unknown",
+   "landmarks": [],
+   "source": "laireuro.cpp aceeuro; m_disc_fps = 25.0",
+   "notes": "Played by the European arcade ROM set (aceeuro). The source gives no frame count.",
+   "romTypes": [
+    "aceeuro"
+   ]
+  },
+  "lair2": {
+   "label": "Dragon's Lair II: Time Warp disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 46350,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 7,
+     "what": "early2"
+    },
+    {
+     "frame": 46350,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 16/18 \"Dragon's Lair 2\"; lair2.cpp m_disc_fps = 29.97",
+   "notes": "One large MPEG-2 file on a single-file rip; split rips start segments at the frames in seektest.cpp g_dl2_frames. The source does not tie the individual ROM versions (v2.11 to v3.19, European, Spanish) to different discs.",
+   "romTypes": [
+    "lair2",
+    "lair2_319_euro",
+    "lair2_319_span",
+    "lair2_318",
+    "lair2_316_euro",
+    "lair2_315",
+    "lair2_314",
+    "lair2_300",
+    "lair2_211"
+   ]
+  },
+  "cliff": {
+   "label": "Cliff Hanger disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 49666,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 1545,
+     "what": "early2"
+    },
+    {
+     "frame": 49666,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 3 \"Cliff Hanger\"; cliff.cpp",
+   "notes": "Goal to Go has its own entry.",
+   "romTypes": [
+    "cliff",
+    "cliffalt",
+    "cliffalt2",
+    "cliff_ox"
+   ]
+  },
+  "gtg": {
+   "label": "Goal to Go disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": null,
+   "confidence": "unknown",
+   "landmarks": [],
+   "source": "cliff.cpp gtg (derives cliff, 29.97)",
+   "notes": "The source gives no landmark frames for this disc.",
+   "romTypes": [
+    "gtg"
+   ]
+  },
+  "sdq": {
+   "label": "Super Don Quix-ote disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 35851,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 5401,
+     "what": "early2"
+    },
+    {
+     "frame": 35851,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 2 \"Super Don Quix-ote\"; superd.cpp",
+   "notes": "Used by sdq and the short-scene ROM sets.",
+   "romTypes": [
+    "sdq",
+    "sdqshort",
+    "sdqshortalt",
+    "superdon"
+   ]
+  },
+  "astron": {
+   "label": "Astron Belt disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 51331,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 1941,
+     "what": "early2"
+    },
+    {
+     "frame": 51331,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 4 \"Astron Belt\"; astron.cpp",
+   "notes": "",
+   "romTypes": [
+    "astron",
+    "astronp"
+   ]
+  },
+  "galaxy": {
+   "label": "Galaxy Ranger / Star Blazer disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 51668,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 1018,
+     "what": "early2"
+    },
+    {
+     "frame": 51668,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 5 \"Galaxy Ranger / Star Blazer\"; astron.cpp",
+   "notes": "The source treats these as one disc preset.",
+   "romTypes": [
+    "blazer",
+    "galaxy",
+    "galaxyp"
+   ]
+  },
+  "tq": {
+   "label": "Thayer's Quest NTSC disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 49991,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 717,
+     "what": "early2"
+    },
+    {
+     "frame": 49991,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 6 \"Thayer's Quest Arcade NTSC\"; thayers.cpp",
+   "notes": "The source names this the arcade NTSC disc. It lists no other Thayer's Quest disc.",
+   "romTypes": [
+    "tq",
+    "tq_alt",
+    "tq_swear"
+   ]
+  },
+  "cobra": {
+   "label": "Cobra Command / Thunderstorm disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 46153,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 301,
+     "what": "early1"
+    },
+    {
+     "frame": 46153,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 7 \"Cobra Command / Thunderstorm\"; bega.cpp, astron.cpp, mach3.cpp, cobraconv.cpp",
+   "notes": "",
+   "romTypes": [
+    "cobra",
+    "cobraab",
+    "cobraconv",
+    "cobram3"
+   ]
+  },
+  "esh": {
+   "label": "Esh's Aurunmilla disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 39349,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 451,
+     "what": "early2"
+    },
+    {
+     "frame": 39349,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 8 \"Esh's Aurunmilla\"; esh.cpp",
+   "notes": "",
+   "romTypes": [
+    "esh",
+    "eshalt",
+    "eshalt2",
+    "eshfix7",
+    "eshfix7alt",
+    "eshfix7alt2"
+   ]
+  },
+  "badlands": {
+   "label": "Badlands disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 44250,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 151,
+     "what": "early1"
+    },
+    {
+     "frame": 44250,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 9 \"Badlands\"; badlands.cpp",
+   "notes": "",
+   "romTypes": [
+    "badlandp",
+    "badlands"
+   ]
+  },
+  "bega": {
+   "label": "Bega's Battle disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 46734,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 300,
+     "what": "early1"
+    },
+    {
+     "frame": 46734,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 10 \"Bega's Battle\"; bega.cpp",
+   "notes": "",
+   "romTypes": [
+    "bega",
+    "begar1"
+   ]
+  },
+  "roadblaster": {
+   "label": "Road Blaster disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": null,
+   "confidence": "unknown",
+   "landmarks": [],
+   "source": "bega.cpp roadblaster (derives bega, 29.97)",
+   "notes": "The source gives no landmark frames for this disc.",
+   "romTypes": [
+    "roadblaster"
+   ]
+  },
+  "gpworld": {
+   "label": "GP World disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 39570,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 5040,
+     "what": "early2"
+    },
+    {
+     "frame": 39570,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 12 \"GP World\"; gpworld.cpp",
+   "notes": "",
+   "romTypes": [
+    "gpworld"
+   ]
+  },
+  "interstellar": {
+   "label": "Interstellar Laser Fantasy disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 38341,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 1801,
+     "what": "early2"
+    },
+    {
+     "frame": 38341,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 15 \"Interstellar\"; interstellar.cpp",
+   "notes": "",
+   "romTypes": [
+    "interstellar"
+   ]
+  },
+  "mach3": {
+   "label": "M.A.C.H. 3 disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 52650,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 2342,
+     "what": "early2"
+    },
+    {
+     "frame": 52650,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 17 \"MACH 3\"; mach3.cpp",
+   "notes": "",
+   "romTypes": [
+    "mach3"
+   ]
+  },
+  "uvt": {
+   "label": "Us vs. Them disc",
+   "system": "NTSC",
+   "fps": 29.97,
+   "frames": null,
+   "minFrames": 53581,
+   "confidence": "approximate",
+   "landmarks": [
+    {
+     "frame": 30,
+     "what": "early1"
+    },
+    {
+     "frame": 53581,
+     "what": "late2"
+    }
+   ],
+   "source": "seektest preset 19 \"Us vs Them\"; mach3.cpp (uvt derives mach3)",
+   "notes": "",
+   "romTypes": [
+    "uvt"
+   ]
+  }
+ }
+}

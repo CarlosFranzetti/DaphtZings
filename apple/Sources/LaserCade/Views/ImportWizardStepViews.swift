@@ -386,6 +386,11 @@ private struct ReadinessReport: View {
             ForEach(kinds, id: \.self) { kind in
                 RequirementSection(kind: kind, items: readiness.checks(of: kind), ffmpegAvailable: ffmpegAvailable)
             }
+            if let report = readiness.revision {
+                WizardPanel(title: "Revision details", systemImage: "checkmark.seal") {
+                    RevisionReportView(report: report)
+                }
+            }
             if !readiness.notes.isEmpty && readiness.isApplicable {
                 WizardPanel(title: "Notes", systemImage: "info.circle") {
                     ForEach(readiness.notes, id: \.self) { note in

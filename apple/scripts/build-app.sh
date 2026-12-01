@@ -21,6 +21,12 @@ if [[ -f "$DATA_SRC/videos.json" ]]; then
 else
   rm -f "$RES_DATA/videos.json"
 fi
+# ROM and disc revision tables (optional; the revision check stays off without it).
+if [[ -f "$DATA_SRC/revisions.json" ]]; then
+  rsync -a "$DATA_SRC/revisions.json" "$RES_DATA/revisions.json"
+else
+  rm -f "$RES_DATA/revisions.json"
+fi
 if [[ -d "$DATA_SRC/history" ]]; then
   mkdir -p "$RES_DATA/history"
   rsync -a --delete "$DATA_SRC/history/" "$RES_DATA/history/"

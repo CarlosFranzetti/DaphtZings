@@ -119,6 +119,7 @@ public struct ImportPlanner: Sendable {
         case .mediaDirectory: return .mediaDirectory
         case .video: return .video
         case .audio: return .audio
+        case .revision: return .mediaDirectory   // never planned: revision rows have no fix
         }
     }
 
@@ -164,7 +165,7 @@ public struct ImportPlanner: Sendable {
             steps.append(step)
         }
 
-        for requirement in problems {
+        for requirement in problems where requirement.kind != .revision {
             guard let fix = requirement.fix else {
                 unresolved.append(requirement)
                 continue

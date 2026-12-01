@@ -125,6 +125,12 @@ private struct LibraryResultRow: View {
                         .font(Theme.label(11, weight: .medium))
                         .foregroundStyle(Theme.textTertiary)
                 }
+                if let report = result.revision, report.verdict.level == .mismatch {
+                    Text("Revisions: \(report.verdict.reason)")
+                        .font(Theme.label(11, weight: .medium))
+                        .foregroundStyle(ReadinessLevel.yellow.wizardColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 8)
             if level != .green {
