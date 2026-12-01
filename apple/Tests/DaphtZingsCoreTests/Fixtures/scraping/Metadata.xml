@@ -1,0 +1,125 @@
+<?xml version="1.0" standalone="yes"?>
+<LaunchBox>
+  <Game>
+    <Name>Dragon's Lair</Name>
+    <ReleaseDate>1983-06-19T00:00:00-05:00</ReleaseDate>
+    <ReleaseYear>1983</ReleaseYear>
+    <Overview>Cinematic laserdisc game &amp; more. Ignored text.</Overview>
+    <Platform>Arcade</Platform>
+    <DatabaseID>1</DatabaseID>
+  </Game>
+  <Game>
+    <Name>Dragon's Lair</Name>
+    <ReleaseYear>2013</ReleaseYear>
+    <Platform>Windows</Platform>
+    <DatabaseID>2</DatabaseID>
+  </Game>
+  <Game>
+    <Name>Space Ace</Name>
+    <ReleaseYear>1984</ReleaseYear>
+    <Platform>Arcade</Platform>
+    <DatabaseID>3</DatabaseID>
+  </Game>
+  <Game>
+    <Name>Dragon Quest</Name>
+    <ReleaseYear>1986</ReleaseYear>
+    <Platform>Nintendo 64</Platform>
+    <DatabaseID>4</DatabaseID>
+  </Game>
+  <Game>
+    <Name>Mad Dog McCree</Name>
+    <ReleaseYear>1993</ReleaseYear>
+    <Platform>Sega CD</Platform>
+    <DatabaseID>5</DatabaseID>
+  </Game>
+  <Game>
+    <Name>Cliff Hanger</Name>
+    <Platform>Arcade</Platform>
+    <DatabaseID>6</DatabaseID>
+  </Game>
+  <GameAlternateName>
+    <AlternateName>Dragons Lair Arcade</AlternateName>
+    <DatabaseID>1</DatabaseID>
+    <Region>World</Region>
+  </GameAlternateName>
+  <GameImage>
+    <DatabaseID>1</DatabaseID>
+    <FileName>aaaa-marquee.png</FileName>
+    <Type>Arcade - Marquee</Type>
+    <Region>World</Region>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>1</DatabaseID>
+    <FileName>aaaa-cabinet.jpg</FileName>
+    <Type>Arcade - Cabinet</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>1</DatabaseID>
+    <FileName>aaaa-flyer.jpg</FileName>
+    <Type>Advertisement Flyer - Front</Type>
+    <Region>North America</Region>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>1</DatabaseID>
+    <FileName>aaaa-disc.png</FileName>
+    <Type>Disc</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>2</DatabaseID>
+    <FileName>bbbb-box-eu.jpg</FileName>
+    <Type>Box - Front</Type>
+    <Region>Europe</Region>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>2</DatabaseID>
+    <FileName>bbbb-box-world.png</FileName>
+    <Type>Box - Front</Type>
+    <Region>World</Region>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>2</DatabaseID>
+    <FileName>bbbb-snap.jpg</FileName>
+    <Type>Screenshot - Gameplay</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>2</DatabaseID>
+    <FileName>bbbb-title.jpg</FileName>
+    <Type>Screenshot - Game Title</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>2</DatabaseID>
+    <FileName>bbbb-logo.png</FileName>
+    <Type>Clear Logo</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>2</DatabaseID>
+    <FileName>bbbb-fanart.jpg</FileName>
+    <Type>Fanart - Background</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>2</DatabaseID>
+    <FileName>bbbb-banner.png</FileName>
+    <Type>Banner</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>3</DatabaseID>
+    <FileName>cccc-snap.jpg</FileName>
+    <Type>Screenshot - Gameplay</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>4</DatabaseID>
+    <FileName>dddd-snap.jpg</FileName>
+    <Type>Screenshot - Gameplay</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>5</DatabaseID>
+    <FileName>eeee-box.jpg</FileName>
+    <Type>Box - Front</Type>
+    <Region>North America</Region>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>999</DatabaseID>
+    <FileName>orphan.jpg</FileName>
+    <Type>Box - Front</Type>
+  </GameImage>
+</LaunchBox>

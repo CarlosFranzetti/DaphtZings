@@ -1,0 +1,323 @@
+import Foundation
+
+// LaunchBox Games Database metadata (https://gamesdb.launchbox-app.com/Metadata.zip -> Metadata.xml).
+// Root element `<LaunchBox>` holds flat sibling records: `<Game>` (Name, DatabaseID, Platform, ReleaseYear/ReleaseDate, ...),
+// `<GameImage>` (DatabaseID, FileName, Type, Region) and `<GameAlternateName>` (AlternateName, DatabaseID, Region).
+// Image files are served from https://images.launchbox-app.com/<FileName>.
+
+/// Which LaunchBox image `Type` strings feed which of our kinds (first = highest priority).
+public enum LaunchBoxImageTypes {
+    public static let priority: [ArtworkKind: [String]] = [
+        .marquee: ["Arcade - Marquee", "Banner"],
+        .cabinet: ["Arcade - Cabinet"],
+        .boxart: ["Advertisement Flyer - Front", "Box - Front"],
+        .snap: ["Screenshot - Gameplay"],
+        .title: ["Screenshot - Game Title"],
+        .logo: ["Clear Logo"],
+        .fanart: ["Fanart - Background", "Arcade - Cabinet"]
+    ]
+
+    /// Every type we keep in the compact index.
+    public static let relevantTypes: Set<String> = Set(priority.values.flatMap { $0 })
+
+    public static func types(for kind: ArtworkKind) -> [String] {
+        return priority[kind] ?? []
+    }
+
+    /// Kinds a LaunchBox type can feed (e.g. "Arcade - Cabinet" -> cabinet and fanart).
+    public static func kinds(forType type: String) -> [ArtworkKind] {
+        return ArtworkKind.allCases.filter { types(for: $0).contains(type) }
+    }
+}
+
+public struct LaunchBoxIndex: Codable, Hashable, Sendable {
+    public struct Image: Codable, Hashable, Sendable {
+        public var file: String
+        public var type: String
+        public var region: String?
+        public init(file: String, type: String, region: String? = nil) {
+            self.file = file
+            self.type = type
+            self.region = region
+        }
+    }
+
+    public struct Entry: Codable, Hashable, Sendable {
+        public var id: Int
+        public var name: String
+        public var platform: String
+        public var year: Int?
+        public var alt: [String]
+        public var images: [Image]
+        public init(id: Int, name: String, platform: String, year: Int? = nil, alt: [String] = [], images: [Image] = []) {
+            self.id = id
+            self.name = name
+            self.platform = platform
+            self.year = year
+            self.alt = alt
+            self.images = images
+        }
+    }
+
+    public var version: Int
+    public var built: String
+    public var entries: [Entry]
+
+    public init(version: Int = 1, built: String = "", entries: [Entry] = []) {
+        self.version = version
+        self.built = built
+        self.entries = entries
+    }
+}
+
+public enum LaunchBoxMetadataParser {
+    /// Platforms kept in the index (compared case-insensitively).
+    public static let defaultPlatforms: [String] = [
+        "Arcade", "Daphne", "Windows", "Sega CD", "3DO", "3DO Interactive Multiplayer", "Philips CD-i", "Nintendo Wii"
+    ]
+
+    /// Lower rank = preferred. Arcade/Daphne first, then the rest in list order.
+    static func platformRank(_ platform: String) -> Int {
+        switch platform.lowercased() {
+        case "arcade", "daphne": return 0
+        case "windows": return 1
+        case "sega cd": return 2
+        case "3do", "3do interactive multiplayer": return 3
+        case "philips cd-i": return 4
+        case "nintendo wii": return 5
+        default: return 9
+        }
+    }
+
+    public static func parse(data: Data, platforms: [String]? = nil) throws -> LaunchBoxIndex {
+        let parser = XMLParser(data: data)
+        return try run(parser, platforms: platforms)
+    }
+
+    /// Streams the file (Metadata.xml is several hundred MB, never load it whole).
+    public static func parse(fileAt url: URL, platforms: [String]? = nil) throws -> LaunchBoxIndex {
+        guard let stream = InputStream(url: url) else {
+            throw ArtworkScrapeError.message("Cannot open \(url.lastPathComponent)")
+        }
+        return try run(XMLParser(stream: stream), platforms: platforms)
+    }
+
+    private static func run(_ parser: XMLParser, platforms: [String]?) throws -> LaunchBoxIndex {
+        let delegate = LaunchBoxXMLDelegate(platforms: platforms ?? defaultPlatforms)
+        parser.delegate = delegate
+        parser.shouldProcessNamespaces = false
+        parser.shouldResolveExternalEntities = false
+        let ok = parser.parse()
+        if !ok && delegate.entries.isEmpty {
+            throw parser.parserError ?? (ArtworkScrapeError.message("Metadata.xml could not be parsed") as Error)
+        }
+        // A truncated file still yields what was read so far.
+        let kept = delegate.entries.filter { !$0.images.isEmpty }
+        return LaunchBoxIndex(version: 1, built: ISO8601DateFormatter().string(from: Date()), entries: kept)
+    }
+}
+
+/// SAX-style delegate. depth 1 = root, depth 2 = record, depth 3 = field.
+/// Images are only kept for games already seen (Metadata.xml lists all `<Game>` before `<GameImage>`).
+final class LaunchBoxXMLDelegate: NSObject, XMLParserDelegate {
+    private let platforms: Set<String>
+    private(set) var entries: [LaunchBoxIndex.Entry] = []
+    private var idToIndex: [Int: Int] = [:]
+
+    private var depth = 0
+    private var recordName = ""
+    private var fieldName = ""
+    private var text = ""
+    private var collecting = false
+    private var fields: [String: String] = [:]
+
+    private static let wantedFields: Set<String> = [
+        "Name", "DatabaseID", "Platform", "ReleaseYear", "ReleaseDate",
+        "FileName", "Type", "Region", "AlternateName"
+    ]
+
+    init(platforms: [String]) {
+        self.platforms = Set(platforms.map { $0.lowercased() })
+    }
+
+    func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?,
+                qualifiedName qName: String?, attributes attributeDict: [String: String] = [:]) {
+        depth += 1
+        if depth == 2 {
+            recordName = elementName
+            fields.removeAll(keepingCapacity: true)
+        } else if depth == 3 {
+            fieldName = elementName
+            text = ""
+            collecting = Self.wantedFields.contains(elementName)
+        }
+    }
+
+    func parser(_ parser: XMLParser, foundCharacters string: String) {
+        if collecting && depth == 3 { text += string }
+    }
+
+    func parser(_ parser: XMLParser, foundCDATA CDATABlock: Data) {
+        if collecting && depth == 3, let string = String(data: CDATABlock, encoding: .utf8) { text += string }
+    }
+
+    func parser(_ parser: XMLParser, didEndElement elementName: String, namespaceURI: String?, qualifiedName qName: String?) {
+        if depth == 3 {
+            if collecting {
+                fields[fieldName] = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            collecting = false
+        } else if depth == 2 {
+            finishRecord()
+        }
+        depth -= 1
+    }
+
+    private func finishRecord() {
+        switch recordName {
+        case "Game":
+            guard let idText = fields["DatabaseID"], let id = Int(idText),
+                  let name = fields["Name"], !name.isEmpty,
+                  let platform = fields["Platform"], platforms.contains(platform.lowercased()) else { return }
+            var year: Int? = nil
+            if let y = fields["ReleaseYear"], let value = Int(y), value > 0 {
+                year = value
+            } else if let date = fields["ReleaseDate"], date.count >= 4, let value = Int(date.prefix(4)), value > 0 {
+                year = value
+            }
+            idToIndex[id] = entries.count
+            entries.append(LaunchBoxIndex.Entry(id: id, name: name, platform: platform, year: year))
+        case "GameImage":
+            guard let idText = fields["DatabaseID"], let id = Int(idText),
+                  let index = idToIndex[id],
+                  let type = fields["Type"], LaunchBoxImageTypes.relevantTypes.contains(type),
+                  let file = fields["FileName"], !file.isEmpty else { return }
+            let region = fields["Region"].flatMap { $0.isEmpty ? nil : $0 }
+            entries[index].images.append(LaunchBoxIndex.Image(file: file, type: type, region: region))
+        case "GameAlternateName":
+            guard let idText = fields["DatabaseID"], let id = Int(idText),
+                  let index = idToIndex[id],
+                  let alt = fields["AlternateName"], !alt.isEmpty else { return }
+            entries[index].alt.append(alt)
+        default:
+            break
+        }
+    }
+}
+
+/// Title lookup over a `LaunchBoxIndex`.
+public struct LaunchBoxMatcher: Sendable {
+    public let index: LaunchBoxIndex
+    private let byKey: [String: [Int]]
+    private let keys: [String]
+    private let keyScalars: [[Unicode.Scalar]]
+
+    public init(index: LaunchBoxIndex) {
+        self.index = index
+        var map: [String: [Int]] = [:]
+        for (i, entry) in index.entries.enumerated() {
+            for name in [entry.name] + entry.alt {
+                let key = TitleMatcher.normalize(name)
+                if key.isEmpty { continue }
+                if map[key]?.last != i { map[key, default: []].append(i) }
+            }
+        }
+        self.byKey = map
+        let sortedKeys = map.keys.sorted()
+        self.keys = sortedKeys
+        self.keyScalars = sortedKeys.map { Array($0.unicodeScalars) }
+    }
+
+    /// Entries for `title`, best first (Arcade/Daphne, then other platforms, then closest year).
+    /// Exact normalised match first; otherwise the best fuzzy key with similarity >= 0.88.
+    public func match(title: String, year: Int? = nil) -> [LaunchBoxIndex.Entry] {
+        let key = TitleMatcher.normalize(title)
+        if key.isEmpty { return [] }
+        if let exact = byKey[key] {
+            return sorted(exact.map { index.entries[$0] }, year: year)
+        }
+        let target = Array(key.unicodeScalars)
+        var bestScore = 0.0
+        var bestEntries: [LaunchBoxIndex.Entry] = []
+        for (k, scalars) in keyScalars.enumerated() {
+            let longest = max(target.count, scalars.count)
+            let allowed = Int((1.0 - TitleMatcher.fuzzyThreshold) * Double(longest) + 1e-9)
+            if abs(target.count - scalars.count) > allowed { continue }
+            let distance = TitleMatcher.levenshtein(target, scalars, limit: allowed)
+            if distance > allowed { continue }
+            let score = 1 - Double(distance) / Double(longest)
+            if score < TitleMatcher.fuzzyThreshold || score < bestScore { continue }
+            var group = (byKey[keys[k]] ?? []).map { index.entries[$0] }
+            if let year = year {
+                group = group.filter { $0.year == nil || abs($0.year! - year) <= 3 }
+            }
+            if group.isEmpty { continue }
+            if score > bestScore {
+                bestScore = score
+                bestEntries = group
+            } else {
+                bestEntries.append(contentsOf: group)   // equal score: keep both
+            }
+        }
+        return sorted(bestEntries, year: year)
+    }
+
+    private func sorted(_ entries: [LaunchBoxIndex.Entry], year: Int?) -> [LaunchBoxIndex.Entry] {
+        return entries.sorted { a, b in
+            let ra = LaunchBoxMetadataParser.platformRank(a.platform)
+            let rb = LaunchBoxMetadataParser.platformRank(b.platform)
+            if ra != rb { return ra < rb }
+            if let year = year, let ya = a.year, let yb = b.year, abs(ya - year) != abs(yb - year) {
+                return abs(ya - year) < abs(yb - year)
+            }
+            if a.images.count != b.images.count { return a.images.count > b.images.count }
+            return a.id < b.id
+        }
+    }
+
+    // MARK: Image selection
+
+    private static let regionPreference = ["World", "North America", "United States", "Europe", "United Kingdom", "Japan"]
+
+    private static func regionRank(_ region: String?) -> Int {
+        guard let region = region, !region.isEmpty else { return 10 }
+        return regionPreference.firstIndex(of: region) ?? 50
+    }
+
+    /// Per kind: walk the type priority list; within a type walk `entries` in order (platform preference)
+    /// and take the best region.
+    public static func pickImages(from entries: [LaunchBoxIndex.Entry]) -> [ArtworkKind: LaunchBoxIndex.Image] {
+        var result: [ArtworkKind: LaunchBoxIndex.Image] = [:]
+        for kind in ArtworkKind.allCases where kind != .preview {
+            search: for type in LaunchBoxImageTypes.types(for: kind) {
+                for entry in entries {
+                    var best: LaunchBoxIndex.Image? = nil
+                    for image in entry.images where image.type == type {
+                        if best == nil || regionRank(image.region) < regionRank(best?.region) {
+                            best = image
+                        }
+                    }
+                    if let best = best {
+                        result[kind] = best
+                        break search
+                    }
+                }
+            }
+        }
+        return result
+    }
+
+    /// CDN URLs for an image: `https://images.launchbox-app.com/<FileName>` plus the second host as fallback
+    /// (files with an `r2_` prefix were seen on gamesdb-images.launchbox-app.com; unverified, so both are tried).
+    public static func imageURLs(file: String) -> [URL] {
+        var name = file
+        while name.hasPrefix("/") { name.removeFirst() }
+        let encoded = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? name
+        var urls: [URL] = []
+        if let primary = URL(string: "https://images.launchbox-app.com/\(encoded)") { urls.append(primary) }
+        if let second = URL(string: "https://gamesdb-images.launchbox-app.com/\(encoded)") {
+            if name.hasPrefix("r2_") { urls.insert(second, at: 0) } else { urls.append(second) }
+        }
+        return urls
+    }
+}

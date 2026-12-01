@@ -1,0 +1,5 @@
+.build/
+.build-hypseus/
+build/
+.swiftpm/
+*.xcodeproj

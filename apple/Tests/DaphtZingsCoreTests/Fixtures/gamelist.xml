@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<gameList>
+  <provider><System>daphne</System></provider>
+  <game id="1" source="x">
+    <path>./lair.daphne</path>
+    <name>Dragon's Lair</name>
+    <desc><![CDATA[A cartoon & more]]></desc>
+    <image>./media/images/lair.png</image>
+    <marquee>./media/marquees/lair.png</marquee>
+    <thumbnail>./media/box/lair.png</thumbnail>
+    <video>./media/videos/lair.mp4</video>
+    <developer>Cinematronics</developer>
+    <releasedate>19830619T000000</releasedate>
+    <players>1</players>
+  </game>
+  <game>
+    <path>./ace.daphne</path>
+    <name>Space Ace</name>
+  </game>
+</gameList>
