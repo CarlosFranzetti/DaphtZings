@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MOVE, bounce, steer, accelerateToward, applyFriction, createPlayer, glideSteer, moveWithCollision, stepBob, stepYaw, type Glide } from './movement'
+import { MOVE, TAP_MIN, bounce, createKeys, keyActive, keyCodeOf, keyDown, keyTick, keyUp, steer, accelerateToward, applyFriction, createPlayer, glideSteer, moveWithCollision, stepBob, stepYaw, type Glide } from './movement'
 
 const open = () => true
 function run(seconds: number, fps: number, f: (dt: number) => void) { const n = Math.round(seconds * fps); for (let i = 0; i < n; i++) f(1 / fps) }
@@ -61,5 +61,36 @@ describe('movement', () => {
     const g: Glide = { pts: [3, 0, 3, 4], i: 0, finalYaw: null, arrived: false }
     for (let i = 0; i < 600 && !g.arrived; i++) { glideSteer(s, g); const dt = 1 / 60; accelerateToward(s, g.arrived ? 0 : steer.tx, g.arrived ? 0 : steer.tz, dt); moveWithCollision(s, dt, open) }
     expect(g.arrived).toBe(true)
+  })
+
+  it('a key tap (down+up in one tick) still moves for at least TAP_MIN seconds of sim time', () => {
+    const k = createKeys()
+    keyDown(k, 'KeyW', 1000); keyUp(k, 'KeyW', 1000)
+    expect(keyActive(k, 'KeyW')).toBe(true)
+    let t = 0
+    while (keyActive(k, 'KeyW') && t < 5) { keyTick(k, 1 / 30); t += 1 / 30 }
+    expect(t).toBeGreaterThanOrEqual(TAP_MIN - 1 / 30)
+    expect(t).toBeLessThan(TAP_MIN + 1 / 20)
+    const s = createPlayer(0, 0)
+    keyDown(k, 'KeyW', 0); keyUp(k, 'KeyW', 0)
+    for (let i = 0; i < 40 && keyActive(k, 'KeyW'); i++) { accelerateToward(s, MOVE.SPEED, 0, 1 / 30); moveWithCollision(s, 1 / 30, open); keyTick(k, 1 / 30) }
+    expect(s.x).toBeGreaterThan(0.3)
+  })
+  it('40 quick taps accumulate (capped) and long holds are not extended', () => {
+    const k = createKeys()
+    for (let i = 0; i < 40; i++) { keyDown(k, 'KeyW', i); keyUp(k, 'KeyW', i) }
+    let t = 0
+    while (keyActive(k, 'KeyW') && t < 10) { keyTick(k, 1 / 30); t += 1 / 30 }
+    expect(t).toBeGreaterThan(1.5)
+    expect(t).toBeLessThanOrEqual(2.1)
+    keyDown(k, 'KeyS', 0); keyUp(k, 'KeyS', 600) // held 0.6 s: no extra time
+    expect(keyActive(k, 'KeyS')).toBe(false)
+  })
+  it('resolves key events without a code (synthetic) and ignores other keys', () => {
+    expect(keyCodeOf({ code: 'KeyW' })).toBe('KeyW')
+    expect(keyCodeOf({ key: 'w' })).toBe('KeyW')
+    expect(keyCodeOf({ key: 'W' })).toBe('KeyW')
+    expect(keyCodeOf({ key: 'ArrowUp' })).toBe('ArrowUp')
+    expect(keyCodeOf({ key: 'x', code: 'KeyX' })).toBeNull()
   })
 })

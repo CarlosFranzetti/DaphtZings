@@ -77,7 +77,8 @@ export function Lights({ world }: { world: World }) {
   const refs = useRef<(THREE.PointLight | null)[]>([null, null])
   const anchors = useMemo(() => {
     const a: { p: THREE.Vector3; c: THREE.Color }[] = []
-    for (let z = 3; z < world.L - 1; z += 7) a.push({ p: new THREE.Vector3(0, 3.5, z), c: new THREE.Color('#ffd9a8') })
+    a.push({ p: new THREE.Vector3(-4.2, 3.5, 3.6), c: new THREE.Color('#ffd9a8') }, { p: new THREE.Vector3(4.2, 3.5, 3.6), c: new THREE.Color('#ffd9a8') }, { p: new THREE.Vector3(-9, 3.5, 3.6), c: new THREE.Color('#ffd9a8') }, { p: new THREE.Vector3(9, 3.5, 3.6), c: new THREE.Color('#ffd9a8') })
+    for (let z = 10; z < world.L - 1; z += 7) a.push({ p: new THREE.Vector3(0, 3.5, z), c: new THREE.Color('#ffd9a8') })
     for (const q of world.aisles) for (let x = CONC + 2.5; x < CONC + q.len - 1; x += 7) a.push({ p: new THREE.Vector3(q.side * x, 3.5, q.zc), c: new THREE.Color(q.color) })
     return a
   }, [world])
@@ -105,7 +106,7 @@ export function Lights({ world }: { world: World }) {
   })
   return (
     <>
-      <hemisphereLight args={['#7a6cc4', '#241830', 0.55]} />
+      <hemisphereLight args={['#8274cc', '#2a1d38', 0.7]} />
       <pointLight ref={(l) => { refs.current[0] = l }} intensity={0} distance={20} decay={1.7} />
       <pointLight ref={(l) => { refs.current[1] = l }} intensity={0} distance={20} decay={1.7} />
     </>

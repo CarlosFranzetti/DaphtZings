@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { MOVE, accelerateToward, applyFriction, glideSteer, moveWithCollision, steer, stepBob, stepYaw, wrapPi, type Glide } from './movement'
+import { MOVE, accelerateToward, applyFriction, createKeys, glideSteer, keyActive, keyClear, keyCodeOf, keyDown, keyTick, keyUp, moveWithCollision, steer, stepBob, stepYaw, wrapPi, type Glide } from './movement'
 import { CONC, LOBBY, PICK_DIST, PITCH, player, type Slot, type World } from './world'
 
 export interface NavApi { glideTo: (x: number, z: number, finalYaw?: number | null) => void }
 /** Shared input state: keys, virtual joystick (y up = forward) and accumulated drag-turn. */
-export const input = { keys: new Set<string>(), joyX: 0, joyY: 0, dyaw: 0, dragging: false, lastDrag: -10 }
-
-const KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
+const kb = createKeys()
+export const input = { kb, keys: kb.held, joyX: 0, joyY: 0, dyaw: 0, dragging: false, lastDrag: -10 }
 
 export function Walker({ world, navApi, onNear, onOpen }: { world: World; navApi: React.MutableRefObject<NavApi | null>; onNear: (s: Slot | null) => void; onOpen: (s: Slot) => void }) {
   const { camera, gl, size } = useThree()
@@ -35,18 +34,21 @@ export function Walker({ world, navApi, onNear, onOpen }: { world: World; navApi
     if (at && window.location.search.includes('debug')) { const [ax, az, ay] = at.split(',').map(Number); P.x = ax; P.z = az; P.yaw = P.yawTarget = ay ?? Math.PI }
     camera.position.set(P.x, MOVE.EYE, P.z)
     const el = gl.domElement
-    const k = input.keys
+    const typing = (e: KeyboardEvent) => { const t = e.target as HTMLElement | null; return !!t?.closest?.('input,textarea,select,[contenteditable="true"]') }
     const dn = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest?.('input,textarea,select')) return
-      if (KEYS.has(e.code)) { k.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault() }
+      if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return
+      const c = keyCodeOf(e); if (!c) return
+      keyDown(kb, c, performance.now())
+      if (c.startsWith('Arrow')) e.preventDefault()
     }
-    const up = (e: KeyboardEvent) => { k.delete(e.code) }
+    const up = (e: KeyboardEvent) => { const c = keyCodeOf(e); if (c) keyUp(kb, c, performance.now()) }
     let drag: { id: number; x: number; moved: number } | null = null
     const pd = (e: PointerEvent) => {
       if (drag) return
       const r = el.getBoundingClientRect()
       if (e.pointerType === 'touch' && e.clientX < r.left + r.width / 2) return // left half belongs to the joystick
       drag = { id: e.pointerId, x: e.clientX, moved: 0 }; input.dragging = true
+      const ae = document.activeElement as HTMLElement | null; if (ae && ae !== document.body && ae.closest?.('select,input,textarea,button')) ae.blur() // keys must reach the scene after a click on the canvas
       el.setPointerCapture?.(e.pointerId)
     }
     const pm = (e: PointerEvent) => {
@@ -62,11 +64,11 @@ export function Walker({ world, navApi, onNear, onOpen }: { world: World; navApi
       if (drag.moved < 6 && nearest.current) onOpen(nearest.current)
       drag = null; input.dragging = false
     }
-    const blur = () => { k.clear() }
-    window.addEventListener('keydown', dn); window.addEventListener('keyup', up); window.addEventListener('blur', blur)
+    const blur = () => { keyClear(kb) }
+    window.addEventListener('keydown', dn); window.addEventListener('keyup', up); window.addEventListener('blur', blur); document.addEventListener('visibilitychange', blur)
     el.addEventListener('pointerdown', pd); el.addEventListener('pointermove', pm); el.addEventListener('pointerup', pu); el.addEventListener('pointercancel', pu)
     return () => {
-      window.removeEventListener('keydown', dn); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur)
+      window.removeEventListener('keydown', dn); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); document.removeEventListener('visibilitychange', blur)
       el.removeEventListener('pointerdown', pd); el.removeEventListener('pointermove', pm); el.removeEventListener('pointerup', pu); el.removeEventListener('pointercancel', pu)
     }
   }, [camera, gl, onOpen])
@@ -91,9 +93,11 @@ export function Walker({ world, navApi, onNear, onOpen }: { world: World; navApi
 
   useFrame(({ clock }, dtRaw) => {
     const dt = Math.min(dtRaw, MOVE.DT_MAX), P = player, k = input.keys
-    const turnKey = (k.has('ArrowLeft') || k.has('KeyQ') ? 1 : 0) - (k.has('ArrowRight') || k.has('KeyE') ? 1 : 0)
-    let fwd = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0)
-    let str = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0)
+    const on = (c: string) => keyActive(kb, c)
+    const turnKey = (on('ArrowLeft') || on('KeyQ') ? 1 : 0) - (on('ArrowRight') || on('KeyE') ? 1 : 0)
+    let fwd = (on('KeyW') || on('ArrowUp') ? 1 : 0) - (on('KeyS') || on('ArrowDown') ? 1 : 0)
+    let str = (on('KeyD') ? 1 : 0) - (on('KeyA') ? 1 : 0)
+    keyTick(kb, dt) // tap time is spent in simulated seconds, so a short press moves the same distance at any frame rate
     const joyMag = Math.hypot(input.joyX, input.joyY)
     if (joyMag > 0.12) { fwd += input.joyY; str += input.joyX }
     const g = glide.current
@@ -123,7 +127,7 @@ export function Walker({ world, navApi, onNear, onOpen }: { world: World; navApi
         const sc = Math.min(1, wl) / wl
         fwd *= sc; str *= sc
         const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw)
-        const mag = Math.min(1, wl), speed = MOVE.SPEED * (joyMag > 0.12 && !k.size ? Math.min(1, mag / 0.7) : 1)
+        const mag = Math.min(1, wl), speed = MOVE.SPEED * (joyMag > 0.12 && !k.size && kb.budget.size === 0 ? Math.min(1, mag / 0.7) : 1)
         const nx = (-sy * fwd + cy * str) / mag, nz = (-cy * fwd - sy * str) / mag
         accelerateToward(P, nx * speed, nz * speed, dt)
       } else applyFriction(P, dt)

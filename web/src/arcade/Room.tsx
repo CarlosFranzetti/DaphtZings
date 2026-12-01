@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { hash, rng } from '../lib/art'
 import { mk, textures } from './textures'
 import { carpet, ceiling, CEIL_SPAN, floorTile, lensTexture, wall, wearDecal } from './surfaces'
-import { AW, BOOTH, CEIL, CONC, LOBBY, fx, type Slot, type World } from './world'
+import { AW, BOOTH, CEIL, CONC, LOBBY, LOBBY_HALF, fx, type Slot, type World } from './world'
 
 // ---------------------------------------------------------------- geometry helpers
 type G = THREE.BufferGeometry
@@ -29,13 +29,13 @@ const cyl = (rt: number, rb: number, h: number, col: THREE.ColorRepresentation, 
 
 /** Wall run split into ~3 m painted panels, each with its own paint tint and texture offset so the wall never repeats visibly. */
 const WALL_TINTS = ['#cfc6dc', '#b5c9c3', '#d2b6aa', '#aeb6d6', '#c2bcb2', '#9fa8a4']
-function wallPlane(w: number, h: number, pos: [number, number, number], rotY: number, r: () => number): G[] {
+function wallPlane(w: number, h: number, pos: [number, number, number], rotY: number, r: () => number, lift = 1): G[] {
   const n = Math.max(1, Math.round(w / 3.1)), sw = w / n, out: G[] = []
   for (let i = 0; i < n; i++) {
     const g = new THREE.PlaneGeometry(sw, h), uo = r(), uv = g.attributes.uv
     for (let j = 0; j < uv.count; j++) uv.setXY(j, uo + (uv.getX(j) * sw) / 5, uv.getY(j) * (h / CEIL))
     g.translate(-w / 2 + sw * (i + 0.5), 0, 0)
-    const tint = new THREE.Color(WALL_TINTS[Math.floor(r() * WALL_TINTS.length)]).multiplyScalar(0.68 + r() * 0.4)
+    const tint = new THREE.Color(WALL_TINTS[Math.floor(r() * WALL_TINTS.length)]).multiplyScalar((0.68 + r() * 0.4) * lift)
     out.push(prep(place(g, ...pos, 0, rotY), tint))
   }
   return out
@@ -50,8 +50,8 @@ function signAtlas(world: World) {
       const y0 = i * SIGN_H
       x.fillStyle = '#07050f'; x.fillRect(0, y0, SIGN_W, SIGN_H)
       x.shadowColor = a.color; x.shadowBlur = 22; x.fillStyle = '#fff'
-      x.font = "900 56px Rubik, 'Exo 2', sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'
-      x.fillText(a.label.toUpperCase(), 256, y0 + 48, 490)
+      x.font = "900 50px Rubik, 'Exo 2', sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'
+      x.fillText(a.label.toUpperCase(), 256, y0 + 46, 420)
       x.shadowBlur = 0; x.font = "800 30px 'Exo 2', sans-serif"; x.fillStyle = a.color
       x.fillText(`${a.side < 0 ? '◀◀  ' : ''}${a.count} GAMES${a.side > 0 ? '  ▶▶' : ''}`, 256, y0 + 100)
     })
@@ -191,10 +191,10 @@ export function Room({ world, slots }: { world: World; slots: Slot[] }) {
     const wr = rng(808)
     // --- walls (panelled, per-panel tint) + fixtures
     const wp: G[] = []
-    wp.push(...wallPlane(halfW * 2, H, [0, mid, 0], 0, wr))
-    wp.push(...wallPlane(LOBBY, H, [-halfW, mid, LOBBY / 2], Math.PI / 2, wr), ...wallPlane(LOBBY, H, [halfW, mid, LOBBY / 2], -Math.PI / 2, wr))
-    wp.push(...wallPlane(CONC * 2, H, [0, mid, L], Math.PI, wr))
-    for (const sd of [-1, 1]) wp.push(...wallPlane(halfW - CONC, H, [sd * (CONC + halfW) / 2, mid, LOBBY], Math.PI, wr))
+    wp.push(...wallPlane(LOBBY_HALF * 2, H, [0, mid, 0], 0, wr, 1.9))
+    wp.push(...wallPlane(LOBBY, H, [-LOBBY_HALF, mid, LOBBY / 2], Math.PI / 2, wr, 1.9), ...wallPlane(LOBBY, H, [LOBBY_HALF, mid, LOBBY / 2], -Math.PI / 2, wr, 1.9))
+    wp.push(...wallPlane(CONC * 2, H, [0, mid, L], Math.PI, wr, 1.2))
+    for (const sd of [-1, 1]) wp.push(...wallPlane(LOBBY_HALF - CONC, H, [sd * (CONC + LOBBY_HALF) / 2, mid, LOBBY], Math.PI, wr, 1.9))
     for (const a of aisles) {
       const x0 = CONC, x1 = CONC + a.len, cx = a.side * (x0 + x1) / 2, len = x1 - x0
       wp.push(...wallPlane(len, H, [cx, mid, a.zc - AW], 0, wr), ...wallPlane(len, H, [cx, mid, a.zc + AW], Math.PI, wr), ...wallPlane(AW * 2, H, [a.side * x1, mid, a.zc], a.side > 0 ? -Math.PI / 2 : Math.PI / 2, wr))
@@ -220,6 +220,7 @@ export function Room({ world, slots }: { world: World; slots: Slot[] }) {
     const troffers: Troffer[] = []
     for (let z = 3; z < L - 1; z += 6) troffers.push({ x: 0, z, rot: Math.PI / 2 })
     for (const a of aisles) for (let x = CONC + 2; x < CONC + a.len - 1; x += 4.5) troffers.push({ x: a.side * x, z: a.zc, rot: 0 })
+    for (const zz of [2.0, 5.0]) for (const xx of [-9.5, -5.0, 5.0, 9.5]) troffers.push({ x: xx, z: zz, rot: 0 }) // entrance lobby fixtures
     for (const t of troffers) {
       wp.push(box(2.66, 0.07, 0.72, '#2a2a30', t.x, CEIL - 0.035, t.z, 0, -t.rot), box(2.5, 0.03, 0.04, '#4a4a52', t.x, CEIL - 0.08, t.z, 0, -t.rot), box(0.04, 0.03, 0.62, '#4a4a52', t.x, CEIL - 0.08, t.z, 0, -t.rot))
     }
@@ -234,7 +235,7 @@ export function Room({ world, slots }: { world: World; slots: Slot[] }) {
     const tile = new THREE.PlaneGeometry(CONC * 2, L); tile.rotateX(-Math.PI / 2); tile.translate(0, 0.004, L / 2)
     { const uv = tile.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * CONC * 2, uv.getY(i) * L) }
     const wearG = new THREE.PlaneGeometry(halfW * 2, L); wearG.rotateX(-Math.PI / 2); wearG.translate(0, 0.007, L / 2)
-    const paths = [{ x0: 0, z0: 0.6, x1: 0, z1: L - 1, w: 2.6 }, { x0: -halfW + 2, z0: 3.2, x1: halfW - 2, z1: 3.2, w: 3.2 }]
+    const paths = [{ x0: 0, z0: 0.6, x1: 0, z1: L - 1, w: 2.6 }, { x0: -LOBBY_HALF + 2, z0: 3.2, x1: LOBBY_HALF - 2, z1: 3.2, w: 3.2 }]
     for (const a of aisles) paths.push({ x0: a.side * CONC, z0: a.zc, x1: a.side * (CONC + a.len - 1), z1: a.zc, w: 1.7 })
     const wear = wearDecal({ halfW, L, paths, seed: 6606 })
 
@@ -244,16 +245,19 @@ export function Room({ world, slots }: { world: World; slots: Slot[] }) {
     const face = (w: number, h: number, i: number, x: number, y: number, z: number, ry: number) => sp.push(prep(place(new THREE.PlaneGeometry(w, h), x, y, z, 0, ry), 1, sa.rect(i)))
     const nc = (hex: string, k = 1) => new THREE.Color(hex).multiplyScalar(k)
     aisles.forEach((a, i) => {
-      const x = a.side * 1.9, y = 2.95, zc = a.zc, W = 3.7, Hh = 0.925
+      const x = a.side * 1.75, y = 3.0, zc = a.zc, W = 3.0, Hh = 0.75
       face(W, Hh, i, x, y, zc - 0.03, Math.PI); face(W, Hh, i, x, y, zc + 0.03, 0)
       const col = new THREE.Color(a.color)
       neon.push(box(W + 0.1, 0.05, 0.07, col, x, y + Hh / 2 + 0.02, zc), box(W + 0.1, 0.05, 0.07, col, x, y - Hh / 2 - 0.02, zc), box(0.05, Hh + 0.1, 0.07, col, x - W / 2 - 0.02, y, zc), box(0.05, Hh + 0.1, 0.07, col, x + W / 2 + 0.02, y, zc))
-      for (const hx of [-1.4, 1.4]) neon.push(box(0.012, CEIL - y - Hh / 2, 0.012, 0.05, x + hx, (CEIL + y + Hh / 2) / 2, zc))
+      for (const hx of [-1.2, 1.2]) neon.push(box(0.012, CEIL - y - Hh / 2, 0.012, 0.05, x + hx, (CEIL + y + Hh / 2) / 2, zc))
       const bx = a.side * (CONC - 0.15)
-      face(2.4, 0.6, i, bx - a.side * 0.03, 3.25, zc, a.side > 0 ? -Math.PI / 2 : Math.PI / 2); face(2.4, 0.6, i, bx + a.side * 0.03, 3.25, zc, a.side > 0 ? Math.PI / 2 : -Math.PI / 2)
-      neon.push(box(0.05, 0.66, 2.46, col, bx, 3.25, zc))
-      neon.push(box(0.012, CEIL - 3.55, 0.012, 0.05, bx, (CEIL + 3.55) / 2, zc - 1.1), box(0.012, CEIL - 3.55, 0.012, 0.05, bx, (CEIL + 3.55) / 2, zc + 1.1))
+      face(2.0, 0.5, i, bx - a.side * 0.03, 3.82, zc, a.side > 0 ? -Math.PI / 2 : Math.PI / 2); face(2.0, 0.5, i, bx + a.side * 0.03, 3.82, zc, a.side > 0 ? Math.PI / 2 : -Math.PI / 2)
+      neon.push(box(0.05, 0.56, 2.06, col, bx, 3.82, zc))
+      neon.push(box(0.012, CEIL - 4.1, 0.012, 0.05, bx, (CEIL + 4.1) / 2, zc - 0.9), box(0.012, CEIL - 4.1, 0.012, 0.05, bx, (CEIL + 4.1) / 2, zc + 0.9))
       const gl = new THREE.PlaneGeometry(5.0, 2.4); glow.push(prep(place(gl, x, y, zc + 0.35, 0, Math.PI), nc(a.color, 0.18)))
+      // coloured wall-wash: the aisle's end wall and the upper wall above the cabinets never fall to black
+      glow.push(prep(place(new THREE.PlaneGeometry(AW * 2, 4), a.side * (CONC + a.len - 0.05), 2.1, zc, 0, a.side > 0 ? -Math.PI / 2 : Math.PI / 2), nc(a.color, 0.34)))
+      for (let gx = CONC + 2; gx < CONC + a.len - 1; gx += 4.6) for (const sz of [-1, 1]) glow.push(prep(place(new THREE.PlaneGeometry(5.4, 2.2), a.side * gx, 3.1, zc + sz * (AW - 0.05), 0, sz < 0 ? 0 : Math.PI), nc(a.color, 0.15)))
       const dir = a.side
       for (let ax = 0.9; ax < CONC + 1.6; ax += 0.85) {
         const g = new THREE.PlaneGeometry(0.55, 0.55); g.rotateZ(dir < 0 ? Math.PI : 0); g.rotateX(-Math.PI / 2); g.translate(dir * ax, 0.016, zc)
@@ -263,7 +267,7 @@ export function Room({ world, slots }: { world: World; slots: Slot[] }) {
       neon.push(box(0.2, 0.012, AW * 2 - 0.4, col, a.side * (CONC + 0.1), 0.012, zc))
     })
     const exitI = aisles.length + 1
-    face(1.1, 0.275, exitI, 0, 3.4, L - 0.04, Math.PI); face(1.1, 0.275, exitI, halfW - 0.05, 3.4, 3.5, -Math.PI / 2)
+    face(1.1, 0.275, exitI, 0, 3.4, L - 0.04, Math.PI); face(1.1, 0.275, exitI, LOBBY_HALF - 0.05, 3.4, 3.5, -Math.PI / 2)
     face(3.6, 0.9, aisles.length, BOOTH.x, 3.0, 0.4, 0)
     const ringCols = ['#22d3ee', '#d946ef', '#facc15']
     ;[1.7, 1.25, 0.8].forEach((rad, i) => { const g = new THREE.TorusGeometry(rad, 0.05, 6, 48); neon.push(prep(place(g, 0, 2.4, L - 0.2, 0, Math.PI), ringCols[i])) })
@@ -301,19 +305,29 @@ export function Room({ world, slots }: { world: World; slots: Slot[] }) {
       props.push(cyl(0.16, 0.16, 0.06, rp() < 0.5 ? '#7a1f2a' : '#1f3a7a', x, 0.62, z, 12), cyl(0.02, 0.03, 0.6, '#9aa0aa', x, 0.3, z, 6), cyl(0.15, 0.15, 0.02, '#9aa0aa', x, 0.01, z, 10))
     }
     for (const a of aisles) { can(a.side * (CONC + a.len - 0.6), a.zc - AW + 0.35); if (rp() < 0.5) can(a.side * (CONC + 1.0), a.zc + AW - 0.3) }
-    can(-halfW + 0.5, 0.9); can(halfW - 0.5, 6.2); can(-2.6, L - 0.5); can(2.6, L - 0.5)
+    can(-LOBBY_HALF + 0.5, 0.9); can(LOBBY_HALF - 0.5, 6.2); can(3.6, LOBBY - 0.4); can(-2.6, L - 0.5); can(2.6, L - 0.5)
     for (const s of slots) if (rp() < 0.11 && s.spec.kind !== 'hologram') { const f = Math.sin(s.rotY), g = Math.cos(s.rotY); stool(s.pos.x + f * (s.spec.d / 2 + 0.55) + g * 0.1, s.pos.z + g * (s.spec.d / 2 + 0.55) - f * 0.1) }
-    // lobby machines against the entrance wall: change machine + soda vending machine (art quads go in `propArt`)
-    props.push(box(0.75, 1.55, 0.45, '#5b6470', 5.2, 0.78, 0.25), box(0.76, 0.06, 0.46, '#2a2d35', 5.2, 1.56, 0.25), box(0.7, 0.1, 0.02, 0.03, 5.2, 0.22, 0.49))
-    props.push(box(0.95, 1.85, 0.86, '#8c1520', 6.6, 0.93, 0.44), box(0.97, 0.06, 0.88, '#2a0a0e', 6.6, 1.86, 0.44), box(0.9, 0.12, 0.03, 0.03, 6.6, 0.1, 0.88))
+    // lobby machines on the lobby's far wall, flanking the concourse mouth (so they are in view from the spawn): change machine + soda vending machine (art quads go in `propArt`)
+    const WZ = LOBBY, FR = Math.PI // wall plane z, rotation that makes a quad face -z (toward the spawn)
+    props.push(box(0.75, 1.55, 0.45, '#5b6470', -5.0, 0.78, WZ - 0.25), box(0.76, 0.06, 0.46, '#2a2d35', -5.0, 1.56, WZ - 0.25), box(0.7, 0.1, 0.02, 0.03, -5.0, 0.22, WZ - 0.49))
+    props.push(box(0.95, 1.85, 0.86, '#8c1520', -6.5, 0.93, WZ - 0.44), box(0.97, 0.06, 0.88, '#2a0a0e', -6.5, 1.86, WZ - 0.44), box(0.9, 0.12, 0.03, 0.03, -6.5, 0.1, WZ - 0.88))
     const pArt = propAtlas()
     const artQ: G[] = []
-    artQ.push(prep(place(new THREE.PlaneGeometry(0.66, 0.66 * (352 / 256) * 0.78), 5.2, 0.98, 0.4955), 1, [PROP_RECT.change[0], PROP_RECT.change[1], PROP_RECT.change[2], PROP_RECT.change[3]]))
-    artQ.push(prep(place(new THREE.PlaneGeometry(0.84, 1.15), 6.6, 1.02, 0.8765), 1, [PROP_RECT.vend[0], PROP_RECT.vend[1], PROP_RECT.vend[2], PROP_RECT.vend[3]]))
-    // neon OPEN sign on the entrance wall
-    props.push(box(1.36, 0.52, 0.05, '#0a0a10', 2.2, 2.45, 0.045))
-    artQ.push(prep(place(new THREE.PlaneGeometry(1.3, 0.42), 2.2, 2.45, 0.073), 1, [PROP_RECT.open[0], PROP_RECT.open[1], PROP_RECT.open[2], PROP_RECT.open[3]]))
-    glow.push(prep(place(new THREE.PlaneGeometry(3.4, 1.7), 2.2, 2.45, 0.35), nc('#ff3fb4', 0.2)), prep(place(new THREE.PlaneGeometry(2.4, 2.8), 6.6, 1.1, 0.95), nc('#ff5a3a', 0.14)), prep(place(new THREE.PlaneGeometry(1.4, 1.8), 5.2, 1.0, 0.7), nc('#44ff99', 0.07)))
+    artQ.push(prep(place(new THREE.PlaneGeometry(0.66, 0.66 * (352 / 256) * 0.78), -5.0, 0.98, WZ - 0.4955, 0, FR), 1, [PROP_RECT.change[0], PROP_RECT.change[1], PROP_RECT.change[2], PROP_RECT.change[3]]))
+    artQ.push(prep(place(new THREE.PlaneGeometry(0.84, 1.15), -6.5, 1.02, WZ - 0.8765, 0, FR), 1, [PROP_RECT.vend[0], PROP_RECT.vend[1], PROP_RECT.vend[2], PROP_RECT.vend[3]]))
+    // neon OPEN sign on the same wall, right of the concourse mouth
+    props.push(box(1.36, 0.52, 0.05, '#0a0a10', 5.4, 2.55, WZ - 0.045))
+    artQ.push(prep(place(new THREE.PlaneGeometry(1.3, 0.42), 5.4, 2.55, WZ - 0.073, 0, FR), 1, [PROP_RECT.open[0], PROP_RECT.open[1], PROP_RECT.open[2], PROP_RECT.open[3]]))
+    // a bench and a trash can by the OPEN sign, plus a worn doormat strip at the entrance
+    props.push(box(1.5, 0.06, 0.4, '#3a2a1e', 5.4, 0.46, WZ - 0.3), box(0.06, 0.44, 0.34, '#1a1a1e', 4.8, 0.22, WZ - 0.3), box(0.06, 0.44, 0.34, '#1a1a1e', 6.0, 0.22, WZ - 0.3))
+    props.push(box(2.4, 0.012, 1.0, '#151219', 0, 0.011, 0.9), box(2.3, 0.004, 0.06, '#7a1f2a', 0, 0.02, 0.55))
+    glow.push(prep(place(new THREE.PlaneGeometry(3.4, 1.7), 5.4, 2.55, WZ - 0.35, 0, FR), nc('#ff3fb4', 0.2)), prep(place(new THREE.PlaneGeometry(2.4, 2.8), -6.5, 1.1, WZ - 0.95, 0, FR), nc('#ff5a3a', 0.14)), prep(place(new THREE.PlaneGeometry(1.4, 1.8), -5.0, 1.0, WZ - 0.7, 0, FR), nc('#44ff99', 0.07)))
+    // warm wall-wash on the lobby walls (additive, no lights needed): keeps the room reading as lit all the way to its corners
+    for (const sd of [-1, 1]) {
+      for (let k = 0; k < 2; k++) glow.push(prep(place(new THREE.PlaneGeometry(6.2, 3.4), sd * (CONC + 1.2 + k * 3.4), 2.3, WZ - 0.04, 0, FR), nc(k % 2 ? '#8f7bd8' : '#d9a56a', 0.2)))
+      for (let k = 0; k < 2; k++) glow.push(prep(place(new THREE.PlaneGeometry(6.2, 3.4), sd * (LOBBY_HALF - 0.04), 2.3, 1.8 + k * 3.4, 0, -sd * Math.PI / 2), nc(k % 2 ? '#d9a56a' : '#8f7bd8', 0.2)))
+    }
+    glow.push(prep(place(new THREE.PlaneGeometry(7, 3.4), -4, 2.3, 0.04, 0, 0), nc('#d9a56a', 0.2)), prep(place(new THREE.PlaneGeometry(7, 3.4), 4, 2.3, 0.04, 0, 0), nc('#8f7bd8', 0.2)))
     // soda cups on some control panels
     for (const s of slots) if ((s.spec.kind === 'classic' || s.spec.kind === 'deluxe') && hash(s.game.id + 'cup') % 100 < 22) {
       const c = new THREE.Matrix4().compose(s.pos, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rotY), new THREE.Vector3(s.spec.s, s.spec.s, s.spec.s))
@@ -357,7 +371,9 @@ export function Room({ world, slots }: { world: World; slots: Slot[] }) {
       const s = rp() < 0.5 ? -1 : 1
       spot(a.side * xx, 2.75 + rp() * 0.4, a.zc + s * (AW - 0.015), s < 0 ? 0 : Math.PI)
     }
-    for (let k = 0; k < 6; k++) { spot(-halfW + 0.015, 2.4 + rp() * 0.5, 1 + k * 1.0, Math.PI / 2); spot(halfW - 0.015, 2.4 + rp() * 0.5, 1 + k * 1.0, -Math.PI / 2) }
+    for (let k = 0; k < 6; k++) { spot(-LOBBY_HALF + 0.015, 2.4 + rp() * 0.5, 1 + k * 1.0, Math.PI / 2); spot(LOBBY_HALF - 0.015, 2.4 + rp() * 0.5, 1 + k * 1.0, -Math.PI / 2) }
+    for (let k = 0; k < 10; k++) spot(-4.1 + k * 1.5, 2.3 + rp() * 0.5, 0.015, 0)
+    for (let k = 0; k < 4; k++) { spot(-CONC - 0.8 - k * 1.8, 2.3 + rp() * 0.5, LOBBY - 0.015, Math.PI); if (k !== 1) spot(CONC + 0.8 + k * 1.8, 2.7 + rp() * 0.4, LOBBY - 0.015, Math.PI) }
     const dead = slots.filter((s) => s.spec.kind === 'classic')[3]
     if (dead) {
       const g = prep(place(posterGeo(0.22, 0.33, 1, 1, pa.rect(NOTE)), 0.08, 1.32, 0.205, -0.14, 0, 0.1), 0.95)
@@ -382,7 +398,7 @@ export function Room({ world, slots }: { world: World; slots: Slot[] }) {
   const surf = useMemo(() => ({ carpet: carpet(), tile: floorTile(), wall: wall(), ceiling: ceiling(), lens: lensTexture() }), [])
   const mats = useMemo(() => ({
     wall: new THREE.MeshStandardMaterial({ map: surf.wall.map, normalMap: surf.wall.normalMap, roughnessMap: surf.wall.roughnessMap, normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, metalness: 0, vertexColors: true, envMapIntensity: 0.5 }),
-    ceiling: new THREE.MeshStandardMaterial({ map: surf.ceiling.map, normalMap: surf.ceiling.normalMap, roughnessMap: surf.ceiling.roughnessMap, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 1, metalness: 0, color: '#9a968c', envMapIntensity: 0.4 }),
+    ceiling: new THREE.MeshStandardMaterial({ map: surf.ceiling.map, normalMap: surf.ceiling.normalMap, roughnessMap: surf.ceiling.roughnessMap, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 1, metalness: 0, color: '#c4bdb0', envMapIntensity: 0.45 }),
     carpet: new THREE.MeshStandardMaterial({ map: surf.carpet.map, normalMap: surf.carpet.normalMap, roughnessMap: surf.carpet.roughnessMap, normalScale: new THREE.Vector2(1.0, 1.0), roughness: 1, metalness: 0, color: '#d0d0e0', envMapIntensity: 0.35 }),
     tile: new THREE.MeshStandardMaterial({ map: surf.tile.map, normalMap: surf.tile.normalMap, roughnessMap: surf.tile.roughnessMap, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 1, metalness: 0.05, color: '#b0aeb8', envMapIntensity: 0.9, polygonOffset: true, polygonOffsetFactor: -1 }),
     wear: new THREE.MeshLambertMaterial({ map: built.wear, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),

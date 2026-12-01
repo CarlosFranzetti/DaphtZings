@@ -117,3 +117,35 @@ export function glideSteer(s: PlayerState, g: Glide) {
   }
   g.arrived = true
 }
+
+/**
+ * Keyboard state with a minimum press length: a key that goes down and up inside one frame (a tap, or a synthetic
+ * key event pair) still moves for TAP_MIN seconds of simulated time in total. Repeated taps accumulate up to TAP_CAP.
+ */
+export const TAP_MIN = 0.25
+export const TAP_CAP = 2
+export interface KeyState { held: Set<string>; since: Map<string, number>; budget: Map<string, number> }
+export const createKeys = (): KeyState => ({ held: new Set(), since: new Map(), budget: new Map() })
+export function keyDown(s: KeyState, code: string, nowMs: number) {
+  if (s.held.has(code)) return
+  s.held.add(code); s.since.set(code, nowMs)
+}
+export function keyUp(s: KeyState, code: string, nowMs: number) {
+  if (!s.held.delete(code)) return
+  const held = Math.max(0, (nowMs - (s.since.get(code) ?? nowMs)) / 1000)
+  if (held < TAP_MIN) s.budget.set(code, Math.min(TAP_CAP, (s.budget.get(code) ?? 0) + TAP_MIN - held))
+}
+export const keyActive = (s: KeyState, code: string) => s.held.has(code) || (s.budget.get(code) ?? 0) > 0
+/** Spend remaining tap time (simulated seconds) for keys that are no longer held. */
+export function keyTick(s: KeyState, dt: number) {
+  for (const [c, b] of s.budget) { if (s.held.has(c)) continue; const nb = b - dt; if (nb <= 0) s.budget.delete(c); else s.budget.set(c, nb) }
+}
+export function keyClear(s: KeyState) { s.held.clear(); s.since.clear(); s.budget.clear() }
+const KEY_ALIAS: Record<string, string> = { w: 'KeyW', a: 'KeyA', s: 'KeyS', d: 'KeyD', q: 'KeyQ', e: 'KeyE', arrowup: 'ArrowUp', arrowdown: 'ArrowDown', arrowleft: 'ArrowLeft', arrowright: 'ArrowRight' }
+const CODES = new Set(Object.values(KEY_ALIAS))
+/** Resolve a KeyboardEvent to one of our key codes; falls back to `key` for synthetic events that carry no `code`. */
+export function keyCodeOf(e: { code?: string; key?: string }): string | null {
+  if (e.code && CODES.has(e.code)) return e.code
+  const k = e.key?.toLowerCase()
+  return k && KEY_ALIAS[k] ? KEY_ALIAS[k] : null
+}

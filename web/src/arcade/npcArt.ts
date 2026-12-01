@@ -201,6 +201,8 @@ export function buildNpcAtlas(looks: Look[], low: boolean): NpcAtlas {
     paintCell(c, e, L)
     c.restore(); e.restore()
   })
+  // faint self-fill so clothes still read in the dark hall: a dim copy of the colour map is added to the emissive map
+  e.save(); e.globalCompositeOperation = 'lighter'; e.globalAlpha = 0.13; e.drawImage(cc, 0, 0); e.restore()
   const t = (cv: HTMLCanvasElement) => { const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; tx.generateMipmaps = true; tx.minFilter = THREE.LinearMipmapLinearFilter; return tx }
   return { map: t(cc), emissive: t(ec), cols, rows, cell, w: cc.width, h: cc.height }
 }

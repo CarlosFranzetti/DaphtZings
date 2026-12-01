@@ -2,9 +2,13 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { rng } from '../lib/art'
+import { loft, headGeo } from './npcGeo'
 import { LOOKS, armRects, buildNpcAtlas, cellUv, legRects, shoeRect, RG, type Look, type NpcAtlas, type Rect } from './npcArt'
 import { textures } from './textures'
 import { BOOTH, patronPos, player, route, type World } from './world'
+
+/** Nobody comes closer than this to the player (m); walkers also steer around the player, and nobody starts within SPAWN_CLEAR of the spawn point. */
+export const PERSONAL = 2.5, SPAWN_CLEAR = 6
 
 /**
  * Six individual patrons in ONE draw call: each person is ten rigid parts (torso, head, 2x upper arm, 2x forearm, 2x thigh, 2x calf)
@@ -16,7 +20,7 @@ const PARTS: PartId[] = ['torso', 'head', 'armUL', 'armUR', 'armLL', 'armLR', 'l
 interface Part { id: PartId; pos: number[]; nor: number[]; count: number; rest: Float32Array; restN: Float32Array; ranges: { first: number; n: number }[] }
 interface Rig { parts: Record<PartId, Part>; pivot: Record<'torso' | 'head' | 'shL' | 'shR' | 'elL' | 'elR' | 'hipL' | 'hipR' | 'knL' | 'knR', THREE.Vector3>; sy: number }
 
-const PIV = { torso: [0, 0.9, 0], head: [0, 1.5, 0], shL: [0.25, 1.43, 0], shR: [-0.25, 1.43, 0], elL: [0.25, 1.13, 0], elR: [-0.25, 1.13, 0], hipL: [0.1, 0.9, 0], hipR: [-0.1, 0.9, 0], knL: [0.1, 0.48, 0], knR: [-0.1, 0.48, 0] } as const
+const PIV = { torso: [0, 0.9, 0], head: [0, 1.52, 0], shL: [0.235, 1.41, 0], shR: [-0.235, 1.41, 0], elL: [0.235, 1.13, 0], elR: [-0.235, 1.13, 0], hipL: [0.095, 0.92, 0], hipR: [-0.095, 0.92, 0], knL: [0.095, 0.49, 0], knR: [-0.095, 0.49, 0] } as const
 const _t = new THREE.Matrix4(), _r = new THREE.Matrix4(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _s = new THREE.Matrix4()
 
 interface Prim { g: THREE.BufferGeometry; t?: [number, number, number]; r?: [number, number, number]; s?: [number, number, number]; pre?: number; uv: Rect }
@@ -50,52 +54,68 @@ function buildRig(i: number, L: Look, atlas: NpcAtlas): { rig: Rig; verts: numbe
   const Sp = (r: number, w = 10, h = 8, ps = 0, pl = Math.PI * 2, ts = 0, tl = Math.PI) => new THREE.SphereGeometry(r, w, h, ps, pl, ts, tl)
   const Bx = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d)
   const hand = RG.hand
-  // torso + neck + carried things
-  add('torso', { g: C(0.215, 0.175, 0.6, 18, 2), pre: Math.PI, t: [0, 1.16, 0], s: [1.08, 1, 0.72], uv: RG.torso })
-  add('torso', { g: C(0.045, 0.05, 0.12, 8), t: [0, 1.5, 0], uv: hand })
-  if (L.accessories.includes('backpack')) add('torso', { g: Bx(0.3, 0.38, 0.14), t: [0, 1.2, -0.2], uv: RG.pack }), add('torso', { g: Bx(0.03, 0.34, 0.02), t: [0.11, 1.22, 0.13], uv: RG.black }), add('torso', { g: Bx(0.03, 0.34, 0.02), t: [-0.11, 1.22, 0.13], uv: RG.black })
-  if (L.accessories.includes('chain')) add('torso', { g: new THREE.TorusGeometry(0.1, 0.01, 6, 18), r: [Math.PI / 2, 0, 0], t: [0, 1.43, 0.025], s: [1.05, 0.8, 1], uv: RG.gold })
-  if (L.accessories.includes('bag')) add('torso', { g: Bx(0.2, 0.16, 0.08), t: [-0.27, 0.93, 0.03], uv: RG.pack }), add('torso', { g: Bx(0.025, 0.72, 0.02), t: [0, 1.17, 0.125], r: [0, 0, -0.8], uv: RG.black })
-  // head, face parts, hair, headwear
-  add('head', { g: Sp(0.115, 18, 14), pre: -Math.PI / 2, t: [0, 1.62, 0], s: [0.95, 1.12, 1.0], uv: RG.head })
-  add('head', { g: Bx(0.028, 0.04, 0.035), t: [0, 1.603, 0.118], uv: hand })
-  for (const k of [-1, 1]) add('head', { g: Sp(0.028, 6, 5), t: [k * 0.112, 1.62, 0], s: [0.6, 1, 1], uv: hand })
-  const hw = L.headwear
+  const HY = 1.64, HX = 0.088, HH = 0.118, HZ = 0.1 // head centre and half extents (cap/hair sizes below are derived from these)
+  // torso: shoulders, chest, waist, hips as one lofted shape, plus a neck
+  add('torso', { g: loft([
+    { y: 0.82, a: 0.08, b: 0.06 }, { y: 0.86, a: 0.158, b: 0.1 }, { y: 0.95, a: 0.172, b: 0.108 }, { y: 1.04, a: 0.152, b: 0.097 }, { y: 1.14, a: 0.162, b: 0.105 },
+    { y: 1.26, a: 0.188, b: 0.118 }, { y: 1.35, a: 0.198, b: 0.115 }, { y: 1.41, a: 0.19, b: 0.1 }, { y: 1.45, a: 0.12, b: 0.075 }, { y: 1.47, a: 0.06, b: 0.055 }, { y: 1.475, a: 0, b: 0 },
+  ], 20, 2.5), uv: RG.torso })
+  add('torso', { g: loft([{ y: 1.43, a: 0.052, b: 0.056 }, { y: 1.5, a: 0.046, b: 0.05 }, { y: 1.58, a: 0.044, b: 0.048 }, { y: 1.6, a: 0, b: 0 }], 10), uv: hand })
+  if (L.accessories.includes('backpack')) add('torso', { g: Bx(0.3, 0.38, 0.14), t: [0, 1.18, -0.19], uv: RG.pack }), add('torso', { g: Bx(0.03, 0.34, 0.02), t: [0.115, 1.2, 0.121], uv: RG.pack }), add('torso', { g: Bx(0.03, 0.34, 0.02), t: [-0.115, 1.2, 0.121], uv: RG.pack })
+  if (L.accessories.includes('chain')) add('torso', { g: new THREE.TorusGeometry(0.085, 0.007, 6, 18, Math.PI), r: [0, 0, Math.PI], t: [0, 1.4, 0.118], s: [1, 0.9, 1], uv: RG.gold })
+  if (L.accessories.includes('bag')) add('torso', { g: Bx(0.2, 0.16, 0.08), t: [-0.2, 0.9, -0.1], uv: RG.pack }), add('torso', { g: Bx(0.025, 0.72, 0.02), t: [0, 1.15, 0.122], r: [0, 0, -0.8], uv: RG.black })
+  // head: jawed ellipsoid, nose, ears, then hair / headwear sized to the skull
+  add('head', { g: headGeo(HX, HH, HZ), t: [0, HY, 0], uv: RG.head })
+  add('head', { g: Sp(0.016, 8, 6), t: [0, HY - 0.012, 0.093], s: [0.85, 1.4, 1.2], uv: hand })
+  for (const k of [-1, 1]) add('head', { g: Sp(0.026, 8, 6), t: [k * (HX + 0.001), HY - 0.005, -0.006], s: [0.4, 1, 0.8], uv: hand })
+  const hw = L.headwear, hv = L.hairStyle === 'shag' ? 0.024 : 0.011
   if (L.hairStyle !== 'bald') {
-    const back = (r: number, sy2: number, y: number) => add('head', { g: Sp(r, 14, 8, Math.PI / 2 + 0.85, Math.PI * 2 - 1.7, 0.25, 1.85), t: [0, y, -0.006], s: [0.97, sy2, 1.0], uv: RG.hair })
-    const cap = (r: number, sy2: number, y: number) => add('head', { g: Sp(r, 16, 8, 0, Math.PI * 2, 0, 1.3), t: [0, y, -0.004], s: [0.98, sy2, 1.03], uv: RG.hair })
-    if (hw === 'none') cap(0.123, 1.0, 1.652)
-    back(0.121, 1.0, 1.652)
+    const dome = (m: number, tl: number) => add('head', { g: Sp(1, 18, 10, 0, Math.PI * 2, 0, tl), t: [0, HY + 0.002, -0.003], s: [HX + m, HH + m, HZ + m], uv: RG.hair })
+    const back = (m: number) => add('head', { g: Sp(1, 18, 10, Math.PI / 2 + 0.85, Math.PI * 2 - 1.7, 0.22, 1.7), t: [0, HY + 0.002, -0.004], s: [HX + m, HH + m, HZ + m], uv: RG.hair })
+    if (hw === 'none') dome(hv, 1.2)
+    back(hv)
     if (hw === 'none') {
-      if (L.hairStyle === 'slick') add('head', { g: Bx(0.11, 0.05, 0.1), t: [0, 1.745, 0.05], r: [-0.25, 0, 0], uv: RG.hair })
-      if (L.hairStyle === 'bun') add('head', { g: Sp(0.05, 8, 6), t: [0, 1.775, -0.07], uv: RG.hair })
-      if (L.hairStyle === 'shag') { cap(0.134, 1.05, 1.656); for (const k of [-1, 1]) add('head', { g: Bx(0.03, 0.1, 0.1), t: [k * 0.118, 1.6, 0.0], uv: RG.hair }) }
+      if (L.hairStyle === 'slick') add('head', { g: Sp(1, 12, 8), t: [0, HY + 0.1, 0.045], s: [0.082, 0.05, 0.085], r: [-0.3, 0, 0], uv: RG.hair })
+      if (L.hairStyle === 'bun') add('head', { g: Sp(0.05, 10, 8), t: [0, HY + 0.12, -0.075], uv: RG.hair })
+      if (L.hairStyle === 'shag') for (const k of [-1, 1]) add('head', { g: Sp(1, 10, 8), t: [k * (HX + 0.008), HY - 0.03, 0.0], s: [0.022, 0.07, 0.08], uv: RG.hair })
     }
-    if (L.hairStyle === 'long') { add('head', { g: Bx(0.23, 0.34, 0.06), t: [0, 1.51, -0.098], uv: RG.hair }); for (const k of [-1, 1]) add('head', { g: Bx(0.03, 0.22, 0.09), t: [k * 0.117, 1.55, -0.02], uv: RG.hair }) }
+    if (L.hairStyle === 'long') add('head', { g: loft([{ y: 1.4, a: 0.07, b: 0.03, cz: -0.095 }, { y: 1.5, a: 0.11, b: 0.045, cz: -0.095 }, { y: 1.6, a: 0.115, b: 0.06, cz: -0.075 }, { y: 1.7, a: 0.105, b: 0.07, cz: -0.05 }], 14), uv: RG.hair })
   }
-  if (hw === 'cap') { add('head', { g: Sp(0.127, 16, 8, 0, Math.PI * 2, 0, 1.45), t: [0, 1.652, -0.002], s: [1.0, 0.92, 1.04], uv: RG.hat }); add('head', { g: Bx(0.14, 0.012, 0.11), t: [0, 1.672, 0.15], r: [0.14, 0, 0], uv: RG.hat }) }
-  if (hw === 'beanie') { add('head', { g: Sp(0.13, 14, 8, 0, Math.PI * 2, 0, 1.7), t: [0, 1.645, -0.003], s: [1.0, 0.95, 1.03], uv: RG.hat }); add('head', { g: C(0.132, 0.132, 0.035, 16, 1, true), t: [0, 1.622, -0.002], s: [1, 1, 1.03], uv: RG.hat }) }
-  if (hw === 'bucket') { add('head', { g: C(0.1, 0.122, 0.1, 16), t: [0, 1.7, -0.002], uv: RG.hat }); add('head', { g: C(0.185, 0.185, 0.012, 22), t: [0, 1.655, 0.005], r: [0.06, 0, 0], uv: RG.hat }) }
+  if (hw === 'cap') {
+    add('head', { g: Sp(1, 18, 10, 0, Math.PI * 2, 0, 1.3), t: [0, HY + 0.006, -0.004], s: [HX + 0.017, HH + 0.017, HZ + 0.02], uv: RG.hat })
+    add('head', { g: new THREE.CircleGeometry(1, 14, 0, Math.PI).rotateX(Math.PI / 2), t: [0, HY + 0.04, 0.085], r: [0.28, 0, 0], s: [0.096, 1, 0.1], uv: RG.hat })
+  }
+  if (hw === 'beanie') {
+    add('head', { g: Sp(1, 18, 10, 0, Math.PI * 2, 0, 1.75), t: [0, HY + 0.004, -0.003], s: [HX + 0.016, HH + 0.022, HZ + 0.02], uv: RG.hat })
+    add('head', { g: C(1, 1, 0.04, 18, 1, true), t: [0, HY - 0.018, -0.003], s: [HX + 0.021, 1, HZ + 0.025], uv: RG.hat })
+  }
+  if (hw === 'bucket') {
+    add('head', { g: C(0.096, 0.104, 0.09, 18), t: [0, HY + 0.085, -0.002], uv: RG.hat })
+    add('head', { g: C(0.104, 0.136, 0.034, 20, 1, true), t: [0, HY + 0.036, 0.004], r: [0.05, 0, 0], uv: RG.hat })
+  }
   if (L.accessories.includes('glasses')) {
-    const tall = L.style === 'neon' ? 0.05 : 0.032
-    add('head', { g: Bx(L.style === 'neon' ? 0.225 : 0.205, tall, 0.02), t: [0, 1.628, 0.118], uv: RG.black })
-    for (const k of [-1, 1]) add('head', { g: Bx(0.012, 0.012, 0.11), t: [k * 0.105, 1.628, 0.06], uv: RG.black })
+    const tall = L.style === 'neon' ? 0.05 : 0.034
+    for (const k of [-1, 1]) add('head', { g: Bx(L.style === 'neon' ? 0.09 : 0.064, tall, 0.01), t: [k * 0.044, HY + 0.002, 0.09], uv: RG.black }), add('head', { g: Bx(0.008, 0.01, 0.1), t: [k * 0.085, HY + 0.004, 0.04], uv: RG.black })
+    add('head', { g: Bx(0.03, 0.008, 0.01), t: [0, HY + 0.008, 0.092], uv: RG.black })
   }
   if (L.accessories.includes('headphones')) {
-    add('head', { g: new THREE.TorusGeometry(0.128, 0.011, 6, 20, Math.PI), t: [0, 1.625, 0], s: [1, 1.06, 0.96], uv: RG.black })
-    for (const k of [-1, 1]) add('head', { g: C(0.04, 0.04, 0.026, 10), r: [0, 0, Math.PI / 2], t: [k * 0.128, 1.625, 0], uv: RG.black })
+    add('head', { g: new THREE.TorusGeometry(0.106, 0.009, 6, 20, Math.PI), t: [0, HY - 0.005, 0], s: [1, 1.12, 0.96], uv: RG.black })
+    for (const k of [-1, 1]) add('head', { g: C(0.036, 0.036, 0.024, 12), r: [0, 0, Math.PI / 2], t: [k * 0.104, HY - 0.008, 0], uv: RG.black })
   }
-  // arms
+  // arms: shoulder cap, tapered upper arm, elbow, tapered forearm, hand; legs: thigh, knee, calf, shoe
   for (const side of [1, -1] as const) {
-    const [up, lo] = armRects(side), sfx = side > 0 ? 'L' : 'R', x = 0.25 * side
-    add(`armU${sfx}` as PartId, { g: C(0.056, 0.048, 0.3, 10), pre: Math.PI, t: [x, 1.28, 0], uv: up })
-    add(`armU${sfx}` as PartId, { g: Sp(0.062, 8, 6), t: [x, 1.425, 0], uv: up })
-    add(`armL${sfx}` as PartId, { g: C(0.047, 0.04, 0.29, 10), pre: Math.PI, t: [x, 0.985, 0], uv: lo })
-    add(`armL${sfx}` as PartId, { g: Sp(0.04, 8, 6), t: [x, 0.81, 0], s: [0.85, 1.15, 1], uv: hand })
-    const [tu, tl] = legRects(side)
-    add(`legU${sfx}` as PartId, { g: C(0.088, 0.068, 0.42, 10), pre: Math.PI, t: [0.1 * side, 0.69, 0], uv: tu })
-    add(`legL${sfx}` as PartId, { g: C(0.066, 0.052, 0.4, 10), pre: Math.PI, t: [0.1 * side, 0.28, 0], uv: tl })
-    add(`legL${sfx}` as PartId, { g: Bx(0.095, 0.07, 0.24), t: [0.1 * side, 0.035, 0.045], uv: shoeRect(side) })
+    const [up, lo] = armRects(side), sfx = side > 0 ? 'L' : 'R', x = 0.235 * side
+    add(`armU${sfx}` as PartId, { g: loft([{ y: 1.125, a: 0.036, b: 0.036 }, { y: 1.16, a: 0.041, b: 0.04 }, { y: 1.25, a: 0.047, b: 0.046 }, { y: 1.34, a: 0.052, b: 0.05 }, { y: 1.4, a: 0.054, b: 0.052 }, { y: 1.44, a: 0.045, b: 0.045 }, { y: 1.455, a: 0.02, b: 0.02 }], 12), t: [x, 0, 0], uv: up })
+    add(`armU${sfx}` as PartId, { g: Sp(0.05, 10, 8), t: [x, 1.405, 0], s: [1, 0.95, 1], uv: up })
+    add(`armL${sfx}` as PartId, { g: loft([{ y: 0.85, a: 0.03, b: 0.026 }, { y: 0.9, a: 0.033, b: 0.03 }, { y: 1.0, a: 0.039, b: 0.037 }, { y: 1.08, a: 0.043, b: 0.041 }, { y: 1.13, a: 0.042, b: 0.041 }], 12), t: [x, 0, 0], uv: lo })
+    add(`armL${sfx}` as PartId, { g: Sp(0.042, 10, 8), t: [x, 1.13, 0], uv: lo })
+    add(`armL${sfx}` as PartId, { g: loft([{ y: 0.685, a: 0, b: 0 }, { y: 0.7, a: 0.02, b: 0.012 }, { y: 0.73, a: 0.036, b: 0.017 }, { y: 0.78, a: 0.042, b: 0.02 }, { y: 0.83, a: 0.037, b: 0.021 }, { y: 0.865, a: 0.029, b: 0.025 }], 10), t: [x, 0, 0], uv: hand })
+    const [tu, tl] = legRects(side), lx = 0.095 * side
+    add(`legU${sfx}` as PartId, { g: loft([{ y: 0.5, a: 0.058, b: 0.062 }, { y: 0.56, a: 0.066, b: 0.07 }, { y: 0.68, a: 0.078, b: 0.082 }, { y: 0.8, a: 0.088, b: 0.09 }, { y: 0.9, a: 0.09, b: 0.092 }, { y: 0.95, a: 0.07, b: 0.08 }], 14), t: [lx, 0, 0], uv: tu })
+    add(`legL${sfx}` as PartId, { g: loft([{ y: 0.09, a: 0.034, b: 0.04 }, { y: 0.2, a: 0.041, b: 0.046 }, { y: 0.33, a: 0.054, b: 0.058, cz: -0.008 }, { y: 0.44, a: 0.057, b: 0.058 }, { y: 0.495, a: 0.058, b: 0.058 }], 12), t: [lx, 0, 0], uv: tl })
+    add(`legL${sfx}` as PartId, { g: Sp(0.06, 10, 8), t: [lx, 0.49, 0], uv: tl })
+    add(`legL${sfx}` as PartId, { g: Sp(1, 12, 8), t: [lx, 0.052, 0.04], s: [0.05, 0.05, 0.13], uv: shoeRect(side) })
+    add(`legL${sfx}` as PartId, { g: Bx(0.096, 0.02, 0.255), t: [lx, 0.012, 0.04], uv: RG.black })
   }
   // finalize parts: contiguous vertex ranges are already in `order`; gather rest arrays in the global order they were pushed
   const rig: Rig = { parts, pivot: {} as Rig['pivot'], sy }
@@ -132,7 +152,7 @@ export function Patrons({ world, low }: { world: World; low: boolean }) {
     pa.setUsage(THREE.DynamicDrawUsage); na.setUsage(THREE.DynamicDrawUsage)
     geo.setAttribute('position', pa); geo.setAttribute('normal', na); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(index)
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5)
-    const mat = new THREE.MeshStandardMaterial({ map: atlas.map, emissiveMap: atlas.emissive, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 1.5, roughness: 0.78, metalness: 0, envMapIntensity: 0.8 })
+    const mat = new THREE.MeshStandardMaterial({ map: atlas.map, emissiveMap: atlas.emissive, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 1.5, roughness: 0.78, metalness: 0, envMapIntensity: 0.8, side: THREE.DoubleSide })
     const shMat = new THREE.MeshBasicMaterial({ map: T.radial, color: '#000', transparent: true, depthWrite: false, opacity: 0.6, polygonOffset: true, polygonOffsetFactor: -1 })
     const shGeo = new THREE.PlaneGeometry(1, 1)
     return { atlas, rigs, bases, geo, mat, shMat, shGeo }
@@ -142,7 +162,9 @@ export function Patrons({ world, low }: { world: World; low: boolean }) {
   const people = useMemo(() => {
     const r = rng(2024)
     const list: Person[] = LOOKS.map((L, i) => {
-      const node = Math.floor(r() * world.graph.nodes.length), nd = world.graph.nodes[node]
+      let node = 0, tries = 0
+      do { node = Math.floor(r() * world.graph.nodes.length); tries++ } while (tries < 60 && Math.hypot(world.graph.nodes[node].x - player.x, world.graph.nodes[node].z - player.z) < SPAWN_CLEAR + 2)
+      const nd = world.graph.nodes[node]
       return { look: L, rig: built.rigs[i].rig, vbase: built.bases[i], x: nd.x + (r() - 0.5), z: nd.z + (r() - 0.5), yaw: r() * 6.28, speed: L.speed, path: [], pi: 0, state: 'stand', wait: 0, node, stand: null, phase: r() * 6.28, amp: 0, pw: 0, role: L.role, ph: r() * 6.28, look_y: 0 }
     })
     return list
@@ -231,7 +253,11 @@ export function Patrons({ world, low }: { world: World; low: boolean }) {
             dx /= d; dz /= d
             const px = p.x - cam.x, pz = p.z - cam.z, pd = Math.hypot(px, pz)
             let slow = 1
-            if (pd < 2.2) { const w = (2.2 - pd) / 2.2; dx += (px / (pd || 1)) * w * 1.8; dz += (pz / (pd || 1)) * w * 1.8; slow = 0.55 + pd / 5 }
+            const R = PERSONAL * 1.7
+            if (pd < R) { // steer around the player: push away and slide along whichever side already points the way we want to go
+              const ux = px / (pd || 1), uz = pz / (pd || 1), w = Math.min(1, (R - pd) / (R - PERSONAL * 0.8)), sg = dx * -uz + dz * ux >= 0 ? 1 : -1
+              dx += ux * w * 1.5 + -uz * sg * w * 2.2; dz += uz * w * 1.5 + ux * sg * w * 2.2; slow = pd < PERSONAL + 0.7 ? 0.6 : 1
+            }
             for (let j = 0; j < people.length; j++) { if (j === i) continue; const q = people[j], ox = p.x - q.x, oz = p.z - q.z, od = Math.hypot(ox, oz); if (od < 0.9 && od > 0) { dx += (ox / od) * 0.6; dz += (oz / od) * 0.6 } }
             const hl = Math.hypot(dx, dz) || 1; dx /= hl; dz /= hl
             let dy = Math.atan2(dx, dz) - p.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy))
@@ -244,7 +270,14 @@ export function Patrons({ world, low }: { world: World; low: boolean }) {
       } else {
         p.wait -= dt
         if (p.stand) { let dy = p.stand[2] - p.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); p.yaw += dy * Math.min(1, dt * 5) }
-        if (p.wait <= 0) pickTarget(p)
+        if (p.wait <= 0 || (p.state === 'play' && Math.hypot(p.x - cam.x, p.z - cam.z) < PERSONAL)) pickTarget(p) // a player at a machine also drifts off if you walk up to them
+      }
+      { // hard personal space: if anyone is inside the radius, ease them back out (only onto walkable floor)
+        const ex = p.x - cam.x, ez = p.z - cam.z, ed = Math.hypot(ex, ez)
+        if (ed < PERSONAL) {
+          const nx = cam.x + (ed > 0.01 ? ex / ed : 1) * PERSONAL, nz = cam.z + (ed > 0.01 ? ez / ed : 0) * PERSONAL, k = Math.min(1, dt * 5)
+          if (world.walkable(nx, nz)) { p.x += (nx - p.x) * k; p.z += (nz - p.z) * k }
+        }
       }
       p.amp += ((moving ? Math.min(1, spd / 1.1) : 0) - p.amp) * (1 - Math.exp(-9 * dt))
       p.pw += ((p.state === 'play' ? 1 : 0) - p.pw) * (1 - Math.exp(-5 * dt))

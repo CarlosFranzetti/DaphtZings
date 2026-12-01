@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { input, type NavApi } from './Walker'
-import { AW, BOOTH, CONC, LOBBY, patronPos, player, type World } from './world'
+import { AW, BOOTH, CONC, LOBBY, LOBBY_HALF, patronPos, player, type World } from './world'
 
 export function Minimap({ world, navApi }: { world: World; navApi: React.MutableRefObject<NavApi | null> }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -15,7 +15,7 @@ export function Minimap({ world, navApi }: { world: World; navApi: React.Mutable
     const bg = document.createElement('canvas'); bg.width = W; bg.height = H
     const b = bg.getContext('2d')!
     b.fillStyle = 'rgba(8,8,18,.85)'; b.fillRect(0, 0, W, H)
-    b.fillStyle = 'rgba(80,70,140,.35)'; b.fillRect(px(-CONC), 0, CONC * 2 * sc, H); b.fillRect(0, 0, W, py(LOBBY))
+    b.fillStyle = 'rgba(80,70,140,.35)'; b.fillRect(px(-CONC), 0, CONC * 2 * sc, H); b.fillRect(px(-LOBBY_HALF), 0, LOBBY_HALF * 2 * sc, py(LOBBY))
     for (const a of world.aisles) {
       b.fillStyle = 'rgba(60,55,110,.45)'
       const x0 = a.side > 0 ? px(CONC) : px(-CONC - a.len)

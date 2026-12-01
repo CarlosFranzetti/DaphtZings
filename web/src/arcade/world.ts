@@ -12,6 +12,7 @@ export const AW = 3.5 // aisle half width between wall faces
 export const WALK_HALF = AW - 1.65 // walkable half width inside an aisle (3.7 m clear)
 export const AISLE_PITCH = 7.1
 export const LOBBY = 7
+export const LOBBY_HALF = 11.5 // the entrance lobby is a closed room 23 m wide, 7 m deep (the concourse opens off its far wall)
 export const CEIL = 4.2
 export const PICK_DIST = 3.8
 export const FOG = '#0b0716'
@@ -118,7 +119,7 @@ export function buildWorld(games: Game[]): World {
   const walkable = (x: number, z: number) => {
     if (z < 0.4 || z > L - 0.45) return false
     if (x > BOOTH.x - BOOTH.w / 2 - 0.4 && x < BOOTH.x + BOOTH.w / 2 + 0.4 && z < BOOTH.z + BOOTH.d / 2 + 0.55) return false
-    if (z < LOBBY - 0.3) return Math.abs(x) < halfW - 0.6
+    if (z < LOBBY - 0.3) return Math.abs(x) < LOBBY_HALF - 0.6
     const ax = Math.abs(x)
     if (ax < CONC) return true
     const sd = Math.sign(x)
