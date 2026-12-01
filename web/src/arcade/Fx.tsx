@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { rng } from '../lib/art'
+import { particleCount } from './quality'
 import { textures } from './textures'
 import { CONC, fx, type World } from './world'
 
 // ---------------------------------------------------------------- haze + dust: ONE Points object
 const N_SMOKE = 84, N_DUST = 110
-export function Atmosphere() {
+export function Atmosphere({ factor = 1 }: { factor?: number }) {
   const T = textures()
   const { camera, gl } = useThree()
   const ref = useRef<THREE.Points>(null)
@@ -39,6 +40,7 @@ export function Atmosphere() {
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   }), [T])
   useEffect(() => () => mat.dispose(), [mat])
+  useEffect(() => { ref.current?.geometry.setDrawRange(0, particleCount(S.n, factor)) }, [S, factor])
   useFrame(({ clock }, dtRaw) => {
     const dt = Math.min(dtRaw, 1 / 30), t = clock.elapsedTime, p = S.pos, v = S.vel
     const cx = camera.position.x, cz = camera.position.z

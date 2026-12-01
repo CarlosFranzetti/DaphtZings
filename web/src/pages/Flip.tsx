@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalog } from '../lib/data'
-import { defaultOrder, shortTitle } from '../lib/catalog'
+import { defaultOrder, factsLine, shortTitle } from '../lib/catalog'
+import { Heart } from '../components/Heart'
 import { CATEGORIES, categoryColor, categoryLabel } from '../lib/categories'
 import { Marquee } from '../components/Marquee'
 import { PlayButton } from '../components/PlayButton'
@@ -100,11 +101,13 @@ export default function Flip() {
           <p className="mt-1 text-sm text-zinc-300">
             {[g.year, g.maker].filter(Boolean).join(' · ') || 'Year and maker unknown'}
           </p>
+          {factsLine(g) && <p className="text-xs text-zinc-500">{factsLine(g)}</p>}
           <p className="mx-auto mt-3 max-w-xl text-sm text-zinc-400 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{g.summary}</p>
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
           <Link to={`/game/${g.id}`} className="btn btn-ghost">History</Link>
           <PlayButton id={g.id} accent={color} />
+          <Heart id={g.id} title={shortTitle(g.title)} size="text-2xl" className="!h-11 !w-11 border border-white/15" />
         </div>
         <div className="mt-6 flex items-center justify-center gap-4 text-xs text-zinc-500">
           <button className="btn btn-ghost !px-3 !py-1.5" onClick={() => go(-1)} disabled={i === 0} aria-label="Previous game">←</button>

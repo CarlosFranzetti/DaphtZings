@@ -1,8 +1,9 @@
 /** Frame-rate independent first-person movement physics (pure, no three.js). */
+const SPEED = 5.2 // single constant walking speed, m/s (no run key); same as the Mac app
 export const MOVE = {
-  SPEED: 3.6, // single constant walking speed, m/s (no run key)
-  ACCEL: 3.6 / 0.18, // full speed in ~0.18 s
-  FRICTION: 3.6 / 0.15, // stop in ~0.15 s
+  SPEED,
+  ACCEL: SPEED / 0.18, // full speed in ~0.18 s
+  FRICTION: SPEED / 0.15, // stop in ~0.15 s
   STEP: 0.75, // one footfall every 0.75 m
   BOB_V: 0.035, // bounce amplitude (zero to peak), m
   BOB_H: 0.01, // lateral sway, m
@@ -138,6 +139,7 @@ export function keyUp(s: KeyState, code: string, nowMs: number) {
 export const keyActive = (s: KeyState, code: string) => s.held.has(code) || (s.budget.get(code) ?? 0) > 0
 /** Spend remaining tap time (simulated seconds) for keys that are no longer held. */
 export function keyTick(s: KeyState, dt: number) {
+  if (s.budget.size === 0) return // no iterator allocation on the common path
   for (const [c, b] of s.budget) { if (s.held.has(c)) continue; const nb = b - dt; if (nb <= 0) s.budget.delete(c); else s.budget.set(c, nb) }
 }
 export function keyClear(s: KeyState) { s.held.clear(); s.since.clear(); s.budget.clear() }
@@ -148,4 +150,11 @@ export function keyCodeOf(e: { code?: string; key?: string }): string | null {
   if (e.code && CODES.has(e.code)) return e.code
   const k = e.key?.toLowerCase()
   return k && KEY_ALIAS[k] ? KEY_ALIAS[k] : null
+}
+
+/** Patrons stroll: maps the six look speeds (1.05..1.5) onto 0.55..0.85 m/s. */
+export const PATRON_SPEED = { MIN: 0.55, MAX: 0.85 } as const
+export function patronSpeed(lookSpeed: number): number {
+  const t = clamp((lookSpeed - 1.05) / (1.5 - 1.05), 0, 1)
+  return PATRON_SPEED.MIN + t * (PATRON_SPEED.MAX - PATRON_SPEED.MIN)
 }

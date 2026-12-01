@@ -1,14 +1,28 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Wordmark } from './Logo'
 
 const links = [
-  { to: '/', label: 'List', end: true },
-  { to: '/arcade', label: 'Arcade' },
-  { to: '/flip', label: 'Flip' },
+  { to: '/', label: 'List', end: true, key: '1' },
+  { to: '/arcade', label: 'Arcade', key: '2' },
+  { to: '/flip', label: 'Flip', key: '3' },
   { to: '/about', label: 'About' },
 ]
 
+const SHORTCUTS: Record<string, string> = { '1': '/', '2': '/arcade', '3': '/flip' }
+
 export function Layout() {
+  const nav = useNavigate()
+  useEffect(() => { // 1 / 2 / 3: List / Arcade / Flip
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
+      const to = SHORTCUTS[e.key]
+      if (!to || (e.target as HTMLElement | null)?.closest?.('input,textarea,select,[contenteditable="true"]')) return
+      e.preventDefault(); nav(to)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [nav])
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-cyan-300 focus:px-3 focus:py-1 focus:text-black">Skip to content</a>
@@ -21,6 +35,7 @@ export function Layout() {
                 <NavLink
                   to={l.to}
                   end={l.end}
+                  title={l.key ? `${l.label} (${l.key})` : undefined}
                   className={({ isActive }) => `rounded-full px-3 py-1.5 text-sm font-bold transition duration-200 sm:px-4 ${isActive ? 'bg-white/15 text-white shadow-[0_0_18px_-4px_#22d3ee]' : 'text-zinc-400 hover:bg-white/10 hover:text-white'}`}
                 >{l.label}</NavLink>
               </li>

@@ -76,10 +76,11 @@ export function parseYouTubeLink(input: string): YouTubeLink | null {
   return start ? { id: candidate, start } : { id: candidate }
 }
 
-/** YouTube's official privacy-enhanced embed. */
-export function embedUrl(id: string, start?: number): string {
+/** YouTube's official privacy-enhanced embed. `autoplay` is only for embeds opened by a user click (the click is the gesture). */
+export function embedUrl(id: string, start?: number, autoplay = false): string {
   const q = new URLSearchParams({ rel: '0', modestbranding: '1', playsinline: '1' })
   if (start && start > 0) q.set('start', String(Math.floor(start)))
+  if (autoplay) q.set('autoplay', '1')
   return `https://www.youtube-nocookie.com/embed/${id}?${q.toString()}`
 }
 

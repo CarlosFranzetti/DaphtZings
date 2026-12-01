@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { buildAtlas } from './atlas'
 import { buildGeometry } from './cabinetGeo'
@@ -84,8 +85,9 @@ totalEmissiveRadiance += aEm;`)
   return m
 }
 
-export function Cabinets({ slots, low }: { slots: Slot[]; low: boolean }) {
+export function Cabinets({ slots, low, shadows = true }: { slots: Slot[]; low: boolean; shadows?: boolean }) {
   const T = textures()
+  const gl = useThree((s) => s.gl)
   const built = useMemo(() => {
     const atlas = buildAtlas(slots.map((s) => ({ game: s.game, kind: s.spec.kind, scheme: s.scheme })), low ? 2 / 3 : 1)
     const cell = new THREE.Vector2(atlas.cellW / atlas.w, atlas.cellH / atlas.h)
@@ -137,6 +139,8 @@ export function Cabinets({ slots, low }: { slots: Slot[]; low: boolean }) {
     group.add(shadow, glow)
     return { group, atlas, mat, geos, plane, extra: [shadow, glow] }
   }, [slots, low, T])
+  useEffect(() => { built.extra[0].visible = shadows }, [built, shadows])
+  useEffect(() => { gl.initTexture(built.atlas.tex) }, [gl, built]) // upload now, not during the first frames
   useEffect(() => () => {
     built.atlas.tex.dispose(); built.mat.dispose(); built.geos.forEach((g) => g.dispose()); built.plane.dispose()
     built.extra.forEach((m) => (m.material as THREE.Material).dispose())

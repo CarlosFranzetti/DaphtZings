@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { MOVE, TAP_MIN, bounce, createKeys, keyActive, keyCodeOf, keyDown, keyTick, keyUp, steer, accelerateToward, applyFriction, createPlayer, glideSteer, moveWithCollision, stepBob, stepYaw, type Glide } from './movement'
+import { MOVE, PATRON_SPEED, patronSpeed, TAP_MIN, bounce, createKeys, keyActive, keyCodeOf, keyDown, keyTick, keyUp, steer, accelerateToward, applyFriction, createPlayer, glideSteer, moveWithCollision, stepBob, stepYaw, type Glide } from './movement'
 
 const open = () => true
 function run(seconds: number, fps: number, f: (dt: number) => void) { const n = Math.round(seconds * fps); for (let i = 0; i < n; i++) f(1 / fps) }
 
 describe('movement', () => {
-  it('is 3.6 m/s, reaches full speed in ~0.18 s and stops in ~0.15 s', () => {
-    expect(MOVE.SPEED).toBe(3.6)
+  it('is 5.2 m/s, reaches full speed in ~0.18 s and stops in ~0.15 s', () => {
+    expect(MOVE.SPEED).toBe(5.2)
     const s = createPlayer(0, 0)
     run(0.12, 120, (dt) => accelerateToward(s, MOVE.SPEED, 0, dt))
     expect(s.vx).toBeLessThan(MOVE.SPEED)
@@ -93,4 +93,13 @@ describe('movement', () => {
     expect(keyCodeOf({ key: 'ArrowUp' })).toBe('ArrowUp')
     expect(keyCodeOf({ key: 'x', code: 'KeyX' })).toBeNull()
   })
+})
+
+describe('patrons', () => {
+  it('stroll at 0.55..0.85 m/s whatever the look speed', () => {
+    for (const s of [0, 1.05, 1.2, 1.35, 1.5, 3]) { const v = patronSpeed(s); expect(v).toBeGreaterThanOrEqual(PATRON_SPEED.MIN); expect(v).toBeLessThanOrEqual(PATRON_SPEED.MAX) }
+    expect(patronSpeed(1.05)).toBeCloseTo(0.55); expect(patronSpeed(1.5)).toBeCloseTo(0.85)
+    expect(patronSpeed(1.4)).toBeGreaterThan(patronSpeed(1.2))
+  })
+  it('the player walks faster than the fastest patron by a wide margin', () => { expect(MOVE.SPEED / PATRON_SPEED.MAX).toBeGreaterThan(5) })
 })

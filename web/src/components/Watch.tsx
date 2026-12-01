@@ -1,39 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Game } from '../lib/types'
 import { embedUrl, formatDuration, parseYouTubeLink, watchUrl } from '../lib/video'
+import { curatedItem, userItem, type PlayItem } from '../lib/playlist'
 import {
   addUserVideo, browserStorage, getUserVideos, moveUserVideo, removeUserVideo, useCuratedVideos,
-  type CuratedVideo, type UserVideo,
+  type UserVideo,
 } from '../lib/videoStore'
 
-interface Item {
-  id: string
-  title: string
-  channel?: string
-  start?: number
-  duration?: number | null
-  embeddable: boolean | null
-  user: boolean
-  badges: string[]
-  condition?: string | null
-}
-
-const KIND: Record<string, string> = { longplay: 'Longplay', playthrough: 'Playthrough', partial: 'Partial', attract: 'Attract mode', documentary: 'Documentary' }
-const VERSION: Record<string, string> = { arcade: 'Arcade', dvd: 'DVD', pc: 'PC', steam: 'Steam', 'sega-cd': 'Sega CD', fan: 'Fan', other: 'Other' }
-
-function curatedItem(v: CuratedVideo): Item {
-  const badges = [KIND[v.kind] ?? v.kind]
-  if (v.complete) badges.push('Complete')
-  badges.push(VERSION[v.version] ?? v.version)
-  return {
-    id: v.youtubeId, title: v.title || 'YouTube video', channel: v.channel || undefined, duration: v.durationSec,
-    embeddable: v.embeddable, user: false, badges, condition: v.condition,
-  }
-}
-
-function userItem(v: UserVideo): Item {
-  return { id: v.youtubeId, title: v.title || `YouTube video ${v.youtubeId}`, start: v.start, embeddable: null, user: true, badges: [] }
-}
+type Item = PlayItem
 
 const sameItem = (a: Item | null, b: Item) => !!a && a.id === b.id && a.user === b.user
 
@@ -43,6 +17,8 @@ export function Watch({ game, accent }: { game: Game; accent: string }) {
   const [selected, setSelected] = useState<Item | null>(null)
   const [input, setInput] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const player = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (selected) player.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [selected])
 
   useEffect(() => {
     setUser(getUserVideos(browserStorage(), game.id))
@@ -92,7 +68,7 @@ export function Watch({ game, accent }: { game: Game; accent: string }) {
       <h2 id="watch-h" className="text-2xl">Watch</h2>
 
       {selected ? (
-        <div className="mt-4">
+        <div className="mt-4" ref={player}>
           {selected.embeddable === false ? (
             <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl bg-black/60 p-4 text-center">
               <p className="text-sm text-zinc-300">The owner of this video doesn’t allow it to be played in other sites.</p>
@@ -103,9 +79,8 @@ export function Watch({ game, accent }: { game: Game; accent: string }) {
               <iframe
                 key={`${selected.user}-${selected.id}-${selected.start ?? 0}`}
                 className="h-full w-full"
-                src={embedUrl(selected.id, selected.start)}
+                src={embedUrl(selected.id, selected.start, true)}
                 title={selected.title}
-                loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                 allowFullScreen

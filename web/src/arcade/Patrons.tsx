@@ -5,6 +5,7 @@ import { rng } from '../lib/art'
 import { loft, headGeo } from './npcGeo'
 import { LOOKS, armRects, buildNpcAtlas, cellUv, legRects, shoeRect, RG, type Look, type NpcAtlas, type Rect } from './npcArt'
 import { textures } from './textures'
+import { PATRON_SPEED, patronSpeed } from './movement'
 import { BOOTH, patronPos, player, route, type World } from './world'
 
 /** Nobody comes closer than this to the player (m); walkers also steer around the player, and nobody starts within SPAWN_CLEAR of the spawn point. */
@@ -133,7 +134,7 @@ interface Person {
   state: 'walk' | 'stand' | 'play'; wait: number; node: number; stand: [number, number, number] | null; phase: number; amp: number; pw: number; role: Role; ph: number; look_y: number
 }
 
-export function Patrons({ world, low }: { world: World; low: boolean }) {
+export function Patrons({ world, low, count = LOOKS.length, shadows = true }: { world: World; low: boolean; count?: number; shadows?: boolean }) {
   const T = textures()
   const { camera } = useThree()
   const meshRef = useRef<THREE.Mesh>(null)
@@ -161,14 +162,14 @@ export function Patrons({ world, low }: { world: World; low: boolean }) {
 
   const people = useMemo(() => {
     const r = rng(2024)
-    const list: Person[] = LOOKS.map((L, i) => {
+    const list: Person[] = LOOKS.slice(0, count).map((L, i) => {
       let node = 0, tries = 0
       do { node = Math.floor(r() * world.graph.nodes.length); tries++ } while (tries < 60 && Math.hypot(world.graph.nodes[node].x - player.x, world.graph.nodes[node].z - player.z) < SPAWN_CLEAR + 2)
       const nd = world.graph.nodes[node]
-      return { look: L, rig: built.rigs[i].rig, vbase: built.bases[i], x: nd.x + (r() - 0.5), z: nd.z + (r() - 0.5), yaw: r() * 6.28, speed: L.speed, path: [], pi: 0, state: 'stand', wait: 0, node, stand: null, phase: r() * 6.28, amp: 0, pw: 0, role: L.role, ph: r() * 6.28, look_y: 0 }
+      return { look: L, rig: built.rigs[i].rig, vbase: built.bases[i], x: nd.x + (r() - 0.5), z: nd.z + (r() - 0.5), yaw: r() * 6.28, speed: patronSpeed(L.speed), path: [], pi: 0, state: 'stand', wait: 0, node, stand: null, phase: r() * 6.28, amp: 0, pw: 0, role: L.role, ph: r() * 6.28, look_y: 0 }
     })
     return list
-  }, [world, built])
+  }, [world, built, count])
   useEffect(() => { patronPos.arr = new Float32Array(people.length * 2) }, [people])
   useEffect(() => { if (window.location.search.includes('debug')) (window as unknown as Record<string, unknown>).__arcadeDebug = { people, player, world } }, [people, world])
 
@@ -198,6 +199,7 @@ export function Patrons({ world, low }: { world: World; low: boolean }) {
     out.copy(parent).multiply(_t.makeTranslation(p.x, p.y, p.z)).multiply(_r.makeRotationFromEuler(_e.set(rx, ry, rz))).multiply(_s.makeTranslation(-p.x, -p.y, -p.z))
   const mats = useMemo(() => Array.from({ length: 12 }, () => new THREE.Matrix4()), [])
   const root = useMemo(() => new THREE.Matrix4(), [])
+  const partMats = useMemo(() => ({}) as Record<PartId, THREE.Matrix4>, []) // reused every frame: no per-frame allocation
 
   const posePerson = (p: Person, t: number, posA: Float32Array, norA: Float32Array) => {
     const L = p.look, R = p.rig, A = 0.4 * p.amp * (0.8 + 0.4 * (p.speed - 1)), s = Math.sin(p.phase), c = Math.cos(p.phase), pw = p.pw
@@ -219,11 +221,13 @@ export function Patrons({ world, low }: { world: World; low: boolean }) {
     const alL = pv(mats[5], auL, R.pivot.elL, eL, 0, 0), alR = pv(mats[6], auR, R.pivot.elR, eR, 0, 0)
     const luL = pv(mats[7], hips, R.pivot.hipL, -A * s, 0, 0), luR = pv(mats[8], hips, R.pivot.hipR, A * s, 0, 0)
     const llL = pv(mats[9], luL, R.pivot.knL, 0.95 * p.amp * Math.max(0, c) + 0.04, 0, 0), llR = pv(mats[10], luR, R.pivot.knR, 0.95 * p.amp * Math.max(0, -c) + 0.04, 0, 0)
-    const byPart: Record<PartId, THREE.Matrix4> = { torso, head, armUL: auL, armUR: auR, armLL: alL, armLR: alR, legUL: luL, legUR: luR, legLL: llL, legLR: llR }
-    for (const id of PARTS) {
-      const part = R.parts[id], e = byPart[id].elements
+    const byPart = partMats
+    byPart.torso = torso; byPart.head = head; byPart.armUL = auL; byPart.armUR = auR; byPart.armLL = alL; byPart.armLR = alR; byPart.legUL = luL; byPart.legUR = luR; byPart.legLL = llL; byPart.legLR = llR
+    for (let pi = 0; pi < PARTS.length; pi++) {
+      const id = PARTS[pi], part = R.parts[id], e = byPart[id].elements
       let k = 0
-      for (const rg of part.ranges) {
+      for (let ri = 0; ri < part.ranges.length; ri++) {
+        const rg = part.ranges[ri]
         let o = (p.vbase + rg.first) * 3
         for (let i = 0; i < rg.n; i++, k += 3, o += 3) {
           const x = part.rest[k], y = part.rest[k + 1], z = part.rest[k + 2], nx = part.restN[k], ny = part.restN[k + 1], nz = part.restN[k + 2]
@@ -279,7 +283,7 @@ export function Patrons({ world, low }: { world: World; low: boolean }) {
           if (world.walkable(nx, nz)) { p.x += (nx - p.x) * k; p.z += (nz - p.z) * k }
         }
       }
-      p.amp += ((moving ? Math.min(1, spd / 1.1) : 0) - p.amp) * (1 - Math.exp(-9 * dt))
+      p.amp += ((moving ? Math.min(1, spd / PATRON_SPEED.MAX) : 0) - p.amp) * (1 - Math.exp(-9 * dt))
       p.pw += ((p.state === 'play' ? 1 : 0) - p.pw) * (1 - Math.exp(-5 * dt))
       posePerson(p, t, posA, norA)
       patronPos.arr[i * 2] = p.x; patronPos.arr[i * 2 + 1] = p.z
@@ -292,7 +296,7 @@ export function Patrons({ world, low }: { world: World; low: boolean }) {
   return (
     <>
       <mesh ref={meshRef} geometry={built.geo} material={built.mat} frustumCulled={false} />
-      <instancedMesh ref={shadowRef} args={[built.shGeo, built.shMat, people.length]} frustumCulled={false} renderOrder={1} />
+      <instancedMesh ref={shadowRef} args={[built.shGeo, built.shMat, people.length]} frustumCulled={false} renderOrder={1} visible={shadows} />
     </>
   )
 }

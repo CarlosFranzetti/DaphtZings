@@ -24,7 +24,8 @@ export function Minimap({ world, navApi }: { world: World; navApi: React.Mutable
     }
     for (const s of world.slots) { b.fillStyle = s.scheme.b; b.fillRect(px(s.pos.x) - 1, py(s.pos.z) - 1, 2.2, 2.2) }
     b.fillStyle = '#facc15'; b.fillRect(px(BOOTH.x - BOOTH.w / 2), py(0.6), BOOTH.w * sc, 3)
-    const id = setInterval(() => {
+    const id = setInterval(() => { // ~12 Hz: the minimap is a small overview, not part of the render loop
+      if (document.hidden) return
       x.drawImage(bg, 0, 0)
       x.fillStyle = '#ffffffaa'
       const pp = patronPos.arr
@@ -32,7 +33,7 @@ export function Minimap({ world, navApi }: { world: World; navApi: React.Mutable
       const ang = Math.atan2(-Math.cos(player.yaw), -Math.sin(player.yaw))
       x.save(); x.translate(px(player.x), py(player.z)); x.rotate(ang)
       x.fillStyle = '#22d3ee'; x.beginPath(); x.moveTo(7, 0); x.lineTo(-4, -4); x.lineTo(-2, 0); x.lineTo(-4, 4); x.closePath(); x.fill(); x.restore()
-    }, 66)
+    }, 83)
     return () => clearInterval(id)
   }, [world, sc, H])
   const click = (e: React.PointerEvent<HTMLCanvasElement>) => {

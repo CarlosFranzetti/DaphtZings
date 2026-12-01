@@ -1,8 +1,13 @@
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useCatalog, useHistory } from '../lib/data'
 import { categoryColor, categoryLabel } from '../lib/categories'
+import { formatReleaseDate } from '../lib/catalog'
+import { actions } from '../lib/userData'
+import { Heart } from '../components/Heart'
+import { StarRating } from '../components/Stars'
 import type { Game as GameT } from '../lib/types'
 import { Marquee } from '../components/Marquee'
 import { PlayButton } from '../components/PlayButton'
@@ -34,6 +39,8 @@ export default function GamePage() {
   const { games, loading, error } = useCatalog()
   const g = games.find((x) => x.id === id)
   const { history, loading: hLoading } = useHistory(g?.workId)
+  const gid = g?.id
+  useEffect(() => { if (gid) actions.markViewed(gid) }, [gid]) // feeds the Recently viewed playlist
 
   if (error) return <ErrorBox message={error} />
   if (loading) return <Loading />
@@ -56,6 +63,10 @@ export default function GamePage() {
           <h1 className="text-3xl leading-tight sm:text-4xl" style={{ textShadow: `0 0 26px ${color}77` }}>{title}</h1>
           <p className="text-zinc-300">{[g.year, g.maker].filter(Boolean).join(' · ')}</p>
           <p className="text-zinc-400">{g.summary}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-1">
+            <StarRating id={g.id} title={g.title} />
+            <span className="inline-flex items-center gap-1 text-sm text-zinc-400"><Heart id={g.id} title={g.title} size="text-2xl" />Favorite</span>
+          </div>
           <div className="mt-2 flex flex-wrap gap-3"><PlayButton id={g.id} accent={color} /></div>
         </div>
       </header>
@@ -85,8 +96,8 @@ export default function GamePage() {
               <Fact k="Maker" v={g.maker ?? '—'} />
               <Fact k="Engine" v={g.engine} />
               <Fact k="Controls" v={g.controls} />
-              <Fact k="Players" v={g.players} />
-              {g.launchbox?.releaseDate && <Fact k="Released" v={g.launchbox.releaseDate} />}
+              <Fact k="Players" v={g.launchbox?.maxPlayers ?? g.players} />
+              {g.launchbox?.releaseDate && <Fact k="Released" v={formatReleaseDate(g.launchbox.releaseDate)} />}
               {g.launchbox?.developer && <Fact k="Developer" v={g.launchbox.developer} />}
               {g.launchbox?.publisher && <Fact k="Publisher" v={g.launchbox.publisher} />}
               {g.launchbox && g.launchbox.genres.length > 0 && <Fact k="Genre" v={g.launchbox.genres.join(' · ')} />}
