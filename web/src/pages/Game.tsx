@@ -83,6 +83,10 @@ export default function GamePage() {
               <Fact k="Engine" v={g.engine} />
               <Fact k="Controls" v={g.controls} />
               <Fact k="Players" v={g.players} />
+              {g.launchbox?.releaseDate && <Fact k="Released" v={g.launchbox.releaseDate} />}
+              {g.launchbox?.developer && <Fact k="Developer" v={g.launchbox.developer} />}
+              {g.launchbox?.publisher && <Fact k="Publisher" v={g.launchbox.publisher} />}
+              {g.launchbox && g.launchbox.genres.length > 0 && <Fact k="Genre" v={g.launchbox.genres.join(' · ')} />}
               {g.mameSet && <Fact k="MAME set" v={g.mameSet} />}
               {g.status && <Fact k="Status" v={g.status} />}
               {g.launch && <Fact k="Game type" v={g.launch.gameType} />}

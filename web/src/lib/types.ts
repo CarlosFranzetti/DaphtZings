@@ -44,6 +44,15 @@ export interface Game {
   links: GameLink[]
   tags: string[]
   status: string | null
+  overview?: string | null
+  launchbox?: {
+    launchboxId: number | null
+    developer: string | null
+    publisher: string | null
+    genres: string[]
+    maxPlayers: number | null
+    releaseDate: string | null
+  } | null
 }
 
 export interface Catalog {
