@@ -11,6 +11,8 @@ final class ArcadeSCNView: SCNView {
     weak var player: PlayerController?
     var onFrame: ((CGFloat) -> Void)?
     var onTeardown: (() -> Void)?
+    /// Session-level keys (Watch mode). Return true to consume the key.
+    var onKey: ((UInt16, Bool) -> Bool)?
     /// Strong reference: `SCNView.delegate` is weak.
     var renderDriver: ArcadeRenderDriver?
 
@@ -98,6 +100,7 @@ final class ArcadeSCNView: SCNView {
     // MARK: Keyboard
 
     override func keyDown(with event: NSEvent) {
+        if onKey?(event.keyCode, event.isARepeat) == true { return }
         if player?.keyDown(event.keyCode, isRepeat: event.isARepeat) != true {
             super.keyDown(with: event)
         }
@@ -177,6 +180,27 @@ final class ArcadeSession: ObservableObject {
     @Published private(set) var quality: ArcadeQuality
     @Published private(set) var showsStats = false
 
+    // Watch mode ("Watch on the machine"): the camera parks in front of a cabinet and a YouTube embed is laid
+    // exactly over its CRT.
+    struct WatchState: Equatable {
+        var videos: [GameVideo]
+        var index = 0
+        var settled = false
+        var blocked = false
+        var current: GameVideo { videos[min(index, videos.count - 1)] }
+    }
+    @Published private(set) var watch: WatchState?
+    @Published private(set) var watchRect: CGRect = .zero
+    @Published private(set) var watchFullscreen = false
+    @Published private(set) var toast: String?
+    @Published private(set) var reloadToken = 0
+    let watchController = WatchPlayerController()
+    private var watchCabinet: CabinetNode?
+    private var watchClock: CGFloat = 0
+    private var keyMonitor: Any?
+    private var toastTask: Task<Void, Never>?
+    private var snapshotStarted = false
+
     private weak var view: ArcadeSCNView?
     private var focusIndex: Int?
     private var streamClock: CGFloat = 1
@@ -216,8 +240,13 @@ final class ArcadeSession: ObservableObject {
         v.audioListener = arcade.cameraNode
         v.player = player
         v.onFrame = { [weak self] dt in self?.frame(dt: dt) }
-        v.onTeardown = { [weak self] in self?.arcade.teardown() }
+        v.onTeardown = { [weak self] in
+            self?.stopWatch()
+            self?.arcade.teardown()
+        }
+        v.onKey = { [weak self] code, rep in self?.handleKey(code, isRepeat: rep) ?? false }
         view = v
+        startSnapshotsIfRequested()
         return v
     }
 
@@ -247,8 +276,12 @@ final class ArcadeSession: ObservableObject {
         SCNTransaction.begin()
         SCNTransaction.disableActions = true
 
-        let idx = player.focusCandidate(in: arcade.cabinets, current: focusIndex)
-        if idx != focusIndex { setFocus(idx) }
+        if watch == nil {
+            let idx = player.focusCandidate(in: arcade.cabinets, current: focusIndex)
+            if idx != focusIndex { setFocus(idx) }
+        } else {
+            updateWatch(dt: dt)
+        }
 
         // Streaming (level of detail, and which cabinets play video) is decided at most 4 times a second.
         streamClock += dt
@@ -300,6 +333,7 @@ final class ArcadeSession: ObservableObject {
     // MARK: Model changes
 
     func gamesChanged() {
+        stopWatch()
         arcade.rebuild(games: model.filteredGames)
         layout = arcade.layout
         player.configure(layout: arcade.layout, keepPosition: true)
@@ -327,6 +361,159 @@ final class ArcadeSession: ObservableObject {
         let pose = player.pose
         let path = arcade.route(toAisle: index, from: CGPoint(x: pose.x, y: pose.z))
         player.glide(along: path, finalYaw: layout.aisles[index].yaw)
+    }
+
+    // MARK: Snapshot mode
+
+    private func startSnapshotsIfRequested() {
+        guard ArcadeSnapshot.isActive, !snapshotStarted, let dir = ArcadeSnapshot.outputDirectory else { return }
+        snapshotStarted = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            await ArcadeSnapshotRunner.run(
+                arcade: self.arcade, player: self.player, view: self.view,
+                stream: { [weak self] x, z in
+                    guard let self else { return }
+                    self.arcade.updateStreaming(playerX: x, playerZ: z, assets: { g in self.model.assets(for: g) }, budget: 64)
+                },
+                to: dir)
+        }
+    }
+
+    // MARK: Watch on the machine
+
+    func showToast(_ text: String) {
+        toast = text
+        toastTask?.cancel()
+        toastTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 3_200_000_000)
+            if !Task.isCancelled { self?.toast = nil }
+        }
+    }
+
+    func startWatch() {
+        guard watch == nil, let c = arcade.focusedCabinet() else { return }
+        let videos = GameVideos.videos(for: c.game)
+        if videos.isEmpty {
+            showToast("No videos yet — paste a link in the game's Watch tab")
+            return
+        }
+        guard let target = arcade.watchSpot(for: c) else {
+            showToast("Step closer to the screen to watch")
+            return
+        }
+        let pose = player.pose
+        let path = arcade.routeForWatch(from: CGPoint(x: pose.x, y: pose.z), spot: target.spot)
+        player.beginWatch(spot: target.spot, yaw: target.yaw, eye: target.eye, via: path)
+        watchCabinet = c
+        watchClock = 0
+        watchFullscreen = false
+        var st = WatchState(videos: videos)
+        st.blocked = videos[0].embeddable == false
+        watch = st
+        arcade.setAmbientDucked(true)
+        installKeyMonitor()
+    }
+
+    func stopWatch() {
+        guard watch != nil else { return }
+        watch = nil
+        watchFullscreen = false
+        watchCabinet = nil
+        watchRect = .zero
+        player.endWatch()
+        arcade.setAmbientDucked(false)
+        removeKeyMonitor()
+        view?.window?.makeFirstResponder(view)
+    }
+
+    func cycleVideo(_ delta: Int) {
+        guard var w = watch, w.videos.count > 1 else { return }
+        let n = w.videos.count
+        w.index = ((w.index + delta) % n + n) % n
+        w.blocked = w.current.embeddable == false
+        reloadToken += 1
+        watch = w
+    }
+
+    func toggleWatchFullscreen() {
+        guard watch != nil else { return }
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { watchFullscreen.toggle() }
+    }
+
+    func playerError(_ code: Int) {
+        if [101, 150, 153].contains(code) {
+            watch?.blocked = true
+        } else {
+            showToast("This video could not be played (error \(code))")
+        }
+    }
+
+    private func updateWatch(dt: CGFloat) {
+        guard var w = watch, let c = watchCabinet else { return }
+        watchClock += dt
+        if !w.settled, player.isSettled || watchClock > 6 {
+            w.settled = true
+            watch = w
+        }
+        guard let v = view, let corners = arcade.screenCorners(of: c) else { return }
+        var minX = CGFloat.greatestFiniteMagnitude, minY = CGFloat.greatestFiniteMagnitude
+        var maxX = -CGFloat.greatestFiniteMagnitude, maxY = -CGFloat.greatestFiniteMagnitude
+        for p in corners {
+            let q = v.projectPoint(p)
+            let y = v.isFlipped ? q.y : v.bounds.height - q.y
+            minX = min(minX, q.x)
+            maxX = max(maxX, q.x)
+            minY = min(minY, y)
+            maxY = max(maxY, y)
+        }
+        let r = CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+        guard r.width > 20, r.height > 20, r.width < 8000 else { return }
+        let o = watchRect
+        if abs(r.minX - o.minX) > 0.5 || abs(r.minY - o.minY) > 0.5 || abs(r.width - o.width) > 0.5 || abs(r.height - o.height) > 0.5 {
+            watchRect = r
+        }
+    }
+
+    /// Returns true if the key was consumed.
+    func handleKey(_ code: UInt16, isRepeat: Bool) -> Bool {
+        if watch != nil {
+            switch code {
+            case 9, 53:                       // V, Esc
+                if !isRepeat { stopWatch() }
+                return true
+            case 3:                           // F
+                if !isRepeat { toggleWatchFullscreen() }
+                return true
+            case 123, 33:                     // left arrow, [
+                if !isRepeat { cycleVideo(-1) }
+                return true
+            case 124, 30:                     // right arrow, ]
+                if !isRepeat { cycleVideo(1) }
+                return true
+            default:
+                return false
+            }
+        }
+        if code == 9, focus != nil {
+            if !isRepeat { startWatch() }
+            return true
+        }
+        return false
+    }
+
+    private func installKeyMonitor() {
+        guard keyMonitor == nil else { return }
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self else { return event }
+            let handled = MainActor.assumeIsolated { self.handleKey(event.keyCode, isRepeat: event.isARepeat) }
+            return handled ? nil : event
+        }
+    }
+
+    private func removeKeyMonitor() {
+        if let m = keyMonitor { NSEvent.removeMonitor(m) }
+        keyMonitor = nil
     }
 
     // MARK: Actions
@@ -452,11 +639,13 @@ private struct ArcadeHUD: View {
                     ArcadeMinimap(session: session, map: session.map)
                 }
                 Spacer()
-                if let f = session.focus {
+                if let f = session.focus, session.watch == nil {
                     card(f)
                         .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
-                Text("W/S move · A/D strafe · drag or ←/→ or Q/E turn")
+                Text(session.watch == nil
+                     ? "W/S move · A/D strafe · drag or ←/→ or Q/E turn · ⏎ play · I info · V watch"
+                     : "←/→ or [ ] switch video · F fullscreen · V or Esc close")
                     .font(.system(size: 10.5, weight: .medium, design: .rounded))
                     .foregroundStyle(.white.opacity(0.6))
                     .shadow(color: .black.opacity(0.7), radius: 2)
@@ -548,14 +737,141 @@ private struct ArcadeHUD: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            Text("⏎ Play · I Info")
-                .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.75))
+            HStack(spacing: 10) {
+                Text("⏎ Play · I Info · V Watch")
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.75))
+                    .allowsHitTesting(false)
+                Button {
+                    session.startWatch()
+                } label: {
+                    Label("Watch", systemImage: "play.rectangle.fill")
+                        .font(.system(size: 11, weight: .bold))
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+                .tint(accent)
+            }
         }
         .padding(12)
         .frame(maxWidth: 340, alignment: .leading)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(accent.opacity(0.45), lineWidth: 1))
+    }
+}
+
+// MARK: - Watch overlay
+
+/// The YouTube embed laid exactly over the cabinet's CRT (rect projected from the glass corners every frame),
+/// with black behind it, rounded corners and a scanline + vignette film on top.
+private struct ArcadeWatchOverlay: View {
+    @ObservedObject var session: ArcadeSession
+
+    var body: some View {
+        GeometryReader { geo in
+            if let w = session.watch, w.settled, session.watchRect.width > 20 {
+                let full = session.watchFullscreen
+                let rect = full ? CGRect(origin: .zero, size: geo.size) : session.watchRect
+                let radius = full ? 0 : min(rect.width, rect.height) * 0.06
+                ZStack {
+                    Color.black
+                        .frame(width: rect.width + (full ? 0 : 10), height: rect.height + (full ? 0 : 10))
+                        .position(x: rect.midX, y: rect.midY)
+                    screen(w, size: rect.size)
+                        .frame(width: rect.width, height: rect.height)
+                        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+                        .position(x: rect.midX, y: rect.midY)
+                    strip(w)
+                        .position(x: geo.size.width / 2, y: min(geo.size.height - 28, rect.maxY + 30))
+                }
+                .animation(.spring(response: 0.45, dampingFraction: 0.86), value: full)
+            }
+        }
+    }
+
+    private func screen(_ w: ArcadeSession.WatchState, size: CGSize) -> some View {
+        let video = w.current
+        return ZStack {
+            Color.black
+            if w.blocked {
+                VStack(spacing: 10) {
+                    Image(systemName: "play.slash.fill").font(.system(size: 26)).foregroundStyle(.white.opacity(0.7))
+                    Text("The owner doesn't allow this video to be embedded.")
+                        .font(.system(size: 12, weight: .medium))
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.white.opacity(0.85))
+                    if let url = video.watchURL {
+                        Button {
+                            NSWorkspace.shared.open(url)
+                        } label: {
+                            Label("Watch on YouTube", systemImage: "arrow.up.right.square")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.red)
+                    }
+                }
+                .padding(12)
+            } else {
+                YouTubeEmbedView(videoID: video.id, startSeconds: video.startSeconds, autoplay: true, showsControls: true,
+                                 onError: { code in session.playerError(code) })
+                    .attach(session.watchController)
+                    .reloading(session.reloadToken)
+            }
+            // Scanlines and vignette; never intercept clicks.
+            Canvas { ctx, sz in
+                var y: CGFloat = 0
+                while y < sz.height {
+                    ctx.fill(Path(CGRect(x: 0, y: y, width: sz.width, height: 1)), with: .color(.black.opacity(0.16)))
+                    y += 3
+                }
+            }
+            .allowsHitTesting(false)
+            RadialGradient(colors: [.clear, .black.opacity(0.5)], center: .center,
+                           startRadius: min(size.width, size.height) * 0.35, endRadius: max(size.width, size.height) * 0.75)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private func strip(_ w: ArcadeSession.WatchState) -> some View {
+        HStack(spacing: 10) {
+            Button { session.cycleVideo(-1) } label: { Image(systemName: "chevron.left") }
+                .disabled(w.videos.count < 2)
+            Text("\(w.index + 1)/\(w.videos.count)  \(w.current.title)")
+                .font(.system(size: 11, weight: .semibold))
+                .lineLimit(1)
+                .frame(maxWidth: 320)
+            Button { session.cycleVideo(1) } label: { Image(systemName: "chevron.right") }
+                .disabled(w.videos.count < 2)
+            Divider().frame(height: 14)
+            Button { session.toggleWatchFullscreen() } label: {
+                Image(systemName: session.watchFullscreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+            }
+            Button { session.stopWatch() } label: { Image(systemName: "xmark") }
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(.ultraThinMaterial, in: Capsule())
+    }
+}
+
+private struct ArcadeToast: View {
+    @ObservedObject var session: ArcadeSession
+
+    var body: some View {
+        VStack {
+            Spacer()
+            if let t = session.toast {
+                Text(t)
+                    .font(.system(size: 12, weight: .semibold))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+            Spacer().frame(height: 90)
+        }
+        .animation(.easeOut(duration: 0.2), value: session.toast)
         .allowsHitTesting(false)
     }
 }
@@ -576,6 +892,8 @@ struct ArcadeView: View {
         ZStack {
             ArcadeSceneView(session: session)
             ArcadeHUD(session: session)
+            ArcadeWatchOverlay(session: session)
+            ArcadeToast(session: session)
         }
         .background(Color.black)
         .onChange(of: model.filteredGames.map(\.id)) { _, _ in session.gamesChanged() }

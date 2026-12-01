@@ -17,7 +17,7 @@ public struct ImportReport: Sendable {
 }
 
 public struct ImportService: Sendable {
-    public enum Mode: Sendable { case copy, move, symlink }
+    public enum Mode: Sendable, Hashable { case copy, move, symlink }
 
     public let paths: LibraryPaths
     public let games: [Game]

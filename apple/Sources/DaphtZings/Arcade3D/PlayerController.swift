@@ -7,8 +7,10 @@ import SceneKit
 /// step with what is drawn. All mutable state is guarded by `lock`, and SceneKit nodes are only written after
 /// the lock is released.
 ///
-/// Motion model: one constant speed (2.4 m/s) with snappy acceleration/braking, a critically damped yaw-rate
-/// spring, slide-along-walls collision, a stride-locked head bob and a tiny camera lean.
+/// Motion model: one constant speed (3.6 m/s); velocity follows its target through a critically damped spring
+/// (full speed in about 0.18 s, stop in about 0.15 s), a critically damped yaw-rate spring, slide-along-walls
+/// collision, a stride-locked bounce gait (one bob per 0.75 m step, vertical + lateral + a touch of roll; never
+/// any pitch) and a tiny camera lean. The player can also be locked in place while watching a cabinet screen.
 final class PlayerController: @unchecked Sendable {
     enum Key {
         static let a: UInt16 = 0
@@ -41,10 +43,9 @@ final class PlayerController: @unchecked Sendable {
     static let radius: CGFloat = 0.28
 
     private enum Tuning {
-        static let speed: CGFloat = 2.4            // the one and only speed (m/s)
-        static let accel: CGFloat = 9.6            // full speed in ~0.25 s
-        static let brake: CGFloat = 12.0           // stop in ~0.2 s
-        static let intentSmoothing: CGFloat = 16   // rounds the corners of key presses (1/s)
+        static let speed: CGFloat = 3.6            // the one and only speed (m/s)
+        static let velOmegaUp: CGFloat = 26        // critically damped, ~0.18 s to full speed (1/s)
+        static let velOmegaDown: CGFloat = 32      // ~0.15 s to stop
         static let keyTurnRate: CGFloat = 1.9      // rad/s
         static let padTurnRate: CGFloat = 2.6
         static let yawOmega: CGFloat = 16          // critically damped spring stiffness (1/s)
@@ -53,11 +54,13 @@ final class PlayerController: @unchecked Sendable {
         static let dragTauReleased: CGFloat = 0.08 // the little inertia after letting go
         static let padDeadzone: CGFloat = 0.15
         static let padCurve: CGFloat = 1.6
-        static let stepLength: CGFloat = 0.95      // metres per footfall
-        static let bobVertical: CGFloat = 0.012
-        static let bobLateral: CGFloat = 0.006
-        static let maxLean: CGFloat = 0.0139       // 0.8 degrees
-        static let glideArriveDecel: CGFloat = 6
+        static let stepLength: CGFloat = 0.75      // metres per footfall (one bob per step, two per stride)
+        static let bobVertical: CGFloat = 0.035    // peak-to-peak
+        static let bobLateral: CGFloat = 0.010     // sway
+        static let gaitRoll: CGFloat = 0.0105      // 0.6 degrees
+        static let maxLean: CGFloat = 0.02         // total roll cap
+        static let glideArriveDecel: CGFloat = 10
+        static let eyeEase: CGFloat = 5
     }
 
     /// Camera pitch is fixed (about -4 degrees); only yaw ever changes.
@@ -81,14 +84,18 @@ final class PlayerController: @unchecked Sendable {
     private var yaw: CGFloat = .pi
     private var vx: CGFloat = 0
     private var vz: CGFloat = 0
+    private var ax: CGFloat = 0            // spring state: d(vx)/dt
+    private var az: CGFloat = 0
     private var yawRate: CGFloat = 0
     private var yawRateDot: CGFloat = 0
-    private var intentF: CGFloat = 0
-    private var intentS: CGFloat = 0
     private var stepPhase: CGFloat = 0     // in footsteps
     private var lastStepIndex = 0
     private var bobAmp: CGFloat = 0
     private var lean: CGFloat = 0
+    private var eye: CGFloat = PlayerController.eyeHeight
+    private var eyeTarget: CGFloat = PlayerController.eyeHeight
+    private var locked = false
+    private var glideExact = false
 
     // Input (lock-protected).
     private var keys = Set<UInt16>(minimumCapacity: 16)
@@ -113,7 +120,7 @@ final class PlayerController: @unchecked Sendable {
         self.playerNode = playerNode
         self.yawNode = yawNode
         self.cameraNode = cameraNode
-        applyTransforms(Transforms(x: px, z: pz, yaw: yaw, bobX: 0, bobY: 0, lean: 0))
+        applyTransforms(Transforms(x: px, z: pz, yaw: yaw, bobX: 0, bobY: 0, lean: 0, eye: eye))
         refreshPad()
         let nc = NotificationCenter.default
         let refresh: @Sendable (Notification) -> Void = { [weak self] _ in self?.refreshPad() }
@@ -172,10 +179,12 @@ final class PlayerController: @unchecked Sendable {
             glideIndex = 0
             vx = 0
             vz = 0
+            ax = 0
+            az = 0
             yawRate = 0
             yawRateDot = 0
         }
-        let t = Transforms(x: px, z: pz, yaw: yaw, bobX: 0, bobY: 0, lean: 0)
+        let t = Transforms(x: px, z: pz, yaw: yaw, bobX: 0, bobY: 0, lean: 0, eye: eye)
         lock.unlock()
         applyTransforms(t)
     }
@@ -187,6 +196,10 @@ final class PlayerController: @unchecked Sendable {
         switch code {
         case Key.w, Key.a, Key.s, Key.d, Key.q, Key.e, Key.up, Key.down, Key.left, Key.right:
             lock.lock()
+            if locked {
+                lock.unlock()
+                return true
+            }
             keys.insert(code)
             glidePath.removeAll(keepingCapacity: true)
             glideIndex = 0
@@ -250,6 +263,7 @@ final class PlayerController: @unchecked Sendable {
         glidePath.append(contentsOf: path)
         glideIndex = 0
         glideStuck = 0
+        glideExact = false
         pendingYaw = finalYaw
         lock.unlock()
     }
@@ -266,6 +280,65 @@ final class PlayerController: @unchecked Sendable {
         glideIndex = 0
         pendingYaw = nil
         lock.unlock()
+    }
+
+    /// Glides to an exact spot, squares up to `yaw`, drops the eye to `eye` metres, and ignores movement input
+    /// until `endWatch()` (used by the "Watch on the machine" mode).
+    func beginWatch(spot: CGPoint, yaw finalYaw: CGFloat, eye eyeY: CGFloat, via path: [CGPoint]) {
+        lock.lock()
+        locked = true
+        keys.removeAll(keepingCapacity: true)
+        glidePath.removeAll(keepingCapacity: true)
+        glidePath.append(contentsOf: path)
+        glidePath.append(spot)
+        glideIndex = 0
+        glideStuck = 0
+        glideExact = true
+        pendingYaw = finalYaw
+        eyeTarget = eyeY
+        lock.unlock()
+    }
+
+    func endWatch() {
+        lock.lock()
+        locked = false
+        glideExact = false
+        eyeTarget = Self.eyeHeight
+        lock.unlock()
+    }
+
+    /// True once a watch glide has arrived, squared up and nearly stopped.
+    var isSettled: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return glideIndex >= glidePath.count && pendingYaw == nil && abs(yawRate) < 0.05
+            && (vx * vx + vz * vz) < 0.01 && abs(eye - eyeTarget) < 0.01
+    }
+
+    var isLocked: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return locked
+    }
+
+    /// Instantly places the player (snapshot mode and similar).
+    func teleport(x: CGFloat, z: CGFloat, yaw newYaw: CGFloat) {
+        lock.lock()
+        px = x
+        pz = z
+        yaw = newYaw
+        vx = 0
+        vz = 0
+        ax = 0
+        az = 0
+        yawRate = 0
+        yawRateDot = 0
+        glidePath.removeAll(keepingCapacity: true)
+        glideIndex = 0
+        pendingYaw = nil
+        let t = Transforms(x: px, z: pz, yaw: yaw, bobX: 0, bobY: 0, lean: 0, eye: eye)
+        lock.unlock()
+        applyTransforms(t)
     }
 
     // MARK: Gamepad
@@ -310,7 +383,7 @@ final class PlayerController: @unchecked Sendable {
 
     private struct Transforms {
         var x: CGFloat, z: CGFloat, yaw: CGFloat
-        var bobX: CGFloat, bobY: CGFloat, lean: CGFloat
+        var bobX: CGFloat, bobY: CGFloat, lean: CGFloat, eye: CGFloat
     }
 
     private struct Events {
@@ -370,6 +443,11 @@ final class PlayerController: @unchecked Sendable {
             forward += pad.moveY
             strafe += pad.moveX
         }
+        if locked {
+            turnKeys = 0
+            forward = 0
+            strafe = 0
+        }
         let mag = (forward * forward + strafe * strafe).squareRoot()
         if mag > 1 {
             forward /= mag
@@ -377,12 +455,12 @@ final class PlayerController: @unchecked Sendable {
         }
 
         // Drag: queued radians become a smoothed rate (with a little inertia after release).
-        let instant = dragAccum / dt
+        let instant = locked ? 0 : dragAccum / dt
         dragAccum = 0
         let tau = dragging ? Tuning.dragTauHeld : Tuning.dragTauReleased
         dragRate += (instant - dragRate) * (1 - exp(-dt / tau))
         if instant == 0 && abs(dragRate) < 0.002 { dragRate = 0 }
-        let padLook = pad?.lookX ?? 0
+        let padLook = locked ? 0 : (pad?.lookX ?? 0)
         let userYaw = turnKeys != 0 || padLook != 0 || abs(dragRate) > 0.05
 
         // Glide steering (minimap click / aisle menu).
@@ -400,7 +478,7 @@ final class PlayerController: @unchecked Sendable {
                 dz = tgt.y - pz
                 dist = (dx * dx + dz * dz).squareRoot()
                 let last = glideIndex == glidePath.count - 1
-                let reached = dist < (last ? 0.14 : 0.6) || (last && dist < 0.4 && planar < 0.3)
+                let reached = last && glideExact ? dist < 0.03 : (dist < (last ? 0.14 : 0.6) || (last && dist < 0.4 && planar < 0.3))
                 if reached { glideIndex += 1; glideStuck = 0 } else { break }
             }
             if glideIndex >= glidePath.count {
@@ -462,26 +540,34 @@ final class PlayerController: @unchecked Sendable {
         // Desired velocity in world space.
         let fx = -sin(yaw), fz = -cos(yaw)
         let rx = cos(yaw), rz = -sin(yaw)
-        let k = 1 - exp(-Tuning.intentSmoothing * dt)
-        intentF += (forward - intentF) * k
-        intentS += (strafe - intentS) * k
-        var desX = (fx * intentF + rx * intentS) * Tuning.speed
-        var desZ = (fz * intentF + rz * intentS) * Tuning.speed
+        var desX = (fx * forward + rx * strafe) * Tuning.speed
+        var desZ = (fz * forward + rz * strafe) * Tuning.speed
         if gliding {
             desX = glideVX
             desZ = glideVZ
         }
 
-        // Acceleration-limited approach (accelerate toward a faster velocity, brake toward a slower one).
-        let dvx = desX - vx, dvz = desZ - vz
-        let dl = (dvx * dvx + dvz * dvz).squareRoot()
-        if dl > 0.00001 {
-            let wantSpeed = (desX * desX + desZ * desZ).squareRoot()
-            let curSpeed = (vx * vx + vz * vz).squareRoot()
-            let rate = (wantSpeed < 0.01 || wantSpeed < curSpeed - 0.05) ? Tuning.brake : Tuning.accel
-            let amount = min(dl, rate * dt)
-            vx += dvx / dl * amount
-            vz += dvz / dl * amount
+        // Velocity follows its target through a critically damped spring (exact, frame-rate independent):
+        // quick to reach speed, a hair quicker to stop. Collisions below zero the matching state.
+        let wantSpeed = (desX * desX + desZ * desZ).squareRoot()
+        let curSpeed = (vx * vx + vz * vz).squareRoot()
+        let omegaV = (wantSpeed < 0.01 || wantSpeed < curSpeed - 0.05) ? Tuning.velOmegaDown : Tuning.velOmegaUp
+        let ev = exp(-omegaV * dt)
+        do {
+            let cx = vx - desX
+            let bx = ax + omegaV * cx
+            vx = desX + (cx + bx * dt) * ev
+            ax = (ax - omegaV * bx * dt) * ev
+            let cz = vz - desZ
+            let bz = az + omegaV * cz
+            vz = desZ + (cz + bz * dt) * ev
+            az = (az - omegaV * bz * dt) * ev
+        }
+        if wantSpeed < 0.01 && curSpeed < 0.02 {
+            vx = 0
+            vz = 0
+            ax = 0
+            az = 0
         }
 
         // Integrate and collide (slide along walls and cabinets).
@@ -492,9 +578,10 @@ final class PlayerController: @unchecked Sendable {
         let moved = ((px - ox) * (px - ox) + (pz - oz) * (pz - oz)).squareRoot()
         let speedNow = moved / dt
 
-        // Head bob tied to distance travelled; eases to zero on stop.
+        // Bounce gait tied to distance travelled (one bob per 0.75 m step); fades with speed and eases out on stop.
+        // Vertical motion is a soft-bottomed |sin|: quick push-off, gentle landing. Never any pitch.
         let targetAmp: CGFloat = min(1, speedNow / Tuning.speed)
-        bobAmp += (targetAmp - bobAmp) * (1 - exp(-(targetAmp > bobAmp ? 9 : 12) * dt))
+        bobAmp += (targetAmp - bobAmp) * (1 - exp(-(targetAmp > bobAmp ? 14 : 10) * dt))
         if speedNow > 0.05 { stepPhase += moved / Tuning.stepLength }
         let stepIndex = Int(stepPhase)
         if stepIndex != lastStepIndex {
@@ -504,17 +591,23 @@ final class PlayerController: @unchecked Sendable {
                 events.stepSpeed = speedNow
             }
         }
-        let bobY = sin(stepPhase * 2 * .pi) * Tuning.bobVertical * bobAmp
-        let bobX = sin(stepPhase * .pi) * Tuning.bobLateral * bobAmp
+        let s = sin(stepPhase * .pi)
+        let soft = ((s * s + 0.05).squareRoot() - 0.2236) / (1.0247 - 0.2236)     // 0 at footfall, 1 mid-step
+        let bobY = (soft - 0.55) * Tuning.bobVertical * bobAmp
+        let bobX = sin(stepPhase * .pi + 0.6) * Tuning.bobLateral * bobAmp
+        let gaitLean = -sin(stepPhase * .pi + 0.6) * Tuning.gaitRoll * bobAmp
 
-        // Camera lean into strafes and turns (at most 0.8 degrees), eased.
+        // Camera lean into strafes and turns, eased; the gait roll is added on top and the total is capped.
         let strafeVel = vx * rx + vz * rz
         let leanTarget = -max(-1, min(1, strafeVel / Tuning.speed)) * 0.0075
             + max(-1, min(1, yawRate / 2.2)) * 0.0055
         let clampedLean = max(-Tuning.maxLean, min(Tuning.maxLean, leanTarget))
         lean += (clampedLean - lean) * (1 - exp(-6 * dt))
 
-        return Transforms(x: px, z: pz, yaw: yaw, bobX: bobX, bobY: bobY, lean: lean)
+        // Eye height eases toward its target (lowered while watching a screen).
+        eye += (eyeTarget - eye) * (1 - exp(-Tuning.eyeEase * dt))
+
+        return Transforms(x: px, z: pz, yaw: yaw, bobX: bobX, bobY: bobY, lean: max(-Tuning.maxLean, min(Tuning.maxLean, lean + gaitLean)), eye: eye)
     }
 
     // MARK: Collision
@@ -531,25 +624,25 @@ final class PlayerController: @unchecked Sendable {
         let eps: CGFloat = 0.0005
         for _ in 0..<3 {
             var touched = false
-            if px < worldMinX { px = worldMinX; if vx < 0 { vx = 0 }; touched = true }
-            if px > worldMaxX { px = worldMaxX; if vx > 0 { vx = 0 }; touched = true }
-            if pz < worldMinZ { pz = worldMinZ; if vz < 0 { vz = 0 }; touched = true }
-            if pz > worldMaxZ { pz = worldMaxZ; if vz > 0 { vz = 0 }; touched = true }
+            if px < worldMinX { px = worldMinX; if vx < 0 { vx = 0; ax = 0 }; touched = true }
+            if px > worldMaxX { px = worldMaxX; if vx > 0 { vx = 0; ax = 0 }; touched = true }
+            if pz < worldMinZ { pz = worldMinZ; if vz < 0 { vz = 0; az = 0 }; touched = true }
+            if pz > worldMaxZ { pz = worldMaxZ; if vz > 0 { vz = 0; az = 0 }; touched = true }
             for b in boxes where px > b.minX && px < b.maxX && pz > b.minZ && pz < b.maxZ {
                 let dl = px - b.minX, dr = b.maxX - px, dt = pz - b.minZ, db = b.maxZ - pz
                 let m = min(min(dl, dr), min(dt, db))
                 if m == dl {
                     px = b.minX - eps
-                    if vx > 0 { vx = 0 }
+                    if vx > 0 { vx = 0; ax = 0 }
                 } else if m == dr {
                     px = b.maxX + eps
-                    if vx < 0 { vx = 0 }
+                    if vx < 0 { vx = 0; ax = 0 }
                 } else if m == dt {
                     pz = b.minZ - eps
-                    if vz > 0 { vz = 0 }
+                    if vz > 0 { vz = 0; az = 0 }
                 } else {
                     pz = b.maxZ + eps
-                    if vz < 0 { vz = 0 }
+                    if vz < 0 { vz = 0; az = 0 }
                 }
                 touched = true
             }
@@ -560,6 +653,8 @@ final class PlayerController: @unchecked Sendable {
             pz = previousZ
             vx = 0
             vz = 0
+            ax = 0
+            az = 0
         }
     }
 
@@ -568,7 +663,7 @@ final class PlayerController: @unchecked Sendable {
     private func applyTransforms(_ t: Transforms) {
         playerNode.position = SCNVector3(t.x, 0, t.z)
         yawNode.eulerAngles = SCNVector3(0, t.yaw, 0)
-        cameraNode.position = SCNVector3(t.bobX, Self.eyeHeight + t.bobY, 0)
+        cameraNode.position = SCNVector3(t.bobX, t.eye + t.bobY, 0)
         cameraNode.eulerAngles = SCNVector3(pitch, 0, t.lean)
     }
 

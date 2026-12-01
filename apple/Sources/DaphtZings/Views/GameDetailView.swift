@@ -293,6 +293,13 @@ struct GameDetailView: View {
                 withAnimation(Theme.quick) { model.setCompleted(game, !user.completed) }
             }
 
+            if !availability.isPlayable && game.engine != .none {
+                PillButton(title: "Add your files\u{2026}", systemImage: "plus.square.on.square", tint: color) {
+                    model.openImportWizard(for: game.id)
+                }
+                .help("Step-by-step help adding files you already own")
+            }
+
             playlistMenu(color: color)
 
             ForEach(externalLinks(meta: meta)) { link in
@@ -708,6 +715,9 @@ struct GameDetailView: View {
                 HStack(spacing: 10) {
                     Button("Reveal Missing Files") { model.revealMissingFiles(game) }
                     Button("Import…") { model.presentImportPanel() }
+                    if game.engine != .none {
+                        Button("Add Your Files…") { model.openImportWizard(for: game.id) }
+                    }
                 }
                 .controlSize(.small)
             } else if availability.isPlayable {

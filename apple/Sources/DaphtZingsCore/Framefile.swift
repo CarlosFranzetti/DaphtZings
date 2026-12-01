@@ -71,6 +71,19 @@ public enum FramefileParser {
         return parse(text)
     }
 
+    /// True when line 1 already looks like a `<frame> <file>` entry. Hypseus treats line 1 as the media
+    /// folder, so such a file would be read wrongly even though `parse` is forgiving about it.
+    public static func firstLineIsEntry(_ text: String) -> Bool {
+        var body = text
+        if body.hasPrefix("\u{FEFF}") { body = String(body.dropFirst()) }
+        let first = body
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+            .components(separatedBy: "\n")
+            .first ?? ""
+        return parseEntry(first) != nil
+    }
+
     private static func parseEntry(_ line: String) -> Framefile.Entry? {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         guard let split = trimmed.firstIndex(where: { $0 == " " || $0 == "\t" }) else { return nil }
@@ -79,5 +92,16 @@ public enum FramefileParser {
         let file = String(trimmed[split...]).trimmingCharacters(in: .whitespaces)
         if file.isEmpty { return nil }
         return Framefile.Entry(frame: frame, file: file)
+    }
+}
+
+extension Framefile {
+    /// Text of a Hypseus frame file: the media directory on line 1, then one `<frame> <file>` line each.
+    public func rendered() -> String {
+        var lines: [String] = [mediaDirectory]
+        for entry in entries {
+            lines.append("\(entry.frame) \(entry.file)")
+        }
+        return lines.joined(separator: "\n") + "\n"
     }
 }

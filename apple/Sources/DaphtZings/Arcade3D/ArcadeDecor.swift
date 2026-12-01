@@ -13,7 +13,11 @@ enum ArcadeDecor {
         ("GALAXY GRAND PRIX", "RACE THE STARS"),
         ("PIXEL PIRATES", "ALL AGES"),
         ("TURBO ZONE", "NEW CABINETS"),
-        ("DISC DUEL", "FINAL ROUND")
+        ("DISC DUEL", "FINAL ROUND"),
+        ("MIDNIGHT MADNESS", "OPEN TIL 2AM"),
+        ("BEAT THE CLOCK", "TEAM TOURNEY"),
+        ("NO RE-ENTRY", "KEEP YOUR STAMP"),
+        ("WORLD TOUR '94", "LIVE ON SCREEN")
     ]
     static var posterCount: Int { posterTitles.count }
 
@@ -152,7 +156,9 @@ enum ArcadeDecor {
             (CGColor(srgbRed: 0.10, green: 0.04, blue: 0.30, alpha: 1), CGColor(srgbRed: 1.0, green: 0.25, blue: 0.60, alpha: 1), CGColor(srgbRed: 1.0, green: 0.90, blue: 0.20, alpha: 1)),
             (CGColor(srgbRed: 0.02, green: 0.18, blue: 0.22, alpha: 1), CGColor(srgbRed: 0.10, green: 0.90, blue: 0.85, alpha: 1), CGColor(srgbRed: 1.0, green: 0.45, blue: 0.10, alpha: 1)),
             (CGColor(srgbRed: 0.30, green: 0.04, blue: 0.06, alpha: 1), CGColor(srgbRed: 1.0, green: 0.80, blue: 0.15, alpha: 1), CGColor(srgbRed: 0.95, green: 0.95, blue: 0.95, alpha: 1)),
-            (CGColor(srgbRed: 0.05, green: 0.10, blue: 0.35, alpha: 1), CGColor(srgbRed: 0.35, green: 0.95, blue: 0.35, alpha: 1), CGColor(srgbRed: 1.0, green: 0.30, blue: 0.40, alpha: 1))
+            (CGColor(srgbRed: 0.05, green: 0.10, blue: 0.35, alpha: 1), CGColor(srgbRed: 0.35, green: 0.95, blue: 0.35, alpha: 1), CGColor(srgbRed: 1.0, green: 0.30, blue: 0.40, alpha: 1)),
+            (CGColor(srgbRed: 0.06, green: 0.06, blue: 0.08, alpha: 1), CGColor(srgbRed: 0.95, green: 0.35, blue: 0.10, alpha: 1), CGColor(srgbRed: 0.95, green: 0.90, blue: 0.75, alpha: 1)),
+            (CGColor(srgbRed: 0.20, green: 0.05, blue: 0.28, alpha: 1), CGColor(srgbRed: 0.20, green: 0.85, blue: 1.0, alpha: 1), CGColor(srgbRed: 1.0, green: 0.55, blue: 0.85, alpha: 1))
         ]
         let pal = palettes[index % palettes.count]
         return ArcadeArt.bitmap(256, 384) { ctx in
@@ -323,38 +329,61 @@ enum ArcadeDecor {
 // MARK: - One-time texture set (generated off the main thread)
 
 struct ArcadeTextureSet: @unchecked Sendable {
-    let carpet: CGImage?
-    let carpetRoughness: CGImage?
-    let tile: CGImage?
-    let tileRoughness: CGImage?
-    let wall: CGImage?
+    let carpetA: EnvPBR
+    let carpetB: EnvPBR
+    let tile: EnvPBR
+    let wallBlockTeal: EnvPBR
+    let wallBlockPlum: EnvPBR
+    let wallDrywall: EnvPBR
+    let ceiling: EnvPBR
+    let galvanized: EnvPBR
     let smoke: CGImage?
     let dust: CGImage?
     let vent: CGImage?
     let exitSign: CGImage?
     let outOfOrder: CGImage?
-    let posters: [CGImage?]
+    let posterAtlas: CGImage?
+    let decalAtlas: CGImage?
+    let vending: CGImage?
+    let atm: CGImage?
+    let wetFloor: CGImage?
+    let environment: CGImage?
     let chevrons: [CGImage?]       // indexed by AisleKind.rawValue
+    let patrons: [PatronTextureSet]
+    let patronLooks: [PatronLook]
 
-    /// Every texture is at most 1024 px on a side.
+    static let patronPlanCount = 6
+
+    /// Every texture is at most 1024 px wide (posters atlas is 1536 x 2304; mipmapped on upload).
     static func generate() -> ArcadeTextureSet {
-        var posters: [CGImage?] = []
-        for i in 0..<ArcadeDecor.posterCount { posters.append(ArcadeDecor.poster(index: i)) }
+        var bases: [CGImage?] = []
+        for i in 0..<ArcadeDecor.posterCount { bases.append(ArcadeDecor.poster(index: i)) }
         var chev: [CGImage?] = []
         for kind in AisleKind.allCases { chev.append(ArcadeDecor.chevrons(color: kind.accent)) }
+        let looks = PatronLook.plan(count: patronPlanCount, seed: ArcadeSeed.value)
         return ArcadeTextureSet(
-            carpet: ArcadeDecor.grimyCarpet(),
-            carpetRoughness: ArcadeArt.roughnessMap(size: 256, base: 0.9, variation: 0.12, seed: 0xCA9),
-            tile: ArcadeArt.tileFloor(),
-            tileRoughness: ArcadeArt.roughnessMap(size: 128, base: 0.62, variation: 0.12, seed: 0x711),
-            wall: ArcadeDecor.grimyWall(),
+            carpetA: EnvTex.carpetCosmic(),
+            carpetB: EnvTex.carpetGeometric(),
+            tile: EnvTex.tile(),
+            wallBlockTeal: EnvTex.wallBlock(variant: 0),
+            wallBlockPlum: EnvTex.wallBlock(variant: 1),
+            wallDrywall: EnvTex.wallDrywall(),
+            ceiling: EnvTex.ceilingTile(),
+            galvanized: EnvTex.galvanized(),
             smoke: ArcadeArt.smokeSprite(),
             dust: ArcadeArt.dustSprite(),
             vent: ArcadeDecor.ventGrille(),
             exitSign: ArcadeDecor.exitSign(),
             outOfOrder: ArcadeArt.outOfOrderSign(),
-            posters: posters,
-            chevrons: chev
+            posterAtlas: EnvArt.posterAtlas(bases: bases, seed: ArcadeSeed.value),
+            decalAtlas: EnvArt.decalAtlas(seed: ArcadeSeed.value &+ 5),
+            vending: EnvArt.vendingFront(),
+            atm: EnvArt.atmSign(),
+            wetFloor: EnvArt.wetFloorSign(),
+            environment: EnvTex.environmentMap(),
+            chevrons: chev,
+            patrons: looks.map { PatronTex.generate($0) },
+            patronLooks: looks
         )
     }
 }

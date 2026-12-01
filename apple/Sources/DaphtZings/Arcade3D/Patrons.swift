@@ -63,154 +63,41 @@ struct ArcadeNav {
     }
 }
 
-// MARK: - Shared patron parts (one geometry per part and colour, one material per colour)
-
-@MainActor
-enum PatronFactory {
-    static func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> NSColor { NSColor(srgbRed: r, green: g, blue: b, alpha: 1) }
-
-    static let skinColors: [NSColor] = [
-        rgb(0.96, 0.80, 0.67), rgb(0.88, 0.68, 0.52), rgb(0.78, 0.56, 0.40),
-        rgb(0.62, 0.42, 0.30), rgb(0.46, 0.30, 0.21), rgb(0.33, 0.21, 0.15)
-    ]
-    static let teeColors: [NSColor] = [
-        rgb(0.90, 0.25, 0.30), rgb(0.20, 0.55, 0.95), rgb(0.98, 0.78, 0.20), rgb(0.30, 0.80, 0.45),
-        rgb(0.72, 0.38, 0.92), rgb(0.95, 0.55, 0.20), rgb(0.92, 0.92, 0.95), rgb(0.15, 0.18, 0.25)
-    ]
-    static let hoodieColors: [NSColor] = [
-        rgb(0.30, 0.31, 0.35), rgb(0.08, 0.08, 0.10), rgb(0.45, 0.12, 0.16), rgb(0.12, 0.20, 0.38),
-        rgb(0.20, 0.38, 0.28), rgb(0.60, 0.40, 0.18)
-    ]
-    static let jacketColors: [NSColor] = [
-        rgb(0.07, 0.07, 0.08), rgb(0.22, 0.34, 0.52), rgb(0.30, 0.34, 0.20), rgb(0.62, 0.15, 0.14), rgb(0.55, 0.42, 0.28)
-    ]
-    /// Varsity jackets: (body, sleeves).
-    static let varsityColors: [(NSColor, NSColor)] = [
-        (rgb(0.55, 0.08, 0.12), rgb(0.93, 0.90, 0.80)),
-        (rgb(0.10, 0.18, 0.45), rgb(0.92, 0.92, 0.95)),
-        (rgb(0.10, 0.38, 0.22), rgb(0.95, 0.78, 0.22)),
-        (rgb(0.08, 0.08, 0.10), rgb(0.80, 0.18, 0.18))
-    ]
-    static let pantsColors: [NSColor] = [
-        rgb(0.14, 0.20, 0.36), rgb(0.22, 0.30, 0.46), rgb(0.10, 0.10, 0.12), rgb(0.50, 0.42, 0.30),
-        rgb(0.28, 0.28, 0.30), rgb(0.26, 0.30, 0.20)
-    ]
-    static let shoeColors: [NSColor] = [
-        rgb(0.92, 0.92, 0.94), rgb(0.08, 0.08, 0.09), rgb(0.80, 0.14, 0.16), rgb(0.50, 0.52, 0.56), rgb(0.95, 0.80, 0.20)
-    ]
-    static let hairColors: [NSColor] = [
-        rgb(0.05, 0.04, 0.04), rgb(0.20, 0.12, 0.08), rgb(0.36, 0.22, 0.12), rgb(0.80, 0.64, 0.30),
-        rgb(0.50, 0.20, 0.12), rgb(0.70, 0.70, 0.72), rgb(0.85, 0.25, 0.55), rgb(0.20, 0.55, 0.85)
-    ]
-    static let capColors: [NSColor] = [
-        rgb(0.80, 0.14, 0.16), rgb(0.10, 0.16, 0.38), rgb(0.08, 0.08, 0.09), rgb(0.12, 0.40, 0.24), rgb(0.92, 0.92, 0.92)
-    ]
-    static let beanieColors: [NSColor] = [
-        rgb(0.50, 0.52, 0.56), rgb(0.85, 0.65, 0.15), rgb(0.08, 0.08, 0.09), rgb(0.14, 0.52, 0.52), rgb(0.70, 0.20, 0.25)
-    ]
-    static let packColors: [NSColor] = [
-        rgb(0.10, 0.10, 0.12), rgb(0.70, 0.16, 0.18), rgb(0.16, 0.30, 0.55), rgb(0.85, 0.55, 0.15)
-    ]
-
-    private static var materials: [String: SCNMaterial] = [:]
-    private static var geometries: [String: SCNGeometry] = [:]
-
-    static func material(_ key: String, _ c: NSColor) -> SCNMaterial {
-        if let m = materials[key] { return m }
-        let m = SCNMaterial()
-        m.lightingModel = .lambert
-        m.diffuse.contents = c
-        materials[key] = m
-        return m
-    }
-
-    /// One geometry per (part, colour key); every patron wearing that colour shares it.
-    static func geometry(_ key: String, colour: NSColor, make: () -> SCNGeometry) -> SCNGeometry {
-        if let g = geometries[key] { return g }
-        let g = make()
-        g.firstMaterial = material(key, colour)
-        geometries[key] = g
-        return g
-    }
-
-    static func torso(_ key: String, _ c: NSColor) -> SCNGeometry {
-        geometry("torso|" + key, colour: c) {
-            let g = SCNCapsule(capRadius: 0.16, height: 0.62)
-            g.radialSegmentCount = 12
-            g.capSegmentCount = 4
-            return g
-        }
-    }
-
-    static func sleeve(_ key: String, _ c: NSColor, length: CGFloat) -> SCNGeometry {
-        geometry("sleeve\(Int(length * 100))|" + key, colour: c) {
-            let g = SCNCylinder(radius: 0.05, height: length)
-            g.radialSegmentCount = 8
-            return g
-        }
-    }
-
-    static func head(_ key: String, _ c: NSColor) -> SCNGeometry {
-        geometry("head|" + key, colour: c) {
-            let g = SCNSphere(radius: 0.11)
-            g.segmentCount = 12
-            return g
-        }
-    }
-
-    static func sphere(_ part: String, _ key: String, _ c: NSColor, r: CGFloat) -> SCNGeometry {
-        geometry("\(part)|" + key, colour: c) {
-            let g = SCNSphere(radius: r)
-            g.segmentCount = 10
-            return g
-        }
-    }
-
-    static func cylinder(_ part: String, _ key: String, _ c: NSColor, r: CGFloat, h: CGFloat) -> SCNGeometry {
-        geometry("\(part)|" + key, colour: c) {
-            let g = SCNCylinder(radius: r, height: h)
-            g.radialSegmentCount = 10
-            return g
-        }
-    }
-
-    static func box(_ part: String, _ key: String, _ c: NSColor, w: CGFloat, h: CGFloat, l: CGFloat) -> SCNGeometry {
-        geometry("\(part)|" + key, colour: c) { SCNBox(width: w, height: h, length: l, chamferRadius: 0.01) }
-    }
-
-    static func capsule(_ part: String, _ key: String, _ c: NSColor, r: CGFloat, h: CGFloat) -> SCNGeometry {
-        geometry("\(part)|" + key, colour: c) {
-            let g = SCNCapsule(capRadius: r, height: h)
-            g.radialSegmentCount = 8
-            g.capSegmentCount = 3
-            return g
-        }
-    }
-}
-
-// MARK: - Look and gait
-
-enum PatronTop: Int { case tee, hoodie, jacket, varsity }
-enum PatronHair: Int { case short, long, bald, cap, beanie }
-enum PatronGait: Int { case normal, limp, bounce, shuffle }
-
 // MARK: - A single patron
 
+/// A hand-built humanoid: lofted torso, limbs with elbows and knees, textured face, hair, jacket and accessories.
+/// Every patron owns its own geometry and textures, so each reads as an individual.
 final class Patron {
     enum State {
         case walking
         case playing(until: CGFloat)
         case watching(until: CGFloat)
+        case idle(until: CGFloat)
     }
     enum Intent { case none, play, watch }
     enum Outcome { case none, needGoal, finishedActivity }
+    enum Role { case player, wanderer }
 
     let root = SCNNode()
+    let look: PatronLook
+    let role: Role
     private let rig = SCNNode()
-    private let armL = SCNNode()
-    private let armR = SCNNode()
-    private let legL = SCNNode()
-    private let legR = SCNNode()
+    private let upper = SCNNode()
+    private let headHolder = SCNNode()
+    private let armL = SCNNode(), armR = SCNNode()
+    private let elbowL = SCNNode(), elbowR = SCNNode()
+    private let legL = SCNNode(), legR = SCNNode()
+    private let kneeL = SCNNode(), kneeR = SCNNode()
+    private let phone = SCNNode()
+    private let smokeAnchor = SCNNode()
+
+    // Materials that receive textures once they are generated.
+    private let jacketMat: SCNMaterial
+    private let sleeveMat: SCNMaterial
+    private let jeansMat: SCNMaterial
+    private let faceMat: SCNMaterial
+    private let hairMat: SCNMaterial
+    private let capMat: SCNMaterial?
 
     var pos: CGPoint
     var heading: CGFloat = 0
@@ -220,182 +107,209 @@ final class Patron {
     var facingX: CGFloat = 0
     var facingZ: CGFloat = 1
     var approachingSpot = false
-
-    /// Pair walking: the follower mirrors the leader's goals.
-    var buddy: Patron?
-    var isFollower = false
-    var speedScale: CGFloat = 1
-
+    var avoid = CGPoint.zero
     private(set) var baseSpeed: CGFloat
-    private let gait: PatronGait
-    private let legSwing: CGFloat
-    private let cadence: CGFloat
+
+    private var rng: ArcadeRNG
+    private let swing: CGFloat
     private let bounce: CGFloat
+    private let limp: Bool
     private var phase: CGFloat
     private var playClock: CGFloat = 0
     private var speedNow: CGFloat = 0
+    private var walkBlend: CGFloat = 0
     private var isHidden = false
+    private var headYaw: CGFloat = 0
+    private var headYawTarget: CGFloat = 0
+    private var glanceClock: CGFloat = 0
+    private var idleKind = 0
+    private var idleLean: CGFloat = 0
 
-    func setBaseSpeed(_ s: CGFloat) { baseSpeed = s }
+    var isBusy: Bool {
+        if case .walking = state { return false }
+        return true
+    }
 
     @MainActor
-    init(position: CGPoint, rng: inout ArcadeRNG, shadow: SCNGeometry) {
-        pos = position
-        let F = PatronFactory.self
-        func pick(_ n: Int) -> Int { Int(rng.unit() * CGFloat(n)) % n }
+    init(position: CGPoint, look: PatronLook, role: Role, shadow: SCNGeometry) {
+        var lr = ArcadeRNG(seed: look.seed &+ 321)
+        var speed0 = lr.range(1.0, 1.5)
+        let swing0 = lr.range(0.5, 0.62)
+        let bounce0 = lr.range(0.012, 0.03)
+        let limp0 = lr.unit() < 0.12
+        let phase0 = lr.range(0, 6)
+        let heading0 = lr.range(0, .pi * 2)
+        if limp0 { speed0 *= 0.8 }
+        func m(_ c: NSColor, _ r: CGFloat, metal: CGFloat = 0) -> SCNMaterial { EnvMat.pbr(c, rough: r, metal: metal) }
+        let skin = look.skin.ns
+        self.look = look
+        self.role = role
+        self.pos = position
+        self.rng = lr
+        self.baseSpeed = speed0
+        self.swing = swing0
+        self.bounce = bounce0
+        self.limp = limp0
+        self.phase = phase0
+        self.heading = heading0
+        self.jacketMat = m(look.body.ns, 0.8)
+        self.sleeveMat = m(look.style == .varsity ? look.accent.ns : look.body.ns, 0.8)
+        self.jeansMat = m([NSColor(srgbRed: 0.10, green: 0.15, blue: 0.30, alpha: 1), NSColor(srgbRed: 0.05, green: 0.05, blue: 0.05, alpha: 1),
+                           NSColor(srgbRed: 0.3, green: 0.42, blue: 0.58, alpha: 1), NSColor(srgbRed: 0.22, green: 0.22, blue: 0.24, alpha: 1)][look.jeans % 4], 0.85)
+        self.faceMat = m(skin, 0.55)
+        self.hairMat = m(look.hairColor.ns, 0.5)
+        self.capMat = look.hair == .cap ? m(look.accent.scaled(0.9).ns, 0.8) : nil
 
-        // Body type: height 1.55-1.95 m, build thin to heavy.
-        let height = rng.range(1.55, 1.95)
-        let build = rng.range(0.82, 1.42)
-        let sy = height / 1.66
-        let depthScale = build * rng.range(0.92, 1.08)
-
-        // Gait.
-        let g = rng.unit()
-        let gaitKind: PatronGait = g < 0.68 ? .normal : (g < 0.78 ? .limp : (g < 0.89 ? .bounce : .shuffle))
-        gait = gaitKind
-        var speed = rng.range(0.85, 1.65)
-        switch gaitKind {
-        case .normal: legSwing = 0.65; cadence = rng.range(0.9, 1.15); bounce = 0.03
-        case .limp: legSwing = 0.5; cadence = 0.85; bounce = 0.02; speed *= 0.7
-        case .bounce: legSwing = 0.75; cadence = 1.15; bounce = 0.07
-        case .shuffle: legSwing = 0.3; cadence = 1.3; bounce = 0.012; speed *= 0.8
-        }
-        baseSpeed = speed
-        phase = rng.range(0, 6)
-        heading = rng.range(0, .pi * 2)
-
-        root.scale = SCNVector3(build, sy, depthScale)
+        root.scale = SCNVector3(look.build, look.height / 1.75, look.build * 0.96)
         root.addChildNode(rig)
+        rig.addChildNode(upper)
+        upper.position = SCNVector3(0, 0.9, 0)
+        let skinMat = m(skin, 0.55)
+        let shoeMat = m(look.shoe.ns, 0.5)
+        let soleMat = m(NSColor(srgbRed: 0.85, green: 0.85, blue: 0.82, alpha: 1), 0.8)
 
-        let skinI = pick(F.skinColors.count)
-        let skinKey = "skin\(skinI)"
-        let skin = F.skinColors[skinI]
-
-        // Top.
-        let top = PatronTop(rawValue: pick(4)) ?? .tee
-        var torsoColor = F.teeColors[pick(F.teeColors.count)]
-        var torsoKey = "tee"
-        var sleeveColor = torsoColor
-        var sleeveKey = ""
-        switch top {
-        case .tee:
-            let i = pick(F.teeColors.count); torsoColor = F.teeColors[i]; torsoKey = "tee\(i)"; sleeveColor = torsoColor; sleeveKey = torsoKey
-        case .hoodie:
-            let i = pick(F.hoodieColors.count); torsoColor = F.hoodieColors[i]; torsoKey = "hood\(i)"; sleeveColor = torsoColor; sleeveKey = torsoKey
-        case .jacket:
-            let i = pick(F.jacketColors.count); torsoColor = F.jacketColors[i]; torsoKey = "jack\(i)"; sleeveColor = torsoColor; sleeveKey = torsoKey
-        case .varsity:
-            let i = pick(F.varsityColors.count)
-            torsoColor = F.varsityColors[i].0; torsoKey = "var\(i)"
-            sleeveColor = F.varsityColors[i].1; sleeveKey = "varS\(i)"
+        func node(_ g: SCNGeometry, _ mat: SCNMaterial, at p: SCNVector3, parent: SCNNode) -> SCNNode {
+            g.firstMaterial = mat
+            let n = SCNNode(geometry: g)
+            n.position = p
+            n.castsShadow = false
+            parent.addChildNode(n)
+            return n
         }
 
-        let body = SCNNode(geometry: F.torso(torsoKey, torsoColor))
-        body.position = SCNVector3(0, 1.09, 0)
-        rig.addChildNode(body)
-        let headNode = SCNNode(geometry: F.head(skinKey, skin))
-        headNode.position = SCNVector3(0, 1.52, 0)
-        rig.addChildNode(headNode)
-
-        if top == .hoodie {
-            let hood = SCNNode(geometry: F.sphere("hood", torsoKey, torsoColor, r: 0.115))
-            hood.position = SCNVector3(0, 1.42, -0.085)
-            hood.scale = SCNVector3(1.15, 0.8, 0.9)
-            rig.addChildNode(hood)
-        } else if top == .jacket {
-            let collar = SCNNode(geometry: F.cylinder("collar", torsoKey, torsoColor.arcadeScaled(0.7), r: 0.12, h: 0.05))
-            collar.position = SCNVector3(0, 1.4, 0)
-            rig.addChildNode(collar)
-        } else if top == .varsity {
-            let hem = SCNNode(geometry: F.cylinder("hem", torsoKey, sleeveColor, r: 0.165, h: 0.05))
-            hem.position = SCNVector3(0, 0.82, 0)
-            rig.addChildNode(hem)
+        // Torso (hips at y = 0 of `upper`), neck, head.
+        let torsoRings: [EnvRing] = [
+            EnvRing(y: -0.06, rx: 0.165, rz: 0.105), EnvRing(y: 0.06, rx: 0.152, rz: 0.098),
+            EnvRing(y: 0.22, rx: 0.162, rz: 0.106, cz: 0.004), EnvRing(y: 0.38, rx: 0.186, rz: 0.114, cz: 0.01),
+            EnvRing(y: 0.50, rx: 0.205, rz: 0.104), EnvRing(y: 0.55, rx: 0.15, rz: 0.085), EnvRing(y: 0.58, rx: 0.07, rz: 0.06)
+        ]
+        _ = node(EnvMesh.loft(torsoRings, segments: 16, capBottom: true), jacketMat, at: SCNVector3(0, 0, 0), parent: upper)
+        let neck = SCNCylinder(radius: 0.048, height: 0.12)
+        _ = node(neck, skinMat, at: SCNVector3(0, 0.6, 0.004), parent: upper)
+        upper.addChildNode(headHolder)
+        headHolder.position = SCNVector3(0, 0.6, 0.006)
+        let headRings: [EnvRing] = [
+            EnvRing(y: 0.0, rx: 0.036, rz: 0.04, cz: 0.02), EnvRing(y: 0.04, rx: 0.062, rz: 0.07, cz: 0.012),
+            EnvRing(y: 0.10, rx: 0.082, rz: 0.092, cz: 0.006), EnvRing(y: 0.16, rx: 0.09, rz: 0.10),
+            EnvRing(y: 0.21, rx: 0.078, rz: 0.088), EnvRing(y: 0.245, rx: 0.045, rz: 0.055), EnvRing(y: 0.255, rx: 0.015, rz: 0.02)
+        ]
+        _ = node(EnvMesh.loft(headRings, segments: 20, capTop: true), faceMat, at: SCNVector3(0, 0, 0), parent: headHolder)
+        _ = node(SCNSphere(radius: 0.017), skinMat, at: SCNVector3(0, 0.105, 0.098), parent: headHolder)            // nose
+        for sx in [-1.0, 1.0] {
+            let ear = node(SCNSphere(radius: 0.02), skinMat, at: SCNVector3(CGFloat(sx) * 0.088, 0.115, -0.005), parent: headHolder)
+            ear.scale = SCNVector3(0.5, 1, 0.8)
         }
 
-        // Hair.
-        let hair = PatronHair(rawValue: pick(5)) ?? .short
-        let hairI = pick(F.hairColors.count)
-        switch hair {
-        case .short:
-            let n = SCNNode(geometry: F.sphere("hairS", "h\(hairI)", F.hairColors[hairI], r: 0.118))
-            n.position = SCNVector3(0, 1.555, -0.008)
-            n.scale = SCNVector3(1, 0.68, 1.02)
-            rig.addChildNode(n)
-        case .long:
-            let n = SCNNode(geometry: F.sphere("hairS", "h\(hairI)", F.hairColors[hairI], r: 0.118))
-            n.position = SCNVector3(0, 1.555, -0.008)
-            n.scale = SCNVector3(1, 0.68, 1.02)
-            rig.addChildNode(n)
-            let back = SCNNode(geometry: F.capsule("hairL", "h\(hairI)", F.hairColors[hairI], r: 0.065, h: 0.34))
-            back.position = SCNVector3(0, 1.42, -0.07)
-            back.scale = SCNVector3(1.3, 1, 0.8)
-            rig.addChildNode(back)
-        case .bald:
-            break
+        // Hair and headwear.
+        func capRings(from y0: CGFloat, grow: CGFloat) -> [EnvRing] {
+            headRings.filter { $0.y >= y0 }.map { EnvRing(y: $0.y + (grow > 0.01 ? 0.004 : 0.001), rx: $0.rx + grow, rz: $0.rz + grow, cx: $0.cx, cz: $0.cz - 0.002) }
+        }
+        switch look.hair {
+        case .pompadour:
+            _ = node(EnvMesh.loft(capRings(from: 0.13, grow: 0.007), segments: 20, capTop: true), hairMat, at: SCNVector3(0, 0, 0), parent: headHolder)
+            let q = node(SCNSphere(radius: 0.06), hairMat, at: SCNVector3(0, 0.255, 0.05), parent: headHolder)
+            q.scale = SCNVector3(1.1, 0.65, 1.5)
+        case .buzz:
+            _ = node(EnvMesh.loft(capRings(from: 0.15, grow: 0.003), segments: 20, capTop: true), hairMat, at: SCNVector3(0, 0, 0), parent: headHolder)
+        case .ponytail:
+            _ = node(EnvMesh.loft(capRings(from: 0.12, grow: 0.008), segments: 20, capTop: true), hairMat, at: SCNVector3(0, 0, 0), parent: headHolder)
+            let tail = node(SCNCapsule(capRadius: 0.026, height: 0.22), hairMat, at: SCNVector3(0, 0.12, -0.12), parent: headHolder)
+            tail.eulerAngles = SCNVector3(-0.5, 0, 0)
         case .cap:
-            let ci = pick(F.capColors.count)
-            let n = SCNNode(geometry: F.sphere("cap", "c\(ci)", F.capColors[ci], r: 0.12))
-            n.position = SCNVector3(0, 1.56, -0.005)
-            n.scale = SCNVector3(1, 0.58, 1.02)
-            rig.addChildNode(n)
-            let brim = SCNNode(geometry: F.box("brim", "c\(ci)", F.capColors[ci], w: 0.15, h: 0.014, l: 0.09))
-            brim.position = SCNVector3(0, 1.553, 0.115)
-            rig.addChildNode(brim)
+            let cm = capMat ?? hairMat
+            _ = node(EnvMesh.loft(capRings(from: 0.14, grow: 0.011), segments: 20, capTop: true), cm, at: SCNVector3(0, 0, 0), parent: headHolder)
+            let brim = node(SCNBox(width: 0.16, height: 0.008, length: 0.1, chamferRadius: 0.004), cm, at: SCNVector3(0, 0.15, 0.13), parent: headHolder)
+            brim.eulerAngles = SCNVector3(0.12, 0, 0)
         case .beanie:
-            let bi = pick(F.beanieColors.count)
-            let n = SCNNode(geometry: F.sphere("bean", "b\(bi)", F.beanieColors[bi], r: 0.126))
-            n.position = SCNVector3(0, 1.56, -0.005)
-            n.scale = SCNVector3(1, 0.78, 1.02)
-            rig.addChildNode(n)
+            let cm = m(look.accent.scaled(0.8).ns, 0.9)
+            _ = node(EnvMesh.loft(capRings(from: 0.115, grow: 0.014), segments: 20, capTop: true), cm, at: SCNVector3(0, 0, 0), parent: headHolder)
+            let band = node(SCNTube(innerRadius: 0.085, outerRadius: 0.1, height: 0.035), cm, at: SCNVector3(0, 0.135, 0), parent: headHolder)
+            band.scale = SCNVector3(1, 1, 1.1)
         }
 
-        // Arms: holder at the shoulder, parts hang below.
-        func arm(_ holder: SCNNode, x: CGFloat) {
-            holder.position = SCNVector3(x, 1.34, 0)
-            if top == .tee {
-                let s = SCNNode(geometry: F.sleeve(sleeveKey, sleeveColor, length: 0.24))
-                s.position = SCNVector3(0, -0.12, 0)
-                holder.addChildNode(s)
-                let f = SCNNode(geometry: F.sleeve(skinKey, skin, length: 0.27))
-                f.position = SCNVector3(0, -0.375, 0)
-                f.scale = SCNVector3(0.85, 1, 0.85)
-                holder.addChildNode(f)
-            } else {
-                let s = SCNNode(geometry: F.sleeve(sleeveKey, sleeveColor, length: 0.5))
-                s.position = SCNVector3(0, -0.25, 0)
-                holder.addChildNode(s)
+        // Accessories.
+        if look.glasses {
+            let frame = m(NSColor(srgbRed: 0.05, green: 0.05, blue: 0.06, alpha: 1), 0.3)
+            for sx in [-1.0, 1.0] {
+                let ring = node(SCNTorus(ringRadius: 0.024, pipeRadius: 0.003), frame, at: SCNVector3(CGFloat(sx) * 0.037, 0.148, 0.094), parent: headHolder)
+                ring.eulerAngles = SCNVector3(CGFloat.pi / 2, 0, 0)
             }
-            rig.addChildNode(holder)
+            _ = node(SCNBox(width: 0.02, height: 0.004, length: 0.004, chamferRadius: 0), frame, at: SCNVector3(0, 0.152, 0.096), parent: headHolder)
         }
-        arm(armL, x: -0.22)
-        arm(armR, x: 0.22)
-
-        // Legs with sneakers.
-        let pantsI = pick(F.pantsColors.count)
-        let shoeI = pick(F.shoeColors.count)
-        func leg(_ holder: SCNNode, x: CGFloat) {
-            holder.position = SCNVector3(x, 0.8, 0)
-            let l = SCNNode(geometry: F.cylinder("leg", "p\(pantsI)", F.pantsColors[pantsI], r: 0.066, h: 0.76))
-            l.position = SCNVector3(0, -0.38, 0)
-            holder.addChildNode(l)
-            let shoe = SCNNode(geometry: F.box("shoe", "s\(shoeI)", F.shoeColors[shoeI], w: 0.105, h: 0.06, l: 0.21))
-            shoe.position = SCNVector3(0, -0.77, 0.045)
-            holder.addChildNode(shoe)
-            rig.addChildNode(holder)
+        if look.headphones {
+            let cup = m(NSColor(srgbRed: 0.08, green: 0.08, blue: 0.09, alpha: 1), 0.4)
+            for sx in [-1.0, 1.0] {
+                let c = node(SCNCylinder(radius: 0.038, height: 0.03), cup, at: SCNVector3(CGFloat(sx) * 0.098, 0.115, 0), parent: headHolder)
+                c.eulerAngles = SCNVector3(0, 0, CGFloat.pi / 2)
+            }
+            let band = node(SCNTorus(ringRadius: 0.1, pipeRadius: 0.005), cup, at: SCNVector3(0, 0.13, 0), parent: headHolder)
+            band.eulerAngles = SCNVector3(CGFloat.pi / 2, 0, 0)
+            band.scale = SCNVector3(1, 1, 1.0)
         }
-        leg(legL, x: -0.09)
-        leg(legR, x: 0.09)
-
-        // Backpack on some.
-        if rng.unit() < 0.3 {
-            let pi = pick(F.packColors.count)
-            let pack = SCNNode(geometry: F.box("pack", "k\(pi)", F.packColors[pi], w: 0.26, h: 0.36, l: 0.13))
-            pack.position = SCNVector3(0, 1.14, -0.175)
-            rig.addChildNode(pack)
+        if look.chain {
+            let gold = m(NSColor(srgbRed: 0.95, green: 0.75, blue: 0.25, alpha: 1), 0.25, metal: 1)
+            let ch = node(SCNTorus(ringRadius: 0.085, pipeRadius: 0.004), gold, at: SCNVector3(0, 0.5, 0.045), parent: upper)
+            ch.eulerAngles = SCNVector3(0.5, 0, 0)
+        }
+        if look.cigarette {
+            let ci = node(SCNBox(width: 0.006, height: 0.006, length: 0.07, chamferRadius: 0), m(NSColor(srgbRed: 0.95, green: 0.93, blue: 0.88, alpha: 1), 0.9),
+                          at: SCNVector3(0.016, 0.066, 0.11), parent: headHolder)
+            ci.eulerAngles = SCNVector3(0.1, -0.15, 0)
+            let tip = EnvMat.emissive(NSColor(srgbRed: 1.0, green: 0.45, blue: 0.1, alpha: 1), intensity: 1.6)
+            _ = node(SCNBox(width: 0.007, height: 0.007, length: 0.006, chamferRadius: 0), tip, at: SCNVector3(0.0185, 0.0675, 0.147), parent: headHolder)
+            headHolder.addChildNode(smokeAnchor)
+            smokeAnchor.position = SCNVector3(0.02, 0.07, 0.15)
         }
 
-        // Soft shadow decal (shared geometry).
+        // Arms: shoulder holder > upper arm > elbow holder > forearm + hand.
+        func buildArm(_ holder: SCNNode, _ elbow: SCNNode, x: CGFloat) {
+            holder.position = SCNVector3(x, 0.50, 0)
+            upper.addChildNode(holder)
+            let sleeveMaterial = look.style == .hawaiian ? jacketMat : sleeveMat
+            let up = EnvMesh.loft([EnvRing(y: 0, rx: 0.056, rz: 0.054), EnvRing(y: -0.14, rx: 0.052, rz: 0.05), EnvRing(y: -0.29, rx: 0.042, rz: 0.042)],
+                                  segments: 10, capTop: true, v0: 0, v1: 0.55)
+            _ = node(up, sleeveMaterial, at: SCNVector3(0, 0, 0), parent: holder)
+            holder.addChildNode(elbow)
+            elbow.position = SCNVector3(0, -0.29, 0)
+            let fore = EnvMesh.loft([EnvRing(y: 0, rx: 0.042, rz: 0.042), EnvRing(y: -0.15, rx: 0.036, rz: 0.036), EnvRing(y: -0.27, rx: 0.03, rz: 0.03)],
+                                    segments: 10, v0: 0.55, v1: 1)
+            let foreMat = look.style == .hawaiian ? skinMat : sleeveMaterial
+            _ = node(fore, foreMat, at: SCNVector3(0, 0, 0), parent: elbow)
+            let hand = node(SCNSphere(radius: 0.034), skinMat, at: SCNVector3(0, -0.3, 0.004), parent: elbow)
+            hand.scale = SCNVector3(0.8, 1.15, 0.7)
+        }
+        buildArm(armL, elbowL, x: -0.225)
+        buildArm(armR, elbowR, x: 0.225)
+        // Phone for the idle "check your phone" pose.
+        let phoneMat = EnvMat.emissive(NSColor(srgbRed: 0.55, green: 0.75, blue: 1.0, alpha: 1), intensity: 1.2)
+        let body = SCNBox(width: 0.07, height: 0.005, length: 0.14, chamferRadius: 0.004)
+        body.materials = [m(NSColor(srgbRed: 0.03, green: 0.03, blue: 0.035, alpha: 1), 0.3), phoneMat, m(NSColor(white: 0.1, alpha: 1), 0.4),
+                          m(NSColor(white: 0.1, alpha: 1), 0.4), phoneMat, m(NSColor(white: 0.1, alpha: 1), 0.4)]
+        phone.geometry = body
+        phone.position = SCNVector3(0, -0.29, 0.045)
+        phone.eulerAngles = SCNVector3(0.2, 0, 0)
+        phone.isHidden = true
+        elbowR.addChildNode(phone)
+
+        // Legs: hip holder > thigh > knee holder > shin + shoe.
+        func buildLeg(_ hip: SCNNode, _ knee: SCNNode, x: CGFloat) {
+            hip.position = SCNVector3(x, 0.9, 0)
+            rig.addChildNode(hip)
+            let thigh = EnvMesh.loft([EnvRing(y: -0.44, rx: 0.06, rz: 0.062), EnvRing(y: -0.22, rx: 0.076, rz: 0.078), EnvRing(y: 0, rx: 0.088, rz: 0.09)],
+                                     segments: 10, v0: 0.5, v1: 1)
+            _ = node(thigh, jeansMat, at: SCNVector3(0, 0, 0), parent: hip)
+            hip.addChildNode(knee)
+            knee.position = SCNVector3(0, -0.44, 0)
+            let shin = EnvMesh.loft([EnvRing(y: -0.41, rx: 0.04, rz: 0.042), EnvRing(y: -0.2, rx: 0.05, rz: 0.054), EnvRing(y: 0, rx: 0.059, rz: 0.061)],
+                                    segments: 10, v0: 0, v1: 0.5)
+            _ = node(shin, jeansMat, at: SCNVector3(0, 0, 0), parent: knee)
+            let shoe = node(SCNBox(width: 0.1, height: 0.065, length: 0.25, chamferRadius: 0.025), shoeMat, at: SCNVector3(0, -0.43, 0.05), parent: knee)
+            _ = shoe
+            _ = node(SCNBox(width: 0.104, height: 0.02, length: 0.255, chamferRadius: 0.008), soleMat, at: SCNVector3(0, -0.457, 0.05), parent: knee)
+        }
+        buildLeg(legL, kneeL, x: -0.088)
+        buildLeg(legR, kneeR, x: 0.088)
+
         let shadowNode = SCNNode(geometry: shadow)
         shadowNode.eulerAngles.x = -CGFloat.pi / 2
         shadowNode.position = SCNVector3(0, 0.025, 0)
@@ -405,7 +319,44 @@ final class Patron {
 
         path.reserveCapacity(24)
         apply()
-        animateIdle(sway: 0)
+        pose(walk: 0, phase: 0, t: 0)
+    }
+
+    /// Fills the generated textures into the materials (main actor, once they exist).
+    @MainActor
+    func applyTextures(_ t: PatronTextureSet, smoke: CGImage?, showSmoke: Bool) {
+        EnvMat.apply(jacketMat, t.jacket, scaleX: 1, scaleY: 1)
+        EnvMat.apply(sleeveMat, t.sleeve, scaleX: 1, scaleY: 1)
+        EnvMat.apply(jeansMat, t.jeans, scaleX: 1, scaleY: 1)
+        if t.jacket.emission != nil { jacketMat.emission.intensity = 1.5 }
+        if t.sleeve.emission != nil { sleeveMat.emission.intensity = 1.5 }
+        if look.style == .varsity { jacketMat.roughness.intensity = 1 }
+        faceMat.diffuse.contents = t.face
+        EnvMat.configure(faceMat.diffuse, repeating: false)
+        hairMat.diffuse.contents = t.hair
+        EnvMat.configure(hairMat.diffuse, repeating: true)
+        if let capMat, let cap = t.cap {
+            capMat.diffuse.contents = cap
+            EnvMat.configure(capMat.diffuse, repeating: true)
+        }
+        if look.cigarette, let smoke, showSmoke {
+            let ps = SCNParticleSystem()
+            ps.particleImage = smoke
+            ps.birthRate = 7
+            ps.particleLifeSpan = 2.6
+            ps.particleLifeSpanVariation = 0.8
+            ps.particleSize = 0.05
+            ps.particleSizeVariation = 0.02
+            ps.particleColor = NSColor(srgbRed: 0.8, green: 0.8, blue: 0.85, alpha: 0.10)
+            ps.particleVelocity = 0.12
+            ps.particleVelocityVariation = 0.05
+            ps.emittingDirection = SCNVector3(0, 1, 0.1)
+            ps.spreadingAngle = 25
+            ps.blendMode = .alpha
+            ps.isLightingEnabled = false
+            ps.isLocal = false
+            smokeAnchor.addParticleSystem(ps)
+        }
     }
 
     func setHidden(_ h: Bool) {
@@ -428,59 +379,115 @@ final class Patron {
         heading += diff * min(1, dt * rate)
     }
 
-    /// Advances one frame. `animate` is false when far from the player (no limb animation, no node writes for limbs).
-    func update(dt: CGFloat, clock: CGFloat, player: CGPoint, animate: Bool, visible: Bool) -> Outcome {
+    func beginIdle(until: CGFloat) {
+        state = .idle(until: until)
+        idleKind = Int(rng.unit() * 3) % 3
+        idleLean = rng.range(-1, 1)
+        playClock = 0
+        path.removeAll(keepingCapacity: true)
+    }
+
+    // MARK: Pose
+
+    /// Sets every joint. `walk` blends the walk cycle (0 standing ... 1 full stride).
+    private func pose(walk: CGFloat, phase ph: CGFloat, t: CGFloat) {
+        let s = sin(ph), cph = cos(ph)
+        let breathe = sin(t * 1.6) * 0.012
+        let legA = swing * walk
+        legL.eulerAngles = SCNVector3(-legA * s * (limp ? 0.5 : 1), 0, 0.02)
+        legR.eulerAngles = SCNVector3(legA * s, 0, -0.02)
+        kneeL.eulerAngles = SCNVector3(0.95 * walk * max(0, cph) * (limp ? 0.5 : 1), 0, 0)
+        kneeR.eulerAngles = SCNVector3(0.95 * walk * max(0, -cph), 0, 0)
+        let armA = 0.55 * walk
+        armL.eulerAngles = SCNVector3(armA * s, 0, 0.07 + breathe)
+        armR.eulerAngles = SCNVector3(-armA * s, 0, -0.07 - breathe)
+        elbowL.eulerAngles = SCNVector3(-(0.18 + 0.55 * walk * max(0, -s)), 0, 0)
+        elbowR.eulerAngles = SCNVector3(-(0.18 + 0.55 * walk * max(0, s)), 0, 0)
+        rig.position = SCNVector3(0, abs(s) * bounce * walk, 0)
+        upper.eulerAngles = SCNVector3(0.04 * walk + breathe, s * 0.09 * walk, 0)
+        rig.eulerAngles = SCNVector3(0, 0, limp ? s * 0.04 * walk : 0)
+        headHolder.eulerAngles = SCNVector3(-0.03 * cos(ph * 2) * walk, headYaw, 0)
+        phone.isHidden = true
+    }
+
+    // MARK: Update
+
+    /// Advances one frame. `animate` is false when far from the player (no limb animation).
+    func update(dt: CGFloat, clock: CGFloat, player: CGPoint, colliders: [CGRect], animate: Bool, visible: Bool) -> Outcome {
         var outcome = Outcome.none
+        playClock += dt
+        // Head glances: pick a new look target every couple of seconds.
+        glanceClock -= dt
+        if glanceClock <= 0 {
+            glanceClock = rng.range(1.2, 3.8)
+            headYawTarget = rng.unit() < 0.5 ? 0 : rng.range(-0.9, 0.9)
+        }
         switch state {
         case .playing(let until):
-            playClock += dt
             turn(toward: atan2(-facingX, -facingZ), dt: dt, rate: 6)
+            headYaw += (rng.unit() < 0.0 ? 0 : (sin(playClock * 0.9) * 0.08 - headYaw)) * min(1, dt * 4)
             if animate {
-                armL.eulerAngles = SCNVector3(-1.2 + sin(playClock * 7.0) * 0.10, 0, 0.12)
-                armR.eulerAngles = SCNVector3(-1.2 + sin(playClock * 9.3 + 1) * 0.12, 0, -0.12)
-                legL.eulerAngles = SCNVector3(0, 0, 0)
-                legR.eulerAngles = SCNVector3(0, 0, 0)
-                rig.position = SCNVector3(0, sin(playClock * 5.5) * 0.012, 0)
+                pose(walk: 0, phase: 0, t: playClock)
+                // Hands on the controls: left works the stick, right hammers buttons; body leans in and shifts weight.
+                let stick = sin(playClock * 3.1) * 0.06, mash = abs(sin(playClock * 9.7)) * 0.10 * (sin(playClock * 0.8) > -0.3 ? 1 : 0.2)
+                armL.eulerAngles = SCNVector3(-0.95 + stick, 0, 0.14)
+                armR.eulerAngles = SCNVector3(-1.0, 0, -0.14)
+                elbowL.eulerAngles = SCNVector3(-1.0 + stick * 0.8, 0, 0)
+                elbowR.eulerAngles = SCNVector3(-0.95 - mash, 0, 0)
+                upper.eulerAngles = SCNVector3(0.13 + sin(playClock * 2.2) * 0.012, sin(playClock * 0.6) * 0.05, 0)
+                headHolder.eulerAngles = SCNVector3(-0.1 + sin(playClock * 1.4) * 0.03, headYaw, 0)
+                rig.eulerAngles = SCNVector3(0, 0, sin(playClock * 0.7) * 0.025)
+                rig.position = SCNVector3(0, 0, 0)
             }
-            if clock >= until {
-                state = .walking
-                intent = .none
-                outcome = .finishedActivity
-            }
+            if clock >= until { state = .walking; intent = .none; outcome = .finishedActivity }
         case .watching(let until):
-            playClock += dt
             turn(toward: atan2(-facingX, -facingZ), dt: dt, rate: 4)
             if animate {
-                armL.eulerAngles = SCNVector3(-0.55, 0, -0.32)
-                armR.eulerAngles = SCNVector3(-0.55, 0, 0.32)
-                legL.eulerAngles = SCNVector3(0, 0, 0)
-                legR.eulerAngles = SCNVector3(0, 0, 0)
-                rig.position = SCNVector3(0, 0, 0)
-                rig.eulerAngles = SCNVector3(0, 0, sin(playClock * 0.9) * 0.02)
+                pose(walk: 0, phase: 0, t: playClock)
+                armL.eulerAngles = SCNVector3(-0.35, 0, 0.12)
+                elbowL.eulerAngles = SCNVector3(-1.3, 0, 0)       // arms folded
+                armR.eulerAngles = SCNVector3(-0.35, 0, -0.12)
+                elbowR.eulerAngles = SCNVector3(-1.3, 0, 0)
+                headHolder.eulerAngles = SCNVector3(-0.05, sin(playClock * 0.5) * 0.12, 0)
+                rig.eulerAngles = SCNVector3(0, 0, sin(playClock * 0.9) * 0.025)
             }
-            if clock >= until {
-                state = .walking
-                intent = .none
-                outcome = .finishedActivity
+            if clock >= until { state = .walking; intent = .none; outcome = .finishedActivity }
+        case .idle(let until):
+            headYaw += (headYawTarget - headYaw) * min(1, dt * 3)
+            if animate {
+                pose(walk: 0, phase: 0, t: playClock)
+                rig.eulerAngles = SCNVector3(0, 0, idleLean * 0.03 + sin(playClock * 0.6) * 0.01)      // leaning on a foot
+                if idleKind == 1 {                                                                       // checking a phone
+                    armR.eulerAngles = SCNVector3(-0.75, 0, -0.1)
+                    elbowR.eulerAngles = SCNVector3(-1.85, 0, 0)
+                    headHolder.eulerAngles = SCNVector3(0.35, headYaw * 0.3, 0)
+                    phone.isHidden = false
+                } else if idleKind == 2 {                                                                // hand in pocket
+                    armL.eulerAngles = SCNVector3(0.1, 0, 0.35)
+                    elbowL.eulerAngles = SCNVector3(-0.55, 0, 0)
+                }
             }
+            if clock >= until { state = .walking; outcome = .needGoal }
         case .walking:
             guard let next = path.first else {
                 speedNow = 0
+                walkBlend += (0 - walkBlend) * min(1, dt * 8)
                 outcome = .needGoal
-                if animate { animateIdle(sway: clock) }
+                if animate { pose(walk: walkBlend, phase: phase, t: clock) }
                 break
             }
             let dx = next.x - pos.x, dz = next.y - pos.y
             let dist = (dx * dx + dz * dz).squareRoot()
-            if dist < 0.12 {
+            if dist < 0.14 {
                 path.removeFirst()
                 if path.isEmpty {
                     switch intent {
                     case .play:
-                        state = .playing(until: clock + CGFloat.random(in: 4...12))
+                        let long: CGFloat = role == .player ? rng.range(18, 45) : rng.range(6, 14)
+                        state = .playing(until: clock + long)
                         playClock = 0
                     case .watch:
-                        state = .watching(until: clock + CGFloat.random(in: 5...14))
+                        state = .watching(until: clock + rng.range(5, 14))
                         playClock = 0
                     case .none:
                         break
@@ -490,51 +497,41 @@ final class Patron {
                 break
             }
             var vx = dx / dist, vz = dz / dist
-            var speed = baseSpeed * speedScale
+            var speed = baseSpeed
 
-            // Keep clear of the player: slow down when they are close ahead, and drift sideways away.
+            // Keep clear of the player: slow down when they are close ahead and drift away.
             let px = pos.x - player.x, pz = pos.y - player.y
             let pd = (px * px + pz * pz).squareRoot()
-            if pd < 1.8, pd > 0.001 {
+            if pd < 2.0, pd > 0.001 {
                 let ahead = (-px * vx - pz * vz) / pd
-                if ahead > 0.3 { speed *= max(0.0, min(1, (pd - 0.8) / 1.0)) }
+                if ahead > 0.25 { speed *= max(0.0, min(1, (pd - 0.75) / 1.1)) }
                 if !approachingSpot {
-                    let push = (1.8 - pd) * 0.6
+                    let push = (2.0 - pd) * 0.7
                     vx += px / pd * push
                     vz += pz / pd * push
                 }
             }
+            vx += avoid.x
+            vz += avoid.y
             speedNow += (speed - speedNow) * min(1, dt * 6)
             let vl = max(0.001, (vx * vx + vz * vz).squareRoot())
             pos.x += vx / vl * speedNow * dt
             pos.y += vz / vl * speedNow * dt
             turn(toward: atan2(vx, vz), dt: dt, rate: 8)
-
-            // Walk cycle.
-            phase += speedNow * dt * 5.0 * cadence
-            if animate {
-                let s = sin(phase)
-                var swingL = s * legSwing, swingR = -s * legSwing
-                if gait == .limp { swingL *= 0.45 }
-                legL.eulerAngles = SCNVector3(swingL, 0, 0)
-                legR.eulerAngles = SCNVector3(swingR, 0, 0)
-                armL.eulerAngles = SCNVector3(-s * 0.5, 0, 0.05)
-                armR.eulerAngles = SCNVector3(s * 0.5, 0, -0.05)
-                rig.position = SCNVector3(0, abs(s) * bounce, 0)
-                rig.eulerAngles = SCNVector3(0, 0, gait == .limp ? s * 0.05 : 0)
-            }
+            walkBlend += (min(1, speedNow / 1.2) - walkBlend) * min(1, dt * 8)
+            phase += speedNow * dt * 4.6
+            headYaw += (headYawTarget * 0.25 - headYaw) * min(1, dt * 2)
+            if animate { pose(walk: walkBlend, phase: phase, t: clock) }
+        }
+        // Slide out of props and cabinets (axis-aligned boxes grown by the body radius).
+        let r: CGFloat = 0.24
+        for b in colliders where pos.x > b.minX - r && pos.x < b.maxX + r && pos.y > b.minY - r && pos.y < b.maxY + r {
+            let dl = pos.x - (b.minX - r), dr = (b.maxX + r) - pos.x, dd = pos.y - (b.minY - r), du = (b.maxY + r) - pos.y
+            let m = min(min(dl, dr), min(dd, du))
+            if m == dl { pos.x = b.minX - r } else if m == dr { pos.x = b.maxX + r } else if m == dd { pos.y = b.minY - r } else { pos.y = b.maxY + r }
         }
         if visible { apply() }
         return outcome
-    }
-
-    private func animateIdle(sway: CGFloat) {
-        legL.eulerAngles = SCNVector3(0, 0, 0)
-        legR.eulerAngles = SCNVector3(0, 0, 0)
-        armL.eulerAngles = SCNVector3(0, 0, 0.05)
-        armR.eulerAngles = SCNVector3(0, 0, -0.05)
-        rig.position = SCNVector3(0, 0, 0)
-        rig.eulerAngles = SCNVector3(0, 0, sin(sway * 0.8) * 0.015)
     }
 }
 
@@ -549,18 +546,26 @@ final class PatronSystem: @unchecked Sendable {
         var facingZ: CGFloat
     }
 
+    struct PoseInfo {
+        var pos: CGPoint
+        var heading: CGFloat
+        var busy: Bool
+    }
+
     let root = SCNNode()
     private let lock = NSLock()
     private var patrons: [Patron] = []
     private var nav = ArcadeNav()
     private var spots: [Spot] = []
+    private var colliders: [CGRect] = []
     private var rng = ArcadeRNG(seed: 0xFA7)
     private var clock: CGFloat = 0
-    private var activeCount = 14
+    private var activeCount = 6
     private var positionsBuf: [CGPoint] = []
 
     @MainActor
-    func rebuild(nav newNav: ArcadeNav, cabinets: [CabinetNode], count: Int) {
+    func rebuild(nav newNav: ArcadeNav, cabinets: [CabinetNode], colliders newColliders: [CGRect], count: Int,
+                 onTextures: (@escaping (ArcadeTextureSet) -> Void) -> Void) {
         lock.lock()
         let old = patrons
         patrons = []
@@ -576,28 +581,24 @@ final class PatronSystem: @unchecked Sendable {
                                  facingX: c.facingX, facingZ: c.facingZ))
         }
 
-        var localRng = ArcadeRNG(seed: 0xFA7)
+        var localRng = ArcadeSeed.rng(0xFA7)
         let shadow = CabinetFactory.contactShadowGeometry
+        let looks = PatronLook.plan(count: ArcadeTextureSet.patronPlanCount, seed: ArcadeSeed.value)
         var made: [Patron] = []
-        made.reserveCapacity(count)
-        for _ in 0..<count {
+        for i in 0..<min(count, looks.count) {
             let start = newNav.nodes[Int(localRng.unit() * CGFloat(newNav.nodes.count)) % newNav.nodes.count]
-            let p = Patron(position: start, rng: &localRng, shadow: shadow)
+            let p = Patron(position: start, look: looks[i], role: i < 2 ? .player : .wanderer, shadow: shadow)
             root.addChildNode(p.root)
             made.append(p)
-        }
-        // One pair walks together: patron 1 follows patron 0.
-        if made.count >= 2 {
-            let leader = made[0], follower = made[1]
-            follower.pos = CGPoint(x: leader.pos.x + 0.6, y: leader.pos.y)
-            follower.isFollower = true
-            leader.buddy = follower
-            follower.setBaseSpeed(leader.baseSpeed)
+            onTextures { set in
+                if i < set.patrons.count { p.applyTextures(set.patrons[i], smoke: set.smoke, showSmoke: true) }
+            }
         }
 
         lock.lock()
         nav = newNav
         spots = newSpots
+        colliders = newColliders
         rng = localRng
         patrons = made
         positionsBuf.reserveCapacity(count)
@@ -619,40 +620,42 @@ final class PatronSystem: @unchecked Sendable {
         return positionsBuf
     }
 
+    func poses() -> [PoseInfo] {
+        lock.lock()
+        defer { lock.unlock() }
+        let n = min(activeCount, patrons.count)
+        return (0..<n).map { PoseInfo(pos: patrons[$0].pos, heading: patrons[$0].heading, busy: patrons[$0].isBusy) }
+    }
+
     func update(dt: CGFloat, player: CGPoint) {
         lock.lock()
         defer { lock.unlock() }
         clock += dt
         let n = patrons.count
-        var i = 0
-        while i < n {
+        for i in 0..<n {
             let p = patrons[i]
-            i += 1
             let dx = p.pos.x - player.x, dz = p.pos.y - player.y
             let d2 = dx * dx + dz * dz
-            let hidden = (i - 1) >= activeCount || d2 > 34 * 34
+            let hidden = i >= activeCount || d2 > 40 * 40
             p.setHidden(hidden)
-            if (i - 1) >= activeCount { continue }
-            if p.isFollower, let lead = findLeader(of: p) {
-                let lx = lead.pos.x - p.pos.x, lz = lead.pos.y - p.pos.y
-                p.speedScale = (lx * lx + lz * lz) > 2.6 ? 1.3 : 1
-            } else {
-                p.speedScale = 1
+            if i >= activeCount { continue }
+            // Separation from other patrons.
+            var ax: CGFloat = 0, az: CGFloat = 0
+            for j in 0..<n where j != i && j < activeCount {
+                let ox = p.pos.x - patrons[j].pos.x, oz = p.pos.y - patrons[j].pos.y
+                let od = (ox * ox + oz * oz).squareRoot()
+                if od < 1.1, od > 0.001 {
+                    ax += ox / od * (1.1 - od)
+                    az += oz / od * (1.1 - od)
+                }
             }
-            switch p.update(dt: dt, clock: clock, player: player, animate: d2 < 400, visible: !hidden) {
-            case .needGoal:
-                if !p.isFollower { chooseGoal(p) }
-            case .finishedActivity:
-                leaveCabinet(p)
-            case .none:
-                break
+            p.avoid = CGPoint(x: ax, y: az)
+            switch p.update(dt: dt, clock: clock, player: player, colliders: colliders, animate: d2 < 400, visible: !hidden) {
+            case .needGoal: chooseGoal(p)
+            case .finishedActivity: leaveCabinet(p)
+            case .none: break
             }
         }
-    }
-
-    private func findLeader(of f: Patron) -> Patron? {
-        for p in patrons where p.buddy === f { return p }
-        return nil
     }
 
     private func randomIndex(_ n: Int) -> Int { Int(rng.unit() * CGFloat(n)) % max(1, n) }
@@ -660,48 +663,34 @@ final class PatronSystem: @unchecked Sendable {
     private func chooseGoal(_ p: Patron) {
         p.intent = .none
         p.approachingSpot = false
-        var dest: CGPoint?
-        var followerDest: CGPoint?
-        var followerIntent = Patron.Intent.none
         let r = rng.unit()
-        if !spots.isEmpty, r < 0.78 {
+        let playChance: CGFloat = p.role == .player ? 0.70 : 0.10
+        let watchChance: CGFloat = p.role == .player ? 0.12 : 0.15
+        let idleChance: CGFloat = p.role == .player ? 0.04 : 0.22
+        if r < idleChance {
+            p.beginIdle(until: clock + rng.range(2.5, 7))
+            return
+        }
+        var dest: CGPoint?
+        if !spots.isEmpty, r < idleChance + playChance + watchChance {
             let s = spots[randomIndex(spots.count)]
             p.facingX = s.facingX
             p.facingZ = s.facingZ
-            let perpX = -s.facingZ, perpZ = s.facingX
-            let lateral: CGFloat = rng.unit() < 0.5 ? -0.5 : 0.5
-            let watch = CGPoint(x: s.point.x + s.facingX * 0.85 + perpX * lateral, y: s.point.y + s.facingZ * 0.85 + perpZ * lateral)
-            if r < 0.58 {
+            if r < idleChance + playChance {
                 dest = s.point
                 p.intent = .play
-                followerDest = watch
-                followerIntent = .watch
             } else {
-                dest = watch
+                let perpX = -s.facingZ, perpZ = s.facingX
+                let lateral: CGFloat = rng.unit() < 0.5 ? -0.6 : 0.6
+                dest = CGPoint(x: s.point.x + s.facingX * 0.85 + perpX * lateral, y: s.point.y + s.facingZ * 0.85 + perpZ * lateral)
                 p.intent = .watch
-                followerDest = CGPoint(x: watch.x + perpX * 0.7, y: watch.y + perpZ * 0.7)
-                followerIntent = .watch
             }
             p.approachingSpot = true
         } else if !nav.nodes.isEmpty {
-            let target = nav.nodes[randomIndex(nav.nodes.count)]
-            dest = target
-            let ox = target.x - p.pos.x, oz = target.y - p.pos.y
-            let l = max(0.001, (ox * ox + oz * oz).squareRoot())
-            followerDest = CGPoint(x: target.x - oz / l * 0.7, y: target.y + ox / l * 0.7)
+            dest = nav.nodes[randomIndex(nav.nodes.count)]
         }
         guard let goal = dest else { return }
         p.path = nav.route(from: p.pos, to: goal)
-
-        if let f = p.buddy, let fd = followerDest {
-            f.path = nav.route(from: f.pos, to: fd)
-            f.state = .walking
-            f.intent = followerIntent
-            f.facingX = p.facingX
-            f.facingZ = p.facingZ
-            f.approachingSpot = followerIntent != .none
-            f.setBaseSpeed(p.baseSpeed)
-        }
     }
 
     private func leaveCabinet(_ p: Patron) {

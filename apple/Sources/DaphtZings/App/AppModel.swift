@@ -75,6 +75,15 @@ struct ImportReportItem: Identifiable {
     let report: ImportReport
 }
 
+/// Asks the root view to show the "Add Your Own Files" wizard.
+struct ImportWizardRequest: Identifiable {
+    let id = UUID()
+    /// Game to start with (nil lets the user pick, or lets the dropped files pick).
+    var gameID: String?
+    /// Open on the "Check my library" tab.
+    var startsInLibraryCheck = false
+}
+
 struct PlayFailure: Identifiable {
     let id = UUID()
     let gameTitle: String
@@ -132,6 +141,7 @@ final class AppModel: ObservableObject {
     // Presentation
     @Published var lastError: String?
     @Published var importReportItem: ImportReportItem?
+    @Published var importWizardRequest: ImportWizardRequest?
     @Published var playFailure: PlayFailure?
     @Published var showHypseusMissing = false
 
@@ -451,6 +461,38 @@ final class AppModel: ObservableObject {
                 self.lastError = "Import failed: \(error.localizedDescription)"
             }
         }
+    }
+
+    /// Opens the step-by-step "Add Your Own Files" wizard, optionally on one game.
+    func openImportWizard(for gameID: String?) {
+        importWizardRequest = ImportWizardRequest(gameID: gameID)
+    }
+
+    /// Opens the wizard on its "Check my library" tab.
+    func openLibraryCheck() {
+        importWizardRequest = ImportWizardRequest(gameID: nil, startsInLibraryCheck: true)
+    }
+
+    /// Like `rescan()`, but returns once the new results are in place (the wizard needs that before it offers Play).
+    func rescanAndWait() async {
+        scanTask?.cancel()
+        let scanner = LibraryScanner(paths: paths)
+        let snapshot = games
+        isScanning = true
+        let result = await Task.detached(priority: .userInitiated) {
+            scanner.scan(games: snapshot)
+        }.value
+        installs = result
+        assetCache.removeAll()
+        bumpLibrary()
+        isScanning = false
+    }
+
+    /// Adds a folder as an extra (EmuELEC / Batocera style) library root without asking again.
+    func registerExternalRoot(_ url: URL) {
+        guard !paths.externalRoots.contains(url) else { return }
+        paths.externalRoots.append(url)
+        persistPaths()
     }
 
     func presentImportPanel() {

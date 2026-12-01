@@ -25,6 +25,7 @@ struct DaphtZingsApp: App {
                 .frame(minWidth: 1100, minHeight: 700)
                 .preferredColorScheme(.dark)
                 .onOpenURL { model.handle(url: $0) }
+                .onAppear { if ArcadeSnapshot.isActive { model.viewMode = .arcade } }
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1320, height: 840)
@@ -46,6 +47,9 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button("Import…") { model.presentImportPanel() }
                 .keyboardShortcut("o", modifiers: .command)
+            Button("Add Your Own Files…") { model.openImportWizard(for: nil) }
+                .keyboardShortcut("i", modifiers: [.command, .shift])
+            Button("Check My Library…") { model.openLibraryCheck() }
         }
 
         CommandMenu("Library") {

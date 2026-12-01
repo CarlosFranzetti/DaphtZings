@@ -69,6 +69,9 @@ struct RootView: View {
             ImportReportView(report: item.report)
                 .environmentObject(model)
         }
+        .sheet(item: $model.importWizardRequest) { request in
+            ImportWizardView(model: model, request: request)
+        }
         .sheet(isPresented: $model.showHypseusMissing) {
             HypseusMissingView().environmentObject(model)
         }
@@ -223,6 +226,10 @@ private struct TopBar: View {
                 .font(Theme.label(12, weight: .medium))
                 .foregroundStyle(Theme.textTertiary)
                 .monospacedDigit()
+
+            IconButton(systemImage: "plus.square.on.square", label: "Add your own files\u{2026} (\u{21E7}\u{2318}I)") {
+                model.openImportWizard(for: nil)
+            }
 
             syncButton
         }

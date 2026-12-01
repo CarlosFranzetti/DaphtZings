@@ -1,4 +1,5 @@
 import AppKit
+import Metal
 import SceneKit
 import DaphtZingsCore
 
@@ -70,8 +71,14 @@ final class ArcadeScene {
     private var textureWaiters: [(ArcadeTextureSet) -> Void] = []
     private var pendingParticles: (CGFloat, CGFloat)?
     private var pocketNodes: [SCNNode] = []
+    /// Per cabinet (same order as `cabinets`): the aisle index it belongs to and which wall row it stands on.
+    private(set) var cabinetAisle: [Int] = []
+    private(set) var cabinetRow: [Int] = []
+    private var spotNodes: [SCNNode] = []
+    private var spotSmooth = CGPoint.zero
+    private var props: EnvProps?
 
-    private let fogColor = NSColor(srgbRed: 0.11, green: 0.07, blue: 0.17, alpha: 1)
+    private let fogColor = NSColor(srgbRed: 0.07, green: 0.05, blue: 0.11, alpha: 1)
 
     init(games: [Game], quality: ArcadeQuality) {
         self.quality = quality
@@ -94,16 +101,21 @@ final class ArcadeScene {
         camera.fieldOfView = 70
         camera.zNear = 0.05
         camera.wantsExposureAdaptation = false
-        camera.exposureOffset = -0.35
-        camera.vignettingIntensity = 0.4
-        camera.vignettingPower = 1.0
+        camera.exposureOffset = -0.5
+        camera.vignettingIntensity = 0.55
+        camera.vignettingPower = 1.2
         camera.bloomThreshold = 1.15   // only bright emissives (marquees, screens, neon) bloom
+        // Gritty grade: a little desaturated, more contrast, fine film grain.
+        camera.saturation = 0.9
+        camera.contrast = 0.16
+        camera.grainScale = 1.2
+        camera.grainIsColored = false
 
         // Lights (5 in total, no shadows): dim ambient and key so screens, marquees and neon carry the scene.
         let amb = SCNLight()
         amb.type = .ambient
-        amb.color = NSColor(srgbRed: 1.0, green: 0.93, blue: 0.86, alpha: 1)
-        amb.intensity = 95
+        amb.color = NSColor(srgbRed: 0.85, green: 0.84, blue: 1.0, alpha: 1)
+        amb.intensity = 48
         let ambNode = SCNNode()
         ambNode.light = amb
         scene.rootNode.addChildNode(ambNode)
@@ -111,7 +123,7 @@ final class ArcadeScene {
         let sun = SCNLight()
         sun.type = .directional
         sun.color = NSColor(srgbRed: 1.0, green: 0.96, blue: 0.9, alpha: 1)
-        sun.intensity = 70
+        sun.intensity = 26
         sun.castsShadow = false
         let sunNode = SCNNode()
         sunNode.light = sun
@@ -122,7 +134,7 @@ final class ArcadeScene {
             let l = SCNLight()
             l.type = .omni
             l.color = NSColor(srgbRed: 1.0, green: 0.88, blue: 0.75, alpha: 1)
-            l.intensity = 420
+            l.intensity = 340
             l.attenuationStartDistance = 0.5
             l.attenuationEndDistance = 10
             l.attenuationFalloffExponent = 2
@@ -133,6 +145,36 @@ final class ArcadeScene {
             scene.rootNode.addChildNode(n)
             omniNodes.append(n)
         }
+
+        // High quality only: two shadow-casting spots that travel with the player (pooled light, soft shadows).
+        for k in 0..<2 {
+            let l = SCNLight()
+            l.type = .spot
+            l.color = k == 0 ? NSColor(srgbRed: 1.0, green: 0.86, blue: 0.7, alpha: 1) : NSColor(srgbRed: 0.7, green: 0.8, blue: 1.0, alpha: 1)
+            l.intensity = k == 0 ? 520 : 380
+            l.spotInnerAngle = 25
+            l.spotOuterAngle = 75
+            l.attenuationStartDistance = 1
+            l.attenuationEndDistance = 11
+            l.attenuationFalloffExponent = 2
+            l.castsShadow = true
+            l.shadowMapSize = CGSize(width: 1024, height: 1024)
+            l.shadowSampleCount = 4
+            l.shadowRadius = 5
+            l.shadowColor = NSColor(white: 0, alpha: 0.65)
+            l.shadowBias = 0.02
+            l.zNear = 0.3
+            l.zFar = 12
+            let n = SCNNode()
+            n.light = l
+            n.position = SCNVector3(0, 3.7, 0)
+            n.eulerAngles = SCNVector3(-CGFloat.pi / 2, 0, 0)
+            n.isHidden = true
+            scene.rootNode.addChildNode(n)
+            spotNodes.append(n)
+        }
+        // Image-based reflections (very dark), once the textures exist.
+        scene.lightingEnvironment.intensity = 0.55
 
         scene.rootNode.addChildNode(smokeNode)
         // The dust emitter rides on the player rig (not the yaw), so it only exists around the player.
@@ -151,9 +193,16 @@ final class ArcadeScene {
         camera.bloomIntensity = q.bloomIntensity
         camera.bloomBlurRadius = q.bloomBlurRadius
         camera.bloomIterationCount = q.bloomIterations
-        camera.grainIntensity = q == .low ? 0 : 0.16
-        camera.colorFringeStrength = q == .low ? 0 : 0.2
-        camera.colorFringeIntensity = q == .low ? 0 : 0.2
+        camera.grainIntensity = q == .low ? 0 : 0.2
+        camera.colorFringeStrength = q == .low ? 0 : 0.7
+        camera.colorFringeIntensity = q == .low ? 0 : 0.15
+        let ssao = q == .high
+        camera.screenSpaceAmbientOcclusionIntensity = ssao ? 0.9 : 0
+        camera.screenSpaceAmbientOcclusionRadius = 0.6
+        camera.screenSpaceAmbientOcclusionBias = 0.03
+        camera.screenSpaceAmbientOcclusionDepthThreshold = 0.25
+        camera.screenSpaceAmbientOcclusionNormalThreshold = 0.4
+        for n in spotNodes { n.isHidden = !ssao }
         camera.zFar = q.drawDistance
         smokeNode.isHidden = (q == .low)
         dustNode.isHidden = (q == .low)
@@ -161,7 +210,7 @@ final class ArcadeScene {
         applyPockets()
     }
 
-    private var patronCount: Int { quality == .low ? 10 : (quality == .medium ? 12 : 14) }
+    private var patronCount: Int { quality == .low ? 3 : (quality == .medium ? 5 : 6) }
 
     private func applyPockets() {
         let n = quality == .low ? 0 : (quality == .medium ? 3 : 6)
@@ -180,6 +229,8 @@ final class ArcadeScene {
         aisles.removeAll()
         omniAisle = [-1, -1, -1]
         omniOrder.removeAll()
+        cabinetAisle.removeAll()
+        cabinetRow.removeAll()
         buildWorld(games: games)
         applyQuality(quality)
     }
@@ -393,7 +444,7 @@ final class ArcadeScene {
         worldRoot.addChildNode(staticRoot)
         worldRoot.addChildNode(decalRoot)
         worldRoot.addChildNode(neonRoot)
-        var decorRng = ArcadeRNG(seed: 0xDEC0)
+        var decorRng = ArcadeSeed.rng(0xDEC0)
 
         let chunks = makeChunks(games)
         let rows = max(1, (chunks.count + 1) / 2)
@@ -407,7 +458,7 @@ final class ArcadeScene {
             let side: CGFloat = a % 2 == 0 ? -1 : 1
             let row = a / 2
             let zk = firstBayZ + CGFloat(row) * rowPitch
-            var rng = ArcadeRNG(seed: 0xA15E &+ UInt64(a) &* 7919)
+            var rng = ArcadeSeed.rng(0xA15E &+ UInt64(a) &* 7919)
             var cursor: [CGFloat] = [concourseHalf + 1.5 + rng.range(0, 0.6), concourseHalf + 1.8 + rng.range(0, 0.6)]
             for (i, game) in chunk.games.enumerated() {
                 let r = i % 2                                   // 0: row on -z wall, 1: row on +z wall
@@ -431,6 +482,8 @@ final class ArcadeScene {
                 c.place(x: x, z: z, yaw: yaw)
                 worldRoot.addChildNode(c.root)
                 cabinets.append(c)
+                cabinetAisle.append(a)
+                cabinetRow.append(r)
                 colliders.append(c.collisionRect)
                 dots.append(ArcadeLayout.Dot(point: CGPoint(x: x, y: z), accent: c.accent))
             }
@@ -451,28 +504,37 @@ final class ArcadeScene {
             bays.first(where: { $0.side == side && $0.row == row })?.length ?? 0
         }
 
-        // 2. Walls and partitions (each adds a collider). Face materials are shared per (rounded) length.
-        let endMat = CabinetFactory.makeMaterial(NSColor(srgbRed: 0.24, green: 0.16, blue: 0.29, alpha: 1))
+        // 2. Walls and partitions (each adds a collider). Painted block (teal / plum) or black drywall per bay,
+        // with PBR materials shared per (variant, rounded length).
+        let endMat = CabinetFactory.makeMaterial(NSColor(srgbRed: 0.12, green: 0.09, blue: 0.15, alpha: 1))
         var wallFaceMats: [Int: SCNMaterial] = [:]
-        func faceMaterial(longSide: CGFloat) -> SCNMaterial {
-            let key = max(2, Int((longSide * 2).rounded()))
+        var bayVariant: [Int: Int] = [:]
+        for bay in bays {
+            let r = decorRng.unit()
+            bayVariant[bay.row * 2 + (bay.side < 0 ? 0 : 1)] = r < 0.4 ? 0 : (r < 0.75 ? 1 : 2)
+        }
+        func variantAt(x: CGFloat, z: CGFloat) -> Int {
+            if z < plazaDepth { return 0 }
+            let row = min(max(0, Int((z - plazaDepth) / rowPitch)), max(0, rows - 1))
+            return bayVariant[row * 2 + (x < 0 ? 0 : 1)] ?? 0
+        }
+        func faceMaterial(longSide: CGFloat, variant: Int) -> SCNMaterial {
+            let key = max(2, Int((longSide * 2).rounded())) * 4 + variant
             if let m = wallFaceMats[key] { return m }
-            let m = SCNMaterial()
-            m.lightingModel = .physicallyBased
-            m.diffuse.contents = NSColor(srgbRed: 0.22, green: 0.15, blue: 0.26, alpha: 1)
-            m.roughness.contents = 0.85
-            m.metalness.contents = 0.0
-            Self.configure(m.diffuse, repeating: false, scale: SCNMatrix4MakeScale(CGFloat(key) / 8, 1, 1))
-            m.diffuse.wrapS = .repeat
+            let m = EnvMat.pbr(NSColor(srgbRed: 0.14, green: 0.10, blue: 0.17, alpha: 1), rough: 0.85)
+            let reps = longSide / 2.0
             wallFaceMats[key] = m
-            onTextures { set in m.diffuse.contents = set.wall }
+            onTextures { set in
+                let tex = variant == 0 ? set.wallBlockTeal : (variant == 1 ? set.wallBlockPlum : set.wallDrywall)
+                EnvMat.apply(m, tex, scaleX: reps, scaleY: 1, normalStrength: 1.2)
+            }
             return m
         }
         func addWall(_ x0: CGFloat, _ x1: CGFloat, _ z0: CGFloat, _ z1: CGFloat) {
             let w = x1 - x0, d = z1 - z0
             guard w > 0.01, d > 0.01 else { return }
             let box = SCNBox(width: w, height: ceilingHeight, length: d, chamferRadius: 0)
-            let face = faceMaterial(longSide: max(w, d))
+            let face = faceMaterial(longSide: max(w, d), variant: variantAt(x: (x0 + x1) / 2, z: (z0 + z1) / 2))
             // SCNBox materials: front, right, back, left, top, bottom.
             box.materials = w >= d ? [face, endMat, face, endMat, endMat, endMat] : [endMat, face, endMat, face, endMat, endMat]
             let n = SCNNode(geometry: box)
@@ -523,6 +585,7 @@ final class ArcadeScene {
             tube.position = SCNVector3(bay.side * (concourseHalf + bay.length / 2), ceilingHeight - 0.2, bay.zk)
             tube.castsShadow = false
             worldRoot.addChildNode(tube)
+            addTrofferHousing(length: bay.length, x: bay.side * (concourseHalf + bay.length / 2), z: bay.zk, yaw: 0)
 
             let cx = bay.side * (concourseHalf + bay.length / 2)
             aisles.append(AisleRuntime(center: CGPoint(x: cx, y: bay.zk), accent: bay.accent, tube: ti))
@@ -576,6 +639,7 @@ final class ArcadeScene {
             ct.position = SCNVector3(0, ceilingHeight - 0.2, plazaDepth + segLen * (CGFloat(s) + 0.5))
             ct.castsShadow = false
             worldRoot.addChildNode(ct)
+            addTrofferHousing(length: segLen - 0.3, x: 0, z: plazaDepth + segLen * (CGFloat(s) + 0.5), yaw: CGFloat.pi / 2)
         }
         for (k, z) in [CGFloat(2.5), CGFloat(5.5)].enumerated() {
             let ti = makeTube(color: warm, base: 1.2, seed: 80 + CGFloat(k) * 5.1, rng: &decorRng)
@@ -584,11 +648,22 @@ final class ArcadeScene {
             pt.position = SCNVector3(0, ceilingHeight - 0.2, z)
             pt.castsShadow = false
             worldRoot.addChildNode(pt)
+            addTrofferHousing(length: 10, x: 0, z: z, yaw: 0)
+        }
+        // Make sure at least a couple of lights misbehave.
+        let flaky = tubes.filter { $0.mode == 1 }.count
+        if flaky < 2, tubes.count > 4 {
+            for k in 0..<(2 - flaky) { tubes[(3 + k * 5) % tubes.count].mode = 1 }
         }
         tubeLevels = [CGFloat](repeating: 1, count: tubes.count)
 
-        // 5. Entrance: door frame, title sign, prize counter.
+        // 5. Entrance: door frame, title sign, prize counter, OPEN neon (flickers).
         buildEntrance(colliders: &colliders, signFrame: signFrame)
+        let openColor = NSColor(srgbRed: 1.0, green: 0.2, blue: 0.25, alpha: 1)
+        addSign(text: "OPEN", color: openColor, width: 1.8, doubleSided: false,
+                position: SCNVector3(-4.0, 2.5, 0.14), yaw: 0, frameMaterial: signFrame)
+        tubes.append(TubeRuntime(mat: signMaterial(text: "OPEN", color: openColor, doubleSided: false), base: 1.5, seed: 7.7, mode: 3))
+        tubeLevels = [CGFloat](repeating: 1, count: tubes.count)
 
         // 6. Dressing: posters, props, vents, exit signs, cables, notes.
         buildDecor(bays: bays, hallHalf: hallHalf, zEnd: zEnd, plazaDepth: plazaDepth,
@@ -632,7 +707,8 @@ final class ArcadeScene {
 
         // 8. Ambient particles (once textures exist), patrons, then flatten the static groups.
         addParticles(hallHalf: hallHalf, zEnd: zEnd)
-        patrons.rebuild(nav: nav, cabinets: cabinets, count: 14)
+        patrons.rebuild(nav: nav, cabinets: cabinets, colliders: colliders, count: ArcadeTextureSet.patronPlanCount,
+                        onTextures: { [unowned self] f in self.onTextures(f) })
         scheduleFinish()
     }
 
@@ -652,49 +728,39 @@ final class ArcadeScene {
             n.castsShadow = false
             staticRoot.addChildNode(n)
         }
-        func texturedMaterial(placeholder: NSColor, roughness: CGFloat, scaleX: CGFloat, scaleY: CGFloat,
-                              apply: @escaping (SCNMaterial, ArcadeTextureSet) -> Void) -> SCNMaterial {
-            let m = SCNMaterial()
-            m.lightingModel = .physicallyBased
-            m.diffuse.contents = placeholder
-            m.roughness.contents = roughness
-            m.metalness.contents = 0
-            let t = SCNMatrix4MakeScale(scaleX, scaleY, 1)
-            Self.configure(m.diffuse, repeating: true, scale: t)
-            Self.configure(m.roughness, repeating: true, scale: t)
-            onTextures { set in apply(m, set) }
+        /// A PBR surface whose texture repeats every `tile` metres across a `w` x `d` plane.
+        func surface(_ placeholder: NSColor, rough: CGFloat, w: CGFloat, d: CGFloat, tile: CGFloat, normal: CGFloat,
+                     pick: @escaping (ArcadeTextureSet) -> EnvPBR) -> SCNMaterial {
+            let m = EnvMat.pbr(placeholder, rough: rough)
+            onTextures { set in EnvMat.apply(m, pick(set), scaleX: w / tile, scaleY: d / tile, normalStrength: normal) }
             return m
         }
 
         let totalW = hallHalf * 2
-        // Carpet under everything; the tile planes sit just above it.
-        let carpet = texturedMaterial(placeholder: NSColor(srgbRed: 0.05, green: 0.04, blue: 0.07, alpha: 1), roughness: 0.9,
-                                      scaleX: totalW / 2.5, scaleY: zEnd / 2.5) { m, set in
-            m.diffuse.contents = set.carpet
-            m.roughness.contents = set.carpetRoughness
-        }
-        plane(totalW, zEnd, center: CGPoint(x: 0, y: zEnd / 2), y: 0, material: carpet, up: true)
+        // Cosmic carpet under everything (the aisles); the concourse gets the geometric carpet, the plaza tile.
+        let aisleCarpet = surface(NSColor(srgbRed: 0.05, green: 0.04, blue: 0.07, alpha: 1), rough: 0.92, w: totalW, d: zEnd,
+                                  tile: 2.4, normal: 1.0) { $0.carpetA }
+        plane(totalW, zEnd, center: CGPoint(x: 0, y: zEnd / 2), y: 0, material: aisleCarpet, up: true)
 
         let conLen = zEnd - plazaDepth
-        let tileC = texturedMaterial(placeholder: NSColor(srgbRed: 0.35, green: 0.35, blue: 0.33, alpha: 1), roughness: 0.62,
-                                     scaleX: (concourseHalf * 2) / 2, scaleY: conLen / 2) { m, set in
-            m.diffuse.contents = set.tile
-            m.roughness.contents = set.tileRoughness
-        }
-        plane(concourseHalf * 2, conLen, center: CGPoint(x: 0, y: plazaDepth + conLen / 2), y: 0.02, material: tileC, up: true)
-        let tileP = texturedMaterial(placeholder: NSColor(srgbRed: 0.35, green: 0.35, blue: 0.33, alpha: 1), roughness: 0.62,
-                                     scaleX: (plazaHalf * 2) / 2, scaleY: plazaDepth / 2) { m, set in
-            m.diffuse.contents = set.tile
-            m.roughness.contents = set.tileRoughness
-        }
-        plane(plazaHalf * 2, plazaDepth, center: CGPoint(x: 0, y: plazaDepth / 2), y: 0.02, material: tileP, up: true)
+        let concourse = surface(NSColor(srgbRed: 0.07, green: 0.05, blue: 0.08, alpha: 1), rough: 0.9, w: concourseHalf * 2, d: conLen,
+                                tile: 2.4, normal: 1.0) { $0.carpetB }
+        plane(concourseHalf * 2, conLen, center: CGPoint(x: 0, y: plazaDepth + conLen / 2), y: 0.02, material: concourse, up: true)
+        let plaza = surface(NSColor(srgbRed: 0.25, green: 0.25, blue: 0.24, alpha: 1), rough: 0.55, w: plazaHalf * 2, d: plazaDepth,
+                            tile: 3.2, normal: 1.0) { $0.tile }
+        plane(plazaHalf * 2, plazaDepth, center: CGPoint(x: 0, y: plazaDepth / 2), y: 0.02, material: plaza, up: true)
 
-        let ceil = SCNMaterial()
-        ceil.lightingModel = .physicallyBased
-        ceil.diffuse.contents = NSColor(srgbRed: 0.12, green: 0.09, blue: 0.15, alpha: 1)
-        ceil.roughness.contents = 0.95
-        ceil.metalness.contents = 0.0
+        // Dropped acoustic-tile ceiling (0.6 m tiles; the texture holds 8 x 8 of them).
+        let ceil = surface(NSColor(srgbRed: 0.12, green: 0.11, blue: 0.13, alpha: 1), rough: 0.95, w: totalW, d: zEnd,
+                           tile: 4.8, normal: 0.8) { $0.ceiling }
         plane(totalW, zEnd, center: CGPoint(x: 0, y: zEnd / 2), y: ceilingHeight, material: ceil, up: false)
+
+        onTextures { [weak self] set in
+            guard let self else { return }
+            if let env = set.environment {
+                self.scene.lightingEnvironment.contents = env
+            }
+        }
     }
 
     private func buildEntrance(colliders: inout [CGRect], signFrame: SCNMaterial) {
@@ -774,7 +840,6 @@ final class ArcadeScene {
 
     private func buildDecor(bays: [Bay], hallHalf: CGFloat, zEnd: CGFloat, plazaDepth: CGFloat,
                             colliders: inout [CGRect], rng: inout ArcadeRNG) {
-        let t = wallThickness
         func box(_ parent: SCNNode, _ w: CGFloat, _ h: CGFloat, _ d: CGFloat, _ m: SCNMaterial,
                  _ x: CGFloat, _ y: CGFloat, _ z: CGFloat, yaw: CGFloat = 0) {
             let g = SCNBox(width: w, height: h, length: d, chamferRadius: 0)
@@ -785,77 +850,6 @@ final class ArcadeScene {
             n.castsShadow = false
             parent.addChildNode(n)
         }
-        var extraColliders: [CGRect] = []
-        func collider(_ x: CGFloat, _ z: CGFloat, _ w: CGFloat, _ d: CGFloat) {
-            extraColliders.append(CGRect(x: x - w / 2, y: z - d / 2, width: w, height: d))
-        }
-
-        // Shared materials.
-        let canMat = CabinetFactory.makeMaterial(NSColor(srgbRed: 0.20, green: 0.21, blue: 0.23, alpha: 1), specular: 0.5, shininess: 0.4)
-        let canRim = CabinetFactory.makeMaterial(NSColor(srgbRed: 0.10, green: 0.10, blue: 0.11, alpha: 1))
-        let seatMat = CabinetFactory.makeMaterial(NSColor(srgbRed: 0.55, green: 0.10, blue: 0.14, alpha: 1), specular: 0.3, shininess: 0.6)
-        let metalMat = CabinetFactory.makeMaterial(NSColor(white: 0.45, alpha: 1), specular: 0.9, shininess: 0.7)
-        let cableMat = CabinetFactory.makeMaterial(NSColor(srgbRed: 0.03, green: 0.03, blue: 0.035, alpha: 1))
-        let sodaMat = CabinetFactory.makeMaterial(NSColor(srgbRed: 0.85, green: 0.10, blue: 0.12, alpha: 1), specular: 0.3, shininess: 0.6)
-        let lidMat = CabinetFactory.makeMaterial(NSColor(srgbRed: 0.92, green: 0.92, blue: 0.9, alpha: 1))
-        let tokenMat = CabinetFactory.makeMaterial(NSColor(srgbRed: 0.85, green: 0.65, blue: 0.15, alpha: 1), specular: 0.9, shininess: 0.7)
-
-        // Posters (shared materials, one per design).
-        var posterMats: [Int: SCNMaterial] = [:]
-        func posterMaterial(_ i: Int) -> SCNMaterial {
-            if let m = posterMats[i] { return m }
-            let m = SCNMaterial()
-            m.lightingModel = .lambert
-            Self.configure(m.diffuse, repeating: false)
-            Self.configure(m.emission, repeating: false)
-            m.emission.intensity = 0.32
-            m.blendMode = .alpha
-            m.writesToDepthBuffer = false
-            posterMats[i] = m
-            onTextures { set in
-                if i < set.posters.count {
-                    m.diffuse.contents = set.posters[i]
-                    m.emission.contents = set.posters[i]
-                }
-            }
-            return m
-        }
-        func addPoster(_ x: CGFloat, _ y: CGFloat, _ z: CGFloat, yaw: CGFloat) {
-            let idx = Int(rng.unit() * CGFloat(ArcadeDecor.posterCount)) % ArcadeDecor.posterCount
-            let w = rng.range(0.8, 1.15)
-            let g = SCNPlane(width: w, height: w * 1.5)
-            g.firstMaterial = posterMaterial(idx)
-            let holder = SCNNode()
-            holder.position = SCNVector3(x, y, z)
-            holder.eulerAngles = SCNVector3(0, yaw, 0)
-            let n = SCNNode(geometry: g)
-            n.eulerAngles = SCNVector3(0, 0, rng.range(-0.07, 0.07))
-            holder.addChildNode(n)
-            decalRoot.addChildNode(holder)
-        }
-
-        // Posters on every wall: bay end walls and partitions, plaza sides, entrance wall, far wall.
-        for bay in bays {
-            let ex = concourseHalf + bay.length
-            let count = 2 + Int(rng.unit() * 2.5)
-            for k in 0..<count {
-                let zz = bay.zk + (CGFloat(k) - CGFloat(count - 1) / 2) * 2.0 + rng.range(-0.3, 0.3)
-                addPoster(bay.side * ex - bay.side * 0.012, rng.range(1.7, 2.8), zz, yaw: bay.side < 0 ? CGFloat.pi / 2 : -CGFloat.pi / 2)
-            }
-            let zLow = boundaryZ(bay.row), zHigh = boundaryZ(bay.row + 1)
-            var xx = concourseHalf + 1.6 + rng.range(0, 1.4)
-            while xx < ex - 1.2 {
-                if rng.unit() < 0.6 { addPoster(bay.side * xx, rng.range(2.55, 3.1), zLow + t / 2 + 0.012, yaw: 0) }
-                if rng.unit() < 0.6 { addPoster(bay.side * (xx + rng.range(0.4, 1.4)), rng.range(2.55, 3.1), zHigh - t / 2 - 0.012, yaw: CGFloat.pi) }
-                xx += rng.range(2.6, 4.6)
-            }
-        }
-        for zz in stride(from: CGFloat(1.6), to: plazaDepth - 1, by: 2.3) {
-            if rng.unit() < 0.8 { addPoster(-plazaHalf + 0.012, rng.range(1.7, 2.6), zz, yaw: CGFloat.pi / 2) }
-            if rng.unit() < 0.8 { addPoster(plazaHalf - 0.012, rng.range(1.7, 2.6), zz, yaw: -CGFloat.pi / 2) }
-        }
-        for xx in [CGFloat(-7.6), -6.0, 3.6, 7.4] { addPoster(xx, rng.range(1.7, 2.3), 0.012, yaw: 0) }
-        for xx in [CGFloat(-2.2), 2.2] { addPoster(xx, rng.range(1.8, 2.4), zEnd - 0.012, yaw: CGFloat.pi) }
 
         // Exit signs (glowing): on the entrance wall and on the far wall.
         let exitMat = SCNMaterial()
@@ -903,149 +897,50 @@ final class ArcadeScene {
             addVent(bay.side * (concourseHalf + rng.range(3, max(4, bay.length - 2))), bay.zk + rng.range(-1.2, 1.2))
         }
 
-        // Change machine against the entrance wall.
-        let changeBody = CabinetFactory.makeMaterial(NSColor(srgbRed: 0.18, green: 0.26, blue: 0.40, alpha: 1), specular: 0.5, shininess: 0.5)
-        let changeGlow = CabinetFactory.glowMaterial(NSColor(srgbRed: 0.35, green: 1.0, blue: 0.55, alpha: 1), intensity: 1.3)
-        let cmX: CGFloat = 6.4, cmZ: CGFloat = 0.62
-        box(staticRoot, 0.9, 1.75, 0.6, changeBody, cmX, 0.875, cmZ)
-        box(staticRoot, 0.56, 0.2, 0.02, changeGlow, cmX, 1.45, cmZ + 0.31)
-        box(staticRoot, 0.5, 0.05, 0.03, canRim, cmX, 1.1, cmZ + 0.31)
-        box(staticRoot, 0.4, 0.14, 0.12, canRim, cmX, 0.62, cmZ + 0.34)
-        collider(cmX, cmZ, 0.9, 0.62)
+        // Seeded set dressing: posters, stickers, tags, ducts, props, clutter (see EnvProps).
+        let fb = firstBayZ, rp = rowPitch
+        let ctx = EnvContext(
+            staticRoot: staticRoot, decalRoot: decalRoot, neonRoot: neonRoot,
+            concourseHalf: concourseHalf, plazaHalf: plazaHalf, plazaDepth: plazaDepth, hallHalf: hallHalf, zEnd: zEnd,
+            ceilingHeight: ceilingHeight, wallThickness: wallThickness,
+            bays: bays.map { EnvBay(side: $0.side, row: $0.row, length: $0.length, zk: $0.zk) },
+            boundaryZ: { j in fb - rp / 2 + CGFloat(j) * rp },
+            onTextures: { [weak self] f in self?.onTextures(f) })
+        let dressing = EnvProps(ctx)
+        props = dressing
+        dressing.wallDecals(rng: &rng)
+        dressing.ceiling(rng: &rng)
+        dressing.plaza(rng: &rng)
 
-        // Trash cans: plaza corners and bay ends.
-        let canBody = SCNCylinder(radius: 0.24, height: 0.85)
-        canBody.firstMaterial = canMat
-        let canLip = SCNCylinder(radius: 0.265, height: 0.05)
-        canLip.firstMaterial = canRim
-        func addCan(_ x: CGFloat, _ z: CGFloat) {
-            let n = SCNNode(geometry: canBody)
-            n.position = SCNVector3(x, 0.425, z)
-            staticRoot.addChildNode(n)
-            let r = SCNNode(geometry: canLip)
-            r.position = SCNVector3(x, 0.86, z)
-            staticRoot.addChildNode(r)
-            collider(x, z, 0.5, 0.5)
-        }
-        addCan(-8.3, 1.0)
-        addCan(8.3, 1.0)
-        addCan(8.2, plazaDepth - 1.0)
+        var cans: [CGPoint] = [CGPoint(x: -8.3, y: 1.0), CGPoint(x: 8.3, y: 1.0), CGPoint(x: 8.2, y: plazaDepth - 1.0)]
         for bay in bays where rng.unit() < 0.75 {
             let ex = concourseHalf + bay.length
-            addCan(bay.side * (ex - 0.5), bay.zk + (rng.unit() < 0.5 ? -1 : 1) * rng.range(1.2, 1.7))
+            cans.append(CGPoint(x: bay.side * (ex - 0.5), y: bay.zk + (rng.unit() < 0.5 ? -1 : 1) * rng.range(1.2, 1.7)))
         }
+        dressing.trashCans(positions: cans, rng: &rng)
 
-        // Bench stools: plaza and a few in front of cabinets.
-        let seatGeo = SCNCylinder(radius: 0.17, height: 0.06)
-        seatGeo.firstMaterial = seatMat
-        let postGeo = SCNCylinder(radius: 0.025, height: 0.6)
-        postGeo.firstMaterial = metalMat
-        let baseGeo = SCNCylinder(radius: 0.15, height: 0.02)
-        baseGeo.firstMaterial = metalMat
-        func addStool(_ x: CGFloat, _ z: CGFloat) {
-            let s = SCNNode(geometry: seatGeo)
-            s.position = SCNVector3(x, 0.62, z)
-            staticRoot.addChildNode(s)
-            let p = SCNNode(geometry: postGeo)
-            p.position = SCNVector3(x, 0.3, z)
-            staticRoot.addChildNode(p)
-            let b = SCNNode(geometry: baseGeo)
-            b.position = SCNVector3(x, 0.01, z)
-            staticRoot.addChildNode(b)
-            collider(x, z, 0.36, 0.36)
-        }
-        addStool(-7.4, 4.2)
-        addStool(-7.1, 5.5)
-        addStool(7.2, 3.4)
-        addStool(7.6, 5.0)
+        var stools: [CGPoint] = [CGPoint(x: -7.4, y: 4.2), CGPoint(x: -7.1, y: 5.5), CGPoint(x: 7.2, y: 3.4), CGPoint(x: 7.6, y: 5.0)]
         for c in cabinets where rng.unit() < 0.12 {
             let lat: CGFloat = rng.unit() < 0.5 ? -0.5 : 0.5
             let d = c.frontDepth + 0.6
-            addStool(c.worldX + c.facingX * d + c.facingZ * lat, c.worldZ + c.facingZ * d - c.facingX * lat)
+            stools.append(CGPoint(x: c.worldX + c.facingX * d + c.facingZ * lat, y: c.worldZ + c.facingZ * d - c.facingX * lat))
         }
+        dressing.stools(positions: stools, rng: &rng)
+        dressing.floorClutter(cabinets: cabinets, rng: &rng)
+        dressing.cabinetDressing(cabinets: cabinets, rng: &rng)
+        colliders.append(contentsOf: dressing.addedColliders)
+    }
 
-        // Soda cups and token cups on some control panels.
-        let sodaGeo = SCNCone(topRadius: 0.042, bottomRadius: 0.03, height: 0.12)
-        sodaGeo.firstMaterial = sodaMat
-        let lidGeo = SCNCylinder(radius: 0.044, height: 0.012)
-        lidGeo.firstMaterial = lidMat
-        let tokenGeo = SCNCylinder(radius: 0.032, height: 0.05)
-        tokenGeo.firstMaterial = tokenMat
-        for c in cabinets where rng.unit() < 0.3 {
-            let panelY = CabinetDim.panelCenterY * c.scaleY
-            let panelZ = CabinetDim.panelCenterZ * c.scaleZ
-            let soda = rng.unit() < 0.6
-            let latSign: CGFloat = rng.unit() < 0.5 ? -1 : 1
-            let lat = latSign * CabinetDim.halfWidth * c.scaleX * rng.range(0.45, 0.8)
-            let wx = c.worldX + c.facingX * panelZ + c.facingZ * lat
-            let wz = c.worldZ + c.facingZ * panelZ - c.facingX * lat
-            if soda {
-                let n = SCNNode(geometry: sodaGeo)
-                n.position = SCNVector3(wx, panelY + 0.08, wz)
-                staticRoot.addChildNode(n)
-                let l = SCNNode(geometry: lidGeo)
-                l.position = SCNVector3(wx, panelY + 0.146, wz)
-                staticRoot.addChildNode(l)
-            } else {
-                let n = SCNNode(geometry: tokenGeo)
-                n.position = SCNVector3(wx, panelY + 0.05, wz)
-                staticRoot.addChildNode(n)
-            }
-        }
-
-        // Cables snaking across the floor beside cabinets.
-        if !cabinets.isEmpty {
-            for _ in 0..<16 {
-                let c = cabinets[Int(rng.unit() * CGFloat(cabinets.count)) % cabinets.count]
-                let rx = c.facingZ, rz = -c.facingX
-                let sgn: CGFloat = rng.unit() < 0.5 ? -1 : 1
-                let off = CabinetDim.halfWidth * c.scaleX + 0.05
-                let ox = c.worldX + c.facingX * (c.frontDepth + 0.12) + rx * sgn * off
-                let oz = c.worldZ + c.facingZ * (c.frontDepth + 0.12) + rz * sgn * off
-                let phase = rng.range(0, 6)
-                var prev = CGPoint(x: ox, y: oz)
-                for k in 1...7 {
-                    let tt = CGFloat(k)
-                    let wob = sin(tt * 0.8 + phase) * 0.14
-                    let next = CGPoint(x: ox + rx * sgn * tt * 0.35 + c.facingX * wob,
-                                       y: oz + rz * sgn * tt * 0.35 + c.facingZ * wob)
-                    let dx = next.x - prev.x, dz = next.y - prev.y
-                    let len = (dx * dx + dz * dz).squareRoot()
-                    box(staticRoot, len + 0.02, 0.022, 0.03, cableMat, (prev.x + next.x) / 2, 0.03, (prev.y + next.y) / 2,
-                        yaw: -atan2(dz, dx))
-                    prev = next
-                }
-            }
-        }
-
-        // "Out of Order" notes taped over the screens of a couple of cabinets.
-        if cabinets.count > 3 {
-            let noteMat = SCNMaterial()
-            noteMat.lightingModel = .lambert
-            Self.configure(noteMat.diffuse, repeating: false)
-            Self.configure(noteMat.emission, repeating: false)
-            noteMat.emission.intensity = 0.25
-            noteMat.blendMode = .alpha
-            noteMat.writesToDepthBuffer = false
-            onTextures { set in
-                noteMat.diffuse.contents = set.outOfOrder
-                noteMat.emission.contents = set.outOfOrder
-            }
-            for _ in 0..<2 {
-                let c = cabinets[Int(rng.unit() * CGFloat(cabinets.count)) % cabinets.count]
-                let g = SCNPlane(width: 0.3, height: 0.22)
-                g.firstMaterial = noteMat
-                let holder = SCNNode()
-                let zOff = 0.36 * c.scaleZ
-                holder.position = SCNVector3(c.worldX + c.facingX * zOff, 1.16 * c.scaleY, c.worldZ + c.facingZ * zOff)
-                holder.eulerAngles = SCNVector3(0, atan2(c.facingX, c.facingZ), 0)
-                let n = SCNNode(geometry: g)
-                n.eulerAngles = SCNVector3(-0.17, 0, rng.range(-0.1, 0.1))
-                holder.addChildNode(n)
-                decalRoot.addChildNode(holder)
-            }
-        }
-        colliders.append(contentsOf: extraColliders)
+    /// Dark troffer housing around a light tube (static, merged with the rest).
+    private func addTrofferHousing(length: CGFloat, x: CGFloat, z: CGFloat, yaw: CGFloat) {
+        let m = EnvMat.pbr(NSColor(srgbRed: 0.12, green: 0.12, blue: 0.13, alpha: 1), rough: 0.5, metal: 0.6)
+        let g = SCNBox(width: length + 0.1, height: 0.05, length: 0.42, chamferRadius: 0)
+        g.firstMaterial = m
+        let n = SCNNode(geometry: g)
+        n.position = SCNVector3(x, ceilingHeight - 0.14, z)
+        n.eulerAngles.y = yaw
+        n.castsShadow = false
+        staticRoot.addChildNode(n)
     }
 
     // MARK: Particles
@@ -1063,7 +958,7 @@ final class ArcadeScene {
         ps.particleLifeSpanVariation = 6
         ps.particleSize = 4.5
         ps.particleSizeVariation = 2
-        ps.particleColor = NSColor(srgbRed: 0.85, green: 0.7, blue: 0.95, alpha: 0.07)
+        ps.particleColor = NSColor(srgbRed: 0.8, green: 0.7, blue: 0.9, alpha: 0.05)
         ps.particleColorVariation = SCNVector4(0.05, 0.05, 0.05, 0.02)
         ps.particleVelocity = 0.3
         ps.particleVelocityVariation = 0.2
@@ -1081,7 +976,7 @@ final class ArcadeScene {
         smokeNode.addParticleSystem(ps)
 
         // Denser pockets of haze that hang near a few random cabinets.
-        var rng = ArcadeRNG(seed: 0x5C0)
+        var rng = ArcadeSeed.rng(0x5C0)
         if !cabinets.isEmpty {
             for _ in 0..<6 {
                 let c = cabinets[Int(rng.unit() * CGFloat(cabinets.count)) % cabinets.count]
@@ -1092,7 +987,7 @@ final class ArcadeScene {
                 p.particleLifeSpanVariation = 4
                 p.particleSize = 1.7
                 p.particleSizeVariation = 0.7
-                p.particleColor = NSColor(srgbRed: 0.75, green: 0.65, blue: 0.9, alpha: 0.09)
+                p.particleColor = NSColor(srgbRed: 0.75, green: 0.65, blue: 0.85, alpha: 0.07)
                 p.particleVelocity = 0.07
                 p.particleVelocityVariation = 0.05
                 p.emittingDirection = SCNVector3(0.4, 0.05, 0.2)
@@ -1167,6 +1062,12 @@ final class ArcadeScene {
     }
 
     func patronPositions() -> [CGPoint] { patrons.positions() }
+
+    /// Path to the lane node nearest `spot`; the player controller appends the exact spot itself.
+    func routeForWatch(from: CGPoint, spot: CGPoint) -> [CGPoint] {
+        guard let n = nav.nearest(spot) else { return [] }
+        return nav.route(from: from, to: nav.nodes[n])
+    }
 
     // MARK: Streaming (level of detail, video)
 
@@ -1244,6 +1145,11 @@ final class ArcadeScene {
             // Dead tube: dark with a rare blip.
             let blip = sin(clock * 3.1 + tube.seed * 5) * sin(clock * 7.7 + tube.seed)
             return blip > 0.96 ? 0.55 : 0.03
+        case 3:
+            // Neon sign: steady buzz with the odd stutter.
+            let a = sin(clock * 3.7 + tube.seed) * sin(clock * 1.3 + tube.seed * 2)
+            if a > 0.82 { return sin(clock * 47) > 0 ? 0.08 : 0.85 }
+            return 1 - 0.04 * sin(clock * 80)
         case 1:
             // Flaky tube: stuttering bursts.
             let a = sin(clock * 13.7 + tube.seed * 7.1) * sin(clock * 5.3 + tube.seed * 2.3)
@@ -1273,6 +1179,7 @@ final class ArcadeScene {
             tubeLevels[i] = v
             tubes[i].mat.emission.intensity = tubes[i].base * v
         }
+        updateSpots(dt: dt, playerX: playerX, playerZ: playerZ)
         guard !aisles.isEmpty else { return }
 
         // Three real omni lights hover near the player over the nearest aisles (nearest set refreshed 5x/s).
@@ -1307,6 +1214,145 @@ final class ArcadeScene {
             node.light?.intensity = intensity
         }
     }
+
+    /// The two shadow spots hover over the player and a few metres ahead (smoothed), High quality only.
+    private func updateSpots(dt: CGFloat, playerX: CGFloat, playerZ: CGFloat) {
+        guard quality == .high, spotNodes.count == 2 else { return }
+        let yaw = yawNode.eulerAngles.y
+        let tx = playerX - sin(yaw) * 3.2, tz = playerZ - cos(yaw) * 3.2
+        let k = min(1, dt * 2.5)
+        spotSmooth = CGPoint(x: spotSmooth.x + (tx - spotSmooth.x) * k, y: spotSmooth.y + (tz - spotSmooth.y) * k)
+        spotNodes[0].position = SCNVector3(playerX + 0.4, 3.7, playerZ + 0.4)
+        spotNodes[1].position = SCNVector3(spotSmooth.x, 3.7, spotSmooth.y)
+    }
+
+    // MARK: Snapshot support (--arcade-shots)
+
+    struct ShotPlan {
+        var name: String
+        var eye: SCNVector3
+        var target: SCNVector3
+        var ground: CGPoint { CGPoint(x: eye.x, y: eye.z) }
+    }
+
+    private var shotCameraNode: SCNNode?
+    private var shotRenderer: SCNRenderer?
+
+    /// Camera placements derived from the layout data, so they stay valid for any library.
+    func shotPlans() -> [ShotPlan] {
+        var plans: [ShotPlan] = []
+        plans.append(ShotPlan(name: "01-entrance", eye: SCNVector3(0.7, 1.7, 1.1), target: SCNVector3(0, 1.5, 22)))
+
+        let aisle = layout.aisles.firstIndex { $0.title.hasPrefix("Arcade Originals") } ?? (layout.aisles.isEmpty ? nil : 0)
+        if let a = aisle {
+            let ids = cabinetAisle.indices.filter { cabinetAisle[$0] == a }
+            let row0 = ids.filter { cabinetRow[$0] == 0 }
+            if !row0.isEmpty {
+                let c = cabinets[row0[row0.count / 2]]
+                let toConcourse: CGFloat = c.worldX < 0 ? 1 : -1
+                let d = c.frontDepth + 2.5
+                plans.append(ShotPlan(name: "02-aisle",
+                                      eye: SCNVector3(c.worldX + c.facingX * d + toConcourse * 1.6, 1.65, c.worldZ + c.facingZ * d),
+                                      target: SCNVector3(c.worldX - toConcourse * 2.2, 1.2, c.worldZ + c.facingZ * 0.2)))
+            }
+            for (n, i) in ids.prefix(3).enumerated() {
+                let c = cabinets[i]
+                let d = c.frontDepth + 1.3
+                plans.append(ShotPlan(name: "03-cabinet-\(n + 1)",
+                                      eye: SCNVector3(c.worldX + c.facingX * d, 1.65, c.worldZ + c.facingZ * d),
+                                      target: SCNVector3(c.worldX + c.facingX * 0.2, 1.25, c.worldZ + c.facingZ * 0.2)))
+            }
+            if let i = ids.first {
+                let c = cabinets[i]
+                let toConcourse: CGFloat = c.worldX < 0 ? 1 : -1
+                let off = CabinetDim.halfWidth * c.scaleX + 1.5
+                plans.append(ShotPlan(name: "04-side",
+                                      eye: SCNVector3(c.worldX + toConcourse * off + c.facingX * 0.3, 1.4, c.worldZ + c.facingZ * 0.3),
+                                      target: SCNVector3(c.worldX + c.facingX * 0.1, 1.1, c.worldZ + c.facingZ * 0.1)))
+                // The same cabinet at 3/4 from the front corner, for side art orientation.
+                plans.append(ShotPlan(name: "04b-side-corner",
+                                      eye: SCNVector3(c.worldX + toConcourse * (off - 0.4) + c.facingX * 1.1, 1.5, c.worldZ + c.facingZ * 1.1),
+                                      target: SCNVector3(c.worldX, 1.2, c.worldZ)))
+            }
+        }
+
+        let poses = patrons.poses()
+        if let p = poses.first {
+            let front = p.heading
+            for off in [CGFloat(0), 0.6, -0.6, 1.2, -1.2, 2.2, -2.2, CGFloat.pi] {
+                let h = front + off
+                let e = CGPoint(x: p.pos.x + sin(h) * 2.0, y: p.pos.y + cos(h) * 2.0)
+                if isWalkable(e) || off == CGFloat.pi {
+                    plans.append(ShotPlan(name: "05-patron", eye: SCNVector3(e.x, 1.55, e.y), target: SCNVector3(p.pos.x, 1.35, p.pos.y)))
+                    break
+                }
+            }
+        }
+        plans.append(ShotPlan(name: "06-props", eye: SCNVector3(-2.3, 1.65, 0.9), target: SCNVector3(-6.8, 1.0, 3.3)))
+        return plans
+    }
+
+    /// Renders one shot offscreen with the scene's own camera settings (bloom, grain, vignette, SSAO included).
+    func renderShot(_ plan: ShotPlan, size: CGSize) -> CGImage? {
+        let node: SCNNode
+        if let n = shotCameraNode {
+            node = n
+        } else {
+            let n = SCNNode()
+            n.camera = (camera.copy() as? SCNCamera) ?? SCNCamera()
+            scene.rootNode.addChildNode(n)
+            shotCameraNode = n
+            node = n
+        }
+        node.position = plan.eye
+        node.look(at: plan.target)
+        let renderer: SCNRenderer
+        if let r = shotRenderer {
+            renderer = r
+        } else {
+            renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
+            renderer.scene = scene
+            shotRenderer = renderer
+        }
+        renderer.pointOfView = node
+        let img = renderer.snapshot(atTime: TimeInterval(clock), with: size, antialiasingMode: .multisampling4X)
+        var rect = CGRect(origin: .zero, size: img.size)
+        return img.cgImage(forProposedRect: &rect, context: nil, hints: nil)
+    }
+
+    // MARK: Watch support
+
+    /// The CRT glass node of a cabinet (the child at rendering order 14), if the cabinet is built.
+    func screenGlass(of c: CabinetNode) -> SCNNode? {
+        var found: SCNNode?
+        c.root.enumerateHierarchy { node, stop in
+            if node.renderingOrder == 14, node.geometry != nil {
+                found = node
+                stop.pointee = true
+            }
+        }
+        return found
+    }
+
+    /// World-space corners (TL, TR, BR, BL as seen by the player) of the screen glass, or nil if unavailable.
+    func screenCorners(of c: CabinetNode) -> [SCNVector3]? {
+        guard let g = screenGlass(of: c), let geo = g.geometry else { return nil }
+        let (mn, mx) = geo.boundingBox
+        // The glass is a plane in its local x/y; take the bounding box rectangle at the mid z.
+        let z = (mn.z + mx.z) / 2
+        let local = [SCNVector3(mn.x, mx.y, z), SCNVector3(mx.x, mx.y, z), SCNVector3(mx.x, mn.y, z), SCNVector3(mn.x, mn.y, z)]
+        return local.map { g.convertPosition($0, to: nil) }
+    }
+
+    /// Where to stand (0.9 m in front of the glass, square-on) and how to face to watch cabinet `c`.
+    func watchSpot(for c: CabinetNode) -> (spot: CGPoint, yaw: CGFloat, eye: CGFloat)? {
+        guard let corners = screenCorners(of: c) else { return nil }
+        let cx = (corners[0].x + corners[2].x) / 2, cy = (corners[0].y + corners[2].y) / 2, cz = (corners[0].z + corners[2].z) / 2
+        let spot = CGPoint(x: cx + c.facingX * 0.9, y: cz + c.facingZ * 0.9)
+        return (spot, atan2(c.facingX, c.facingZ), max(1.2, min(PlayerController.eyeHeight, cy + 0.1)))
+    }
+
+    func setAmbientDucked(_ ducked: Bool) { audio.setDucked(ducked) }
 
     func teardown() {
         for c in cabinets { c.teardown() }

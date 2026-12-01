@@ -33,10 +33,20 @@ final class ArcadeAudio {
         return nil
     }
 
+    private weak var attachedNode: SCNNode?
+
     func attach(to node: SCNNode) {
+        attachedNode = node
         guard let source else { return }
         node.removeAllAudioPlayers()
         node.addAudioPlayer(SCNAudioPlayer(source: source))
+    }
+
+    /// Mutes (removes) or restores the ambient loop, e.g. while a video plays on a cabinet screen.
+    func setDucked(_ ducked: Bool) {
+        guard let node = attachedNode, let source else { return }
+        node.removeAllAudioPlayers()
+        if !ducked { node.addAudioPlayer(SCNAudioPlayer(source: source)) }
     }
 
     func detach(from node: SCNNode) {
