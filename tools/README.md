@@ -12,3 +12,4 @@ Typical refresh:
 git clone --depth 1 https://github.com/DirtBagXon/hypseus_singe_data /tmp/hsd
 python3 tools/scan_framefiles.py /tmp/hsd   # writes framefiles.json next to the script's cwd
 ```
+# usage: python3 tools/enrich_launchbox.py Metadata.xml data/catalog.json lb_facts.json, then merge (see git history)

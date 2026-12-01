@@ -38,7 +38,7 @@
       },
       "scriptPackage": null,
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": "lair.png",
       "mameSet": "dlair",
       "historyFile": "history/dragons-lair.md",
@@ -46,12 +46,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/dl.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Dragon%27s_Lair_(1983_video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/33536"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "dragons-lair",
-      "overview": "Dragon's Lair put a full cartoon on the arcade floor in the summer of 1983. Instead of drawing sprites, the machine played back hand-drawn animation from a laserdisc and asked the player to nudge the joystick or swing a sword at the right instant. It became the game that made the laserdisc arcade a genre."
+      "overview": "Dragon's Lair put a full cartoon on the arcade floor in the summer of 1983. Instead of drawing sprites, the machine played back hand-drawn animation from a laserdisc and asked the player to nudge the joystick or swing a sword at the right instant. It became the game that made the laserdisc arcade a genre.",
+      "launchbox": {
+        "launchboxId": 33536,
+        "developer": "Advanced Microcomputer Systems",
+        "publisher": "Cinematronics",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1983-06-19"
+      }
     },
     {
       "id": "ace",
@@ -86,7 +104,7 @@
       },
       "scriptPackage": null,
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": "ace.png",
       "mameSet": "spaceace",
       "historyFile": "history/space-ace.md",
@@ -94,12 +112,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/sa.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Space_Ace"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/39466"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "space-ace",
-      "overview": "Space Ace was the follow-up from the Dragon's Lair team, swapping medieval fantasy for science fiction. It added difficulty levels and branching, giving players more control over how much of the animation they saw."
+      "overview": "Space Ace was the follow-up from the Dragon's Lair team, swapping medieval fantasy for science fiction. It added difficulty levels and branching, giving players more control over how much of the animation they saw.",
+      "launchbox": {
+        "launchboxId": 39466,
+        "developer": "Advanced Microcomputer Systems",
+        "publisher": "Cinematronics",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1984-04-29"
+      }
     },
     {
       "id": "lair2",
@@ -129,7 +165,7 @@
       },
       "scriptPackage": null,
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": "lair2.png",
       "mameSet": null,
       "historyFile": "history/dragons-lair-ii.md",
@@ -137,12 +173,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/dl2.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Dragon%27s_Lair_II:_Time_Warp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12256"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "dragons-lair-ii",
-      "overview": "Dragon's Lair II: Time Warp was the long-delayed sequel to the 1983 hit. It took years to finish and finally reached arcades in 1991, when the laserdisc fad had long since faded."
+      "overview": "Dragon's Lair II: Time Warp was the long-delayed sequel to the 1983 hit. It took years to finish and finally reached arcades in 1991, when the laserdisc fad had long since faded.",
+      "launchbox": {
+        "launchboxId": 12256,
+        "developer": "Sullivan Bluth Interactive Media",
+        "publisher": "Leland",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1991-06-16"
+      }
     },
     {
       "id": "cliff",
@@ -174,7 +228,7 @@
       },
       "scriptPackage": null,
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": "cliff.png",
       "mameSet": "cliffhgr",
       "historyFile": "history/cliff-hanger.md",
@@ -182,12 +236,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/ch.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Cliff_Hanger_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/36051"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "cliff-hanger",
-      "overview": "Cliff Hanger is a laserdisc arcade game assembled from two Japanese animated films about the gentleman thief Lupin III. Stern Electronics released it in 1983, and for many Western players it was a first look at Japanese anime."
+      "overview": "Cliff Hanger is a laserdisc arcade game assembled from two Japanese animated films about the gentleman thief Lupin III. Stern Electronics released it in 1983, and for many Western players it was a first look at Japanese anime.",
+      "launchbox": {
+        "launchboxId": 36051,
+        "developer": "Stern Electronics",
+        "publisher": "Stern Electronics",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1983"
+      }
     },
     {
       "id": "gtg",
@@ -215,7 +287,7 @@
       },
       "scriptPackage": null,
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/gtg.md",
@@ -223,12 +295,26 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/gtg.asp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/36925"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "gtg",
-      "overview": "Goal to Go is a laserdisc football game from Stern Electronics. It is one of the few laserdisc arcade titles built around a sport rather than an adventure or a space battle."
+      "overview": "Goal to Go is a laserdisc football game from Stern Electronics. It is one of the few laserdisc arcade titles built around a sport rather than an adventure or a space battle.",
+      "launchbox": {
+        "launchboxId": 36925,
+        "developer": "Stern Electronics",
+        "publisher": "Stern Electronics",
+        "genres": [
+          "Sports"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1983"
+      }
     },
     {
       "id": "mach3",
@@ -264,12 +350,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/m3.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/M.A.C.H._3"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12257"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "mach3",
-      "overview": "M.A.C.H. 3 is a combat flight game from Mylstar, the arcade brand of Gottlieb. Real jet footage plays in the background while computer graphics supply the targets and your own aircraft."
+      "overview": "M.A.C.H. 3 is a combat flight game from Mylstar, the arcade brand of Gottlieb. Real jet footage plays in the background while computer graphics supply the targets and your own aircraft.",
+      "launchbox": {
+        "launchboxId": 12257,
+        "developer": "Mylstar Electronics",
+        "publisher": "Taito",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1983-10-04"
+      }
     },
     {
       "id": "uvt",
@@ -305,12 +409,26 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/uvt.asp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12261"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "uvt",
-      "overview": "Us vs. Them is a science-fiction shooter in which short live-action film clips frame arcade action played over scrolling video. Mylstar released it in 1984 as a follow-up to M.A.C.H. 3."
+      "overview": "Us vs. Them is a science-fiction shooter in which short live-action film clips frame arcade action played over scrolling video. Mylstar released it in 1984 as a follow-up to M.A.C.H. 3.",
+      "launchbox": {
+        "launchboxId": 12261,
+        "developer": "Mylstar Electronics",
+        "publisher": "Mylstar Electronics",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1984-09-06"
+      }
     },
     {
       "id": "cobra",
@@ -350,12 +468,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/cc.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Cobra_Command_(1984_video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/28752"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "cobra",
-      "overview": "Cobra Command is Data East's helicopter shooter built around anime footage by Toei Animation. In Japan it was released as Thunder Storm."
+      "overview": "Cobra Command is Data East's helicopter shooter built around anime footage by Toei Animation. In Japan it was released as Thunder Storm.",
+      "launchbox": {
+        "launchboxId": 28752,
+        "developer": "Data East",
+        "publisher": "Data East",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1984-02-01"
+      }
     },
     {
       "id": "bega",
@@ -393,12 +529,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/bb.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Genma_Wars#Bega.27s_Battle"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12252"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "bega",
-      "overview": "Bega's Battle is Data East's early laserdisc shooter built on footage from an anime film. It was one of the very first laserdisc games, and is now a hard-to-find cabinet."
+      "overview": "Bega's Battle is Data East's early laserdisc shooter built on footage from an anime film. It was one of the very first laserdisc games, and is now a hard-to-find cabinet.",
+      "launchbox": {
+        "launchboxId": 12252,
+        "developer": "Data East",
+        "publisher": "Data East",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1983-06-01"
+      }
     },
     {
       "id": "roadblaster",
@@ -434,12 +588,31 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/rb.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Road_Blaster"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12258"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "road-blaster",
-      "overview": "Road Blaster is a revenge-driven driving game built from anime made by Toei Animation. It looks like a cartoon car chase, but you steer a crosshair-style cursor through it by obeying arrow prompts."
+      "overview": "Road Blaster is a revenge-driven driving game built from anime made by Toei Animation. It looks like a cartoon car chase, but you steer a crosshair-style cursor through it by obeying arrow prompts.",
+      "launchbox": {
+        "launchboxId": 12258,
+        "developer": "Data East",
+        "publisher": "Data East",
+        "genres": [
+          "Action",
+          "Racing"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1985"
+      }
     },
     {
       "id": "astron",
@@ -477,12 +650,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/ab.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Astron_Belt"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12072"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "astron",
-      "overview": "Astron Belt is Sega's space shooter that blends laserdisc video backgrounds with sprites, making it the first major laserdisc arcade game. It reached players before Dragon's Lair, though the latter became far more famous in the West."
+      "overview": "Astron Belt is Sega's space shooter that blends laserdisc video backgrounds with sprites, making it the first major laserdisc arcade game. It reached players before Dragon's Lair, though the latter became far more famous in the West.",
+      "launchbox": {
+        "launchboxId": 12072,
+        "developer": "Sega Enterprises",
+        "publisher": "Sega Enterprises",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1983-05-15"
+      }
     },
     {
       "id": "galaxy",
@@ -520,12 +711,26 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/gr.asp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12253"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "galaxy",
-      "overview": "Galaxy Ranger is the North American version of Sega's Star Blazer, a laserdisc space shooter that follows Astron Belt. Sega developed it, and Bally Midway handled the US release."
+      "overview": "Galaxy Ranger is the North American version of Sega's Star Blazer, a laserdisc space shooter that follows Astron Belt. Sega developed it, and Bally Midway handled the US release.",
+      "launchbox": {
+        "launchboxId": 12253,
+        "developer": "Sega Enterprises",
+        "publisher": "Bally Midway",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1983-05-16"
+      }
     },
     {
       "id": "blazer",
@@ -561,12 +766,26 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/gr.asp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12253"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "blazer",
-      "overview": "Star Blazer is Sega's Japanese version of the game that Bally Midway released in North America as Galaxy Ranger. It is a laserdisc space shooter in the Astron Belt family."
+      "overview": "Star Blazer is Sega's Japanese version of the game that Bally Midway released in North America as Galaxy Ranger. It is a laserdisc space shooter in the Astron Belt family.",
+      "launchbox": {
+        "launchboxId": 12253,
+        "developer": "Sega Enterprises",
+        "publisher": "Bally Midway",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1983-05-16"
+      }
     },
     {
       "id": "gpworld",
@@ -602,12 +821,26 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/gpw.asp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12254"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "gpworld",
-      "overview": "GP World is a Sega racing game that plays real onboard video of race tracks and puts a sprite car on top. It came out in 1984, before Sega's scaling-sprite racers such as Hang-On and Out Run."
+      "overview": "GP World is a Sega racing game that plays real onboard video of race tracks and puts a sprite car on top. It came out in 1984, before Sega's scaling-sprite racers such as Hang-On and Out Run.",
+      "launchbox": {
+        "launchboxId": 12254,
+        "developer": "Sega Enterprises",
+        "publisher": "Sega Enterprises",
+        "genres": [
+          "Racing"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1984-11-01"
+      }
     },
     {
       "id": "badlands",
@@ -637,7 +870,7 @@
       },
       "scriptPackage": null,
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": "badlands.png",
       "mameSet": null,
       "historyFile": "history/badlands.md",
@@ -645,12 +878,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/bl.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Badlands_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/152601"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "badlands",
-      "overview": "Badlands is a Western-themed laserdisc action game from Konami, released with Centuri. It was the companies' first laserdisc title."
+      "overview": "Badlands is a Western-themed laserdisc action game from Konami, released with Centuri. It was the companies' first laserdisc title.",
+      "launchbox": {
+        "launchboxId": 152601,
+        "developer": "Atari Games",
+        "publisher": "Atari Games",
+        "genres": [
+          "Racing"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1989"
+      }
     },
     {
       "id": "esh",
@@ -684,7 +935,7 @@
       },
       "scriptPackage": null,
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": "esh.png",
       "mameSet": null,
       "historyFile": "history/esh-aurunmilla.md",
@@ -692,12 +943,26 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/ea.asp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/36575"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "esh-aurunmilla",
-      "overview": "Esh's Aurunmilla is a rarely seen laserdisc game from Funai, a Japanese electronics company, with Gakken. Players guide a sword-wielding space hero through animated stages."
+      "overview": "Esh's Aurunmilla is a rarely seen laserdisc game from Funai, a Japanese electronics company, with Gakken. Players guide a sword-wielding space hero through animated stages.",
+      "launchbox": {
+        "launchboxId": 36575,
+        "developer": "Gakken",
+        "publisher": "Funai",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1983"
+      }
     },
     {
       "id": "interstellar",
@@ -733,12 +998,26 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/ilf.asp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/37350"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "interstellar",
-      "overview": "Interstellar Laser Fantasy is a space shooter from Funai with animated laserdisc backgrounds by Gakken. It uses a fantasy-flavored sci-fi setting."
+      "overview": "Interstellar Laser Fantasy is a space shooter from Funai with animated laserdisc backgrounds by Gakken. It uses a fantasy-flavored sci-fi setting.",
+      "launchbox": {
+        "launchboxId": 37350,
+        "developer": "Gakken",
+        "publisher": "Funai",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1983"
+      }
     },
     {
       "id": "sdq",
@@ -776,12 +1055,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/sdq.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Super_Don_Quix-ote"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12259"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "super-don-quixote",
-      "overview": "Super Don Quix-ote is a Dragon's Lair-style fantasy cartoon game from Universal. It plays like a quick-time-event adventure with visual hints."
+      "overview": "Super Don Quix-ote is a Dragon's Lair-style fantasy cartoon game from Universal. It plays like a quick-time-event adventure with visual hints.",
+      "launchbox": {
+        "launchboxId": 12259,
+        "developer": "Universal",
+        "publisher": "Universal",
+        "genres": [
+          "Adventure"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1984-01-01"
+      }
     },
     {
       "id": "tq",
@@ -819,12 +1116,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/tq.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Thayer%27s_Quest"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12260"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "tq",
-      "overview": "Thayer's Quest was RDI Video Systems' attempt to make a laserdisc arcade game that rewarded thinking rather than reflexes. Instead of a joystick it offered a membrane keypad, and the game works more like an animated text adventure than a quick-time-event cartoon."
+      "overview": "Thayer's Quest was RDI Video Systems' attempt to make a laserdisc arcade game that rewarded thinking rather than reflexes. Instead of a joystick it offered a membrane keypad, and the game works more like an animated text adventure than a quick-time-event cartoon.",
+      "launchbox": {
+        "launchboxId": 12260,
+        "developer": "RDI Video Systems",
+        "publisher": "RDI Video Systems",
+        "genres": [
+          "Adventure"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1984"
+      }
     },
     {
       "id": "actionmax",
@@ -899,7 +1214,7 @@
       },
       "scriptPackage": "aurunmilla.zip",
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/esh-aurunmilla.md",
@@ -911,12 +1226,26 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-singe2-ports-sbc/aurunmilla"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/36575"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "esh-aurunmilla",
-      "overview": "Esh's Aurunmilla is a rarely seen laserdisc game from Funai, a Japanese electronics company, with Gakken. Players guide a sword-wielding space hero through animated stages."
+      "overview": "Esh's Aurunmilla is a rarely seen laserdisc game from Funai, a Japanese electronics company, with Gakken. Players guide a sword-wielding space hero through animated stages.",
+      "launchbox": {
+        "launchboxId": 36575,
+        "developer": "Gakken",
+        "publisher": "Funai",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1983"
+      }
     },
     {
       "id": "conan-ml-rompack",
@@ -1105,12 +1434,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-singe1/hayate"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Ninja_Hayate"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/30281"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "ninja-hayate",
-      "overview": "Ninja Hayate is Taito's first laserdisc arcade game, released in Japan in late 1984. A young ninja has to rescue his abducted girlfriend by surviving fifteen stages of feudal-Japan traps and enemies, all shown as anime footage."
+      "overview": "Ninja Hayate is Taito's first laserdisc arcade game, released in Japan in late 1984. A young ninja has to rescue his abducted girlfriend by surviving fifteen stages of feudal-Japan traps and enemies, all shown as anime footage.",
+      "launchbox": {
+        "launchboxId": 30281,
+        "developer": "Taito",
+        "publisher": "Taito",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1984"
+      }
     },
     {
       "id": "jack",
@@ -1312,12 +1659,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-singe1/timegal"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Time_Gal"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/132867"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "time-gal",
-      "overview": "Time Gal is a Japanese laserdisc arcade game from 1985 in which a time-traveling heroine named Reika chases a thief named Luda across history. It is a full-motion-video \"do the right thing at the right moment\" game, drawn in a bright, comic anime style rather than the Western cartoon look of Dragon's Lair."
+      "overview": "Time Gal is a Japanese laserdisc arcade game from 1985 in which a time-traveling heroine named Reika chases a thief named Luda across history. It is a full-motion-video \"do the right thing at the right moment\" game, drawn in a bright, comic anime style rather than the Western cartoon look of Dragon's Lair.",
+      "launchbox": {
+        "launchboxId": 132867,
+        "developer": "Taito",
+        "publisher": "Taito",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1985"
+      }
     },
     {
       "id": "timetraveler",
@@ -1375,12 +1740,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-singe1/timetraveler"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Time_Traveler_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/40154"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "timetraveler",
-      "overview": "Time Traveler is a 1991 Sega arcade game that Rick Dyer, the creator of Dragon's Lair, built around a novel display trick. Instead of a monitor, players looked at live-action characters that appeared to float in space above the cabinet. It is a timing-based laserdisc adventure in which you leap between eras to stop…"
+      "overview": "Time Traveler is a 1991 Sega arcade game that Rick Dyer, the creator of Dragon's Lair, built around a novel display trick. Instead of a monitor, players looked at live-action characters that appeared to float in space above the cabinet. It is a timing-based laserdisc adventure in which you leap between eras to stop…",
+      "launchbox": {
+        "launchboxId": 40154,
+        "developer": "Virtual Image Productions",
+        "publisher": "Sega Enterprises",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1991-07-01"
+      }
     },
     {
       "id": "triad",
@@ -1796,12 +2179,26 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-singe1/freedomfighter"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/180735"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "freedomfighter",
-      "overview": "Freedom Fighter is a very rare 1987 laserdisc shooter built from Galaxy Express 999 anime footage. You sneak aboard a train bound for a robot stronghold and blast your way through mechanical guards. Millennium Game Products made it, and it was that company's only game."
+      "overview": "Freedom Fighter is a very rare 1987 laserdisc shooter built from Galaxy Express 999 anime footage. You sneak aboard a train bound for a robot stronghold and blast your way through mechanical guards. Millennium Game Products made it, and it was that company's only game.",
+      "launchbox": {
+        "launchboxId": 180735,
+        "developer": "Millenium Games",
+        "publisher": "Millenium Games",
+        "genres": [
+          "Adventure"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1986"
+      }
     },
     {
       "id": "starblazers",
@@ -2174,12 +2571,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-singe1/crimepatrol"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Crime_Patrol_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/28612"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "crime-patrol",
-      "overview": "Crime Patrol puts a light gun in the hands of a modern police officer and moves the American Laser Games formula from Westerns to present-day crime scenes. You start as a rookie and climb through four departments, finishing with an elite national-security unit."
+      "overview": "Crime Patrol puts a light gun in the hands of a modern police officer and moves the American Laser Games formula from Westerns to present-day crime scenes. You start as a rookie and climb through four departments, finishing with an elite national-security unit.",
+      "launchbox": {
+        "launchboxId": 28612,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1993"
+      }
     },
     {
       "id": "drugwars",
@@ -2503,7 +2918,7 @@
       },
       "scriptPackage": null,
       "controls": "lightgun",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/crime-patrol-2.md",
@@ -2515,12 +2930,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-singe1/drugwars"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Crime_Patrol_2:_Drug_Wars"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/28614"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "crime-patrol-2",
-      "overview": "Drug Wars follows Crime Patrol with a more focused story: a federal agent is sent after a South American drug baron and the cartel behind him. It is another live-action light-gun shooter from American Laser Games, played across American and foreign locations."
+      "overview": "Drug Wars follows Crime Patrol with a more focused story: a federal agent is sent after a South American drug baron and the cartel behind him. It is another live-action light-gun shooter from American Laser Games, played across American and foreign locations.",
+      "launchbox": {
+        "launchboxId": 28614,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1993"
+      }
     },
     {
       "id": "johnnyrock",
@@ -2787,12 +3220,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-singe1/johnnyrock"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Who_Shot_Johnny_Rock%3F"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/40587"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "who-shot-johnny-rock",
-      "overview": "Who Shot Johnny Rock? is American Laser Games' 1930s gangster whodunit. You play a private detective who is hired to find the person who killed the nightclub singer Johnny Rock, working through hoodlum-filled locations with a light gun. Unlike the studio's Westerns, the culprit changes from game to game."
+      "overview": "Who Shot Johnny Rock? is American Laser Games' 1930s gangster whodunit. You play a private detective who is hired to find the person who killed the nightclub singer Johnny Rock, working through hoodlum-filled locations with a light gun. Unlike the studio's Westerns, the culprit changes from game to game.",
+      "launchbox": {
+        "launchboxId": 40587,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1991"
+      }
     },
     {
       "id": "lbh",
@@ -3077,7 +3528,7 @@
       },
       "scriptPackage": null,
       "controls": "lightgun",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/last-bounty-hunter.md",
@@ -3089,12 +3540,26 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-singe1/lbh"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/40075"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "last-bounty-hunter",
-      "overview": "The Last Bounty Hunter returns the company to the Old West, but with a lighter touch than Mad Dog McCree. You are a bounty hunter chasing four wanted men, and you can try to take them alive."
+      "overview": "The Last Bounty Hunter returns the company to the Old West, but with a lighter touch than Mad Dog McCree. You are a bounty hunter chasing four wanted men, and you can try to take them alive.",
+      "launchbox": {
+        "launchboxId": 40075,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1994"
+      }
     },
     {
       "id": "maddog",
@@ -3154,12 +3619,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-singe1/maddog"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Mad_Dog_McCree"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/28615"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "mad-dog-mccree",
-      "overview": "Mad Dog McCree is a first-person Old West shooter built from live-action video on a laserdisc. It was the first release from American Laser Games and helped make the light-gun \"interactive movie\" a fixture of 1990s arcades. A lone stranger rides into a town held by the outlaw Mad Dog and has to shoot a path to the…"
+      "overview": "Mad Dog McCree is a first-person Old West shooter built from live-action video on a laserdisc. It was the first release from American Laser Games and helped make the light-gun \"interactive movie\" a fixture of 1990s arcades. A lone stranger rides into a town held by the outlaw Mad Dog and has to shoot a path to the…",
+      "launchbox": {
+        "launchboxId": 28615,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1991"
+      }
     },
     {
       "id": "maddog2",
@@ -3415,12 +3898,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-singe1/maddog2"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Mad_Dog_II:_The_Lost_Gold"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/37753"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "mad-dog-ii",
-      "overview": "The sequel to Mad Dog McCree sends the player after the outlaw once more, this time in a race for a chest of Spanish gold. It keeps the live-action footage and light-gun shooting of the first game but adds a choice of three guides, each leading along a different route."
+      "overview": "The sequel to Mad Dog McCree sends the player after the outlaw once more, this time in a race for a chest of Spanish gold. It keeps the live-action footage and light-gun shooting of the first game but adds a choice of three guides, each leading along a different route.",
+      "launchbox": {
+        "launchboxId": 37753,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1992"
+      }
     },
     {
       "id": "spacepirates",
@@ -3614,12 +4115,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-singe1/spacepirates"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Space_Pirates_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/39503"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "space-pirates",
-      "overview": "Space Pirates moves American Laser Games' light-gun formula from the frontier to outer space. As the Star Ranger, you answer a distress call from a captured colony ship and hunt for the three crystals that power a super-weapon."
+      "overview": "Space Pirates moves American Laser Games' light-gun formula from the frontier to outer space. As the Star Ranger, you answer a distress call from a captured colony ship and hunt for the three crystals that power a super-weapon.",
+      "launchbox": {
+        "launchboxId": 39503,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1992"
+      }
     },
     {
       "id": "maddog-hd",
@@ -3661,12 +4180,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Mad_Dog_McCree"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/28615"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "mad-dog-mccree",
-      "overview": "Mad Dog McCree is a first-person Old West shooter built from live-action video on a laserdisc. It was the first release from American Laser Games and helped make the light-gun \"interactive movie\" a fixture of 1990s arcades. A lone stranger rides into a town held by the outlaw Mad Dog and has to shoot a path to the…"
+      "overview": "Mad Dog McCree is a first-person Old West shooter built from live-action video on a laserdisc. It was the first release from American Laser Games and helped make the light-gun \"interactive movie\" a fixture of 1990s arcades. A lone stranger rides into a town held by the outlaw Mad Dog and has to shoot a path to the…",
+      "launchbox": {
+        "launchboxId": 28615,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1991"
+      }
     },
     {
       "id": "maddog2-hd",
@@ -3708,12 +4245,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Mad_Dog_II:_The_Lost_Gold"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/37753"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "mad-dog-ii",
-      "overview": "The sequel to Mad Dog McCree sends the player after the outlaw once more, this time in a race for a chest of Spanish gold. It keeps the live-action footage and light-gun shooting of the first game but adds a choice of three guides, each leading along a different route."
+      "overview": "The sequel to Mad Dog McCree sends the player after the outlaw once more, this time in a race for a chest of Spanish gold. It keeps the live-action footage and light-gun shooting of the first game but adds a choice of three guides, each leading along a different route.",
+      "launchbox": {
+        "launchboxId": 37753,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1992"
+      }
     },
     {
       "id": "wsjr-hd",
@@ -3755,12 +4310,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Who_Shot_Johnny_Rock%3F"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/40587"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "who-shot-johnny-rock",
-      "overview": "Who Shot Johnny Rock? is American Laser Games' 1930s gangster whodunit. You play a private detective who is hired to find the person who killed the nightclub singer Johnny Rock, working through hoodlum-filled locations with a light gun. Unlike the studio's Westerns, the culprit changes from game to game."
+      "overview": "Who Shot Johnny Rock? is American Laser Games' 1930s gangster whodunit. You play a private detective who is hired to find the person who killed the nightclub singer Johnny Rock, working through hoodlum-filled locations with a light gun. Unlike the studio's Westerns, the culprit changes from game to game.",
+      "launchbox": {
+        "launchboxId": 40587,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1991"
+      }
     },
     {
       "id": "spacepirates-hd",
@@ -3802,12 +4375,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Space_Pirates_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/39503"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "space-pirates",
-      "overview": "Space Pirates moves American Laser Games' light-gun formula from the frontier to outer space. As the Star Ranger, you answer a distress call from a captured colony ship and hunt for the three crystals that power a super-weapon."
+      "overview": "Space Pirates moves American Laser Games' light-gun formula from the frontier to outer space. As the Star Ranger, you answer a distress call from a captured colony ship and hunt for the three crystals that power a super-weapon.",
+      "launchbox": {
+        "launchboxId": 39503,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1992"
+      }
     },
     {
       "id": "gallagher",
@@ -3849,12 +4440,26 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/36807"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "gallagher",
-      "overview": "Gallagher's Gallery is a comic shooting-gallery game in which the stage comedian Gallagher barks out what you should shoot. It is the odd one out among the American Laser Games catalog: no outlaws or detectives, just a series of cluttered rooms and everyday objects."
+      "overview": "Gallagher's Gallery is a comic shooting-gallery game in which the stage comedian Gallagher barks out what you should shoot. It is the odd one out among the American Laser Games catalog: no outlaws or detectives, just a series of cluttered rooms and everyday objects.",
+      "launchbox": {
+        "launchboxId": 36807,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1992"
+      }
     },
     {
       "id": "crimepatrol-hd",
@@ -3896,12 +4501,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Crime_Patrol_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/28612"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "crime-patrol",
-      "overview": "Crime Patrol puts a light gun in the hands of a modern police officer and moves the American Laser Games formula from Westerns to present-day crime scenes. You start as a rookie and climb through four departments, finishing with an elite national-security unit."
+      "overview": "Crime Patrol puts a light gun in the hands of a modern police officer and moves the American Laser Games formula from Westerns to present-day crime scenes. You start as a rookie and climb through four departments, finishing with an elite national-security unit.",
+      "launchbox": {
+        "launchboxId": 28612,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1993"
+      }
     },
     {
       "id": "drugwars-hd",
@@ -3943,12 +4566,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Crime_Patrol_2:_Drug_Wars"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/28614"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "crime-patrol-2",
-      "overview": "Drug Wars follows Crime Patrol with a more focused story: a federal agent is sent after a South American drug baron and the cartel behind him. It is another live-action light-gun shooter from American Laser Games, played across American and foreign locations."
+      "overview": "Drug Wars follows Crime Patrol with a more focused story: a federal agent is sent after a South American drug baron and the cartel behind him. It is another live-action light-gun shooter from American Laser Games, played across American and foreign locations.",
+      "launchbox": {
+        "launchboxId": 28614,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1993"
+      }
     },
     {
       "id": "lbh-hd",
@@ -3990,12 +4631,26 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/40075"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "last-bounty-hunter",
-      "overview": "The Last Bounty Hunter returns the company to the Old West, but with a lighter touch than Mad Dog McCree. You are a bounty hunter chasing four wanted men, and you can try to take them alive."
+      "overview": "The Last Bounty Hunter returns the company to the Old West, but with a lighter touch than Mad Dog McCree. You are a bounty hunter chasing four wanted men, and you can try to take them alive.",
+      "launchbox": {
+        "launchboxId": 40075,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1994"
+      }
     },
     {
       "id": "fastdraw",
@@ -4037,12 +4692,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Fast_Draw_Showdown"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/36636"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "fastdraw",
-      "overview": "Fast Draw Showdown strips the Western shooter down to its most famous moment: the duel. Rather than clearing rooms of outlaws, you holster your gun, wait for a signal and try to beat a gunslinger to the shot."
+      "overview": "Fast Draw Showdown strips the Western shooter down to its most famous moment: the duel. Rather than clearing rooms of outlaws, you holster your gun, wait for a signal and try to beat a gunslinger to the shot.",
+      "launchbox": {
+        "launchboxId": 36636,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1995"
+      }
     },
     {
       "id": "cops",
@@ -4084,12 +4757,30 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Cops_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/36113"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "cops",
-      "overview": "COPS is an Atari Games arcade shooter based on the American reality television series of the same name. It borrows the look of a police ride-along, with live footage, a light gun and an unusual extra: a steering wheel, so you can chase suspects in a patrol car."
+      "overview": "COPS is an Atari Games arcade shooter based on the American reality television series of the same name. It borrows the look of a police ride-along, with live footage, a light gun and an unusual extra: a steering wheel, so you can chase suspects in a patrol car.",
+      "launchbox": {
+        "launchboxId": 36113,
+        "developer": "Nova Productions",
+        "publisher": "Atari",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1994"
+      }
     },
     {
       "id": "platoon",
@@ -4131,12 +4822,26 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/38629"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "platoon",
-      "overview": "Platoon is an obscure laserdisc light-gun arcade game. Very little has been written about it, and what exists is thin and not fully consistent."
+      "overview": "Platoon is an obscure laserdisc light-gun arcade game. Very little has been written about it, and what exists is thin and not fully consistent.",
+      "launchbox": {
+        "launchboxId": 38629,
+        "developer": null,
+        "publisher": null,
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": null,
+        "releaseDate": "1995"
+      }
     },
     {
       "id": "marbvice",
@@ -4178,12 +4883,26 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/164305"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "marbvice",
-      "overview": "Marbella Vice is a Spanish laserdisc light-gun game that parodies Miami Vice. You and a partner are cops sent to Marbella to stop a drug lord. The Dragon's Lair Project says its play resembles American Laser Games' Crime Patrol series, and it describes the game as full of humor."
+      "overview": "Marbella Vice is a Spanish laserdisc light-gun game that parodies Miami Vice. You and a partner are cops sent to Marbella to stop a drug lord. The Dragon's Lair Project says its play resembles American Laser Games' Crime Patrol series, and it describes the game as full of humor.",
+      "launchbox": {
+        "launchboxId": 164305,
+        "developer": "Picmatic",
+        "publisher": "Picmatic",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1994"
+      }
     },
     {
       "id": "tierras",
@@ -4225,12 +4944,26 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/466157"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "tierras",
-      "overview": "Tierras Salvajes (\"Wild Lands\") is a Spanish Western light-gun game on laserdisc, made by the Basque arcade firm Picmatic. It is one of the rarest titles in the catalog, with only a few paragraphs of documentation online."
+      "overview": "Tierras Salvajes (\"Wild Lands\") is a Spanish Western light-gun game on laserdisc, made by the Basque arcade firm Picmatic. It is one of the rarest titles in the catalog, with only a few paragraphs of documentation online.",
+      "launchbox": {
+        "launchboxId": 466157,
+        "developer": "Picmatic",
+        "publisher": "Picmatic",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1995"
+      }
     },
     {
       "id": "road-blaster",
@@ -4270,12 +5003,31 @@
         {
           "label": "Game scripts (hypseus_singe_data)",
           "url": "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Road_Blaster"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12258"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "road-blaster",
-      "overview": "Road Blaster is a revenge-driven driving game built from anime made by Toei Animation. It looks like a cartoon car chase, but you steer a crosshair-style cursor through it by obeying arrow prompts."
+      "overview": "Road Blaster is a revenge-driven driving game built from anime made by Toei Animation. It looks like a cartoon car chase, but you steer a crosshair-style cursor through it by obeying arrow prompts.",
+      "launchbox": {
+        "launchboxId": 12258,
+        "developer": "Data East",
+        "publisher": "Data East",
+        "genres": [
+          "Action",
+          "Racing"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1985"
+      }
     },
     {
       "id": "future-boy",
@@ -4428,7 +5180,7 @@
       },
       "scriptPackage": "dragons_lair_1080.zip",
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/dragons-lair.md",
@@ -4436,12 +5188,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/dl.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Dragon%27s_Lair_(1983_video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/33536"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "dragons-lair",
-      "overview": "Dragon's Lair put a full cartoon on the arcade floor in the summer of 1983. Instead of drawing sprites, the machine played back hand-drawn animation from a laserdisc and asked the player to nudge the joystick or swing a sword at the right instant. It became the game that made the laserdisc arcade a genre."
+      "overview": "Dragon's Lair put a full cartoon on the arcade floor in the summer of 1983. Instead of drawing sprites, the machine played back hand-drawn animation from a laserdisc and asked the player to nudge the joystick or swing a sword at the right instant. It became the game that made the laserdisc arcade a genre.",
+      "launchbox": {
+        "launchboxId": 33536,
+        "developer": "Advanced Microcomputer Systems",
+        "publisher": "Cinematronics",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1983-06-19"
+      }
     },
     {
       "id": "dle",
@@ -4471,7 +5241,7 @@
       },
       "scriptPackage": "DLe.zip",
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/dragons-lair.md",
@@ -4479,12 +5249,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/dl.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Dragon%27s_Lair_(1983_video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/33536"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "dragons-lair",
-      "overview": "Dragon's Lair put a full cartoon on the arcade floor in the summer of 1983. Instead of drawing sprites, the machine played back hand-drawn animation from a laserdisc and asked the player to nudge the joystick or swing a sword at the right instant. It became the game that made the laserdisc arcade a genre."
+      "overview": "Dragon's Lair put a full cartoon on the arcade floor in the summer of 1983. Instead of drawing sprites, the machine played back hand-drawn animation from a laserdisc and asked the player to nudge the joystick or swing a sword at the right instant. It became the game that made the laserdisc arcade a genre.",
+      "launchbox": {
+        "launchboxId": 33536,
+        "developer": "Advanced Microcomputer Systems",
+        "publisher": "Cinematronics",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1983-06-19"
+      }
     },
     {
       "id": "dragons-lair-ii-1080",
@@ -4557,7 +5345,7 @@
       },
       "scriptPackage": "DL2e.zip",
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/dragons-lair-ii.md",
@@ -4565,12 +5353,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/dl2.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Dragon%27s_Lair_II:_Time_Warp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12256"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "dragons-lair-ii",
-      "overview": "Dragon's Lair II: Time Warp was the long-delayed sequel to the 1983 hit. It took years to finish and finally reached arcades in 1991, when the laserdisc fad had long since faded."
+      "overview": "Dragon's Lair II: Time Warp was the long-delayed sequel to the 1983 hit. It took years to finish and finally reached arcades in 1991, when the laserdisc fad had long since faded.",
+      "launchbox": {
+        "launchboxId": 12256,
+        "developer": "Sullivan Bluth Interactive Media",
+        "publisher": "Leland",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1991-06-16"
+      }
     },
     {
       "id": "dl-tv",
@@ -4638,7 +5444,7 @@
       },
       "scriptPackage": "space_ace_1080.zip",
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/space-ace.md",
@@ -4646,12 +5452,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/sa.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Space_Ace"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/39466"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "space-ace",
-      "overview": "Space Ace was the follow-up from the Dragon's Lair team, swapping medieval fantasy for science fiction. It added difficulty levels and branching, giving players more control over how much of the animation they saw."
+      "overview": "Space Ace was the follow-up from the Dragon's Lair team, swapping medieval fantasy for science fiction. It added difficulty levels and branching, giving players more control over how much of the animation they saw.",
+      "launchbox": {
+        "launchboxId": 39466,
+        "developer": "Advanced Microcomputer Systems",
+        "publisher": "Cinematronics",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1984-04-29"
+      }
     },
     {
       "id": "sae",
@@ -4681,7 +5505,7 @@
       },
       "scriptPackage": "SAe.zip",
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/space-ace.md",
@@ -4689,12 +5513,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/sa.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Space_Ace"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/39466"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "space-ace",
-      "overview": "Space Ace was the follow-up from the Dragon's Lair team, swapping medieval fantasy for science fiction. It added difficulty levels and branching, giving players more control over how much of the animation they saw."
+      "overview": "Space Ace was the follow-up from the Dragon's Lair team, swapping medieval fantasy for science fiction. It added difficulty levels and branching, giving players more control over how much of the animation they saw.",
+      "launchbox": {
+        "launchboxId": 39466,
+        "developer": "Advanced Microcomputer Systems",
+        "publisher": "Cinematronics",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1984-04-29"
+      }
     },
     {
       "id": "cliffhd",
@@ -4724,7 +5566,7 @@
       },
       "scriptPackage": "CliffHD.zip",
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/cliff-hanger.md",
@@ -4732,12 +5574,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/ch.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Cliff_Hanger_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/36051"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "cliff-hanger",
-      "overview": "Cliff Hanger is a laserdisc arcade game assembled from two Japanese animated films about the gentleman thief Lupin III. Stern Electronics released it in 1983, and for many Western players it was a first look at Japanese anime."
+      "overview": "Cliff Hanger is a laserdisc arcade game assembled from two Japanese animated films about the gentleman thief Lupin III. Stern Electronics released it in 1983, and for many Western players it was a first look at Japanese anime.",
+      "launchbox": {
+        "launchboxId": 36051,
+        "developer": "Stern Electronics",
+        "publisher": "Stern Electronics",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1983"
+      }
     },
     {
       "id": "road-blaster-singe2-framework",
@@ -4775,12 +5635,31 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/rb.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Road_Blaster"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12258"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "road-blaster",
-      "overview": "Road Blaster is a revenge-driven driving game built from anime made by Toei Animation. It looks like a cartoon car chase, but you steer a crosshair-style cursor through it by obeying arrow prompts."
+      "overview": "Road Blaster is a revenge-driven driving game built from anime made by Toei Animation. It looks like a cartoon car chase, but you steer a crosshair-style cursor through it by obeying arrow prompts.",
+      "launchbox": {
+        "launchboxId": 12258,
+        "developer": "Data East",
+        "publisher": "Data East",
+        "genres": [
+          "Action",
+          "Racing"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1985"
+      }
     },
     {
       "id": "badlands-lite",
@@ -4810,7 +5689,7 @@
       },
       "scriptPackage": "badlands_lite.zip",
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/badlands.md",
@@ -4818,12 +5697,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/bl.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Badlands_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/152601"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "badlands",
-      "overview": "Badlands is a Western-themed laserdisc action game from Konami, released with Centuri. It was the companies' first laserdisc title."
+      "overview": "Badlands is a Western-themed laserdisc action game from Konami, released with Centuri. It was the companies' first laserdisc title.",
+      "launchbox": {
+        "launchboxId": 152601,
+        "developer": "Atari Games",
+        "publisher": "Atari Games",
+        "genres": [
+          "Racing"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1989"
+      }
     },
     {
       "id": "esh-aurunmilla",
@@ -4853,7 +5750,7 @@
       },
       "scriptPackage": "Esh_Aurunmilla.zip",
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/esh-aurunmilla.md",
@@ -4861,12 +5758,26 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/ea.asp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/36575"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "esh-aurunmilla",
-      "overview": "Esh's Aurunmilla is a rarely seen laserdisc game from Funai, a Japanese electronics company, with Gakken. Players guide a sword-wielding space hero through animated stages."
+      "overview": "Esh's Aurunmilla is a rarely seen laserdisc game from Funai, a Japanese electronics company, with Gakken. Players guide a sword-wielding space hero through animated stages.",
+      "launchbox": {
+        "launchboxId": 36575,
+        "developer": "Gakken",
+        "publisher": "Funai",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1983"
+      }
     },
     {
       "id": "super-don-quix-ote",
@@ -4904,12 +5815,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/sdq.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Super_Don_Quix-ote"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12259"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "super-don-quixote",
-      "overview": "Super Don Quix-ote is a Dragon's Lair-style fantasy cartoon game from Universal. It plays like a quick-time-event adventure with visual hints."
+      "overview": "Super Don Quix-ote is a Dragon's Lair-style fantasy cartoon game from Universal. It plays like a quick-time-event adventure with visual hints.",
+      "launchbox": {
+        "launchboxId": 12259,
+        "developer": "Universal",
+        "publisher": "Universal",
+        "genres": [
+          "Adventure"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1984-01-01"
+      }
     },
     {
       "id": "superdq",
@@ -4947,12 +5876,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/sdq.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Super_Don_Quix-ote"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12259"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "super-don-quixote",
-      "overview": "Super Don Quix-ote is a Dragon's Lair-style fantasy cartoon game from Universal. It plays like a quick-time-event adventure with visual hints."
+      "overview": "Super Don Quix-ote is a Dragon's Lair-style fantasy cartoon game from Universal. It plays like a quick-time-event adventure with visual hints.",
+      "launchbox": {
+        "launchboxId": 12259,
+        "developer": "Universal",
+        "publisher": "Universal",
+        "genres": [
+          "Adventure"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1984-01-01"
+      }
     },
     {
       "id": "hayatehd",
@@ -4990,12 +5937,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/nh.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Ninja_Hayate"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/30281"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "ninja-hayate",
-      "overview": "Ninja Hayate is Taito's first laserdisc arcade game, released in Japan in late 1984. A young ninja has to rescue his abducted girlfriend by surviving fifteen stages of feudal-Japan traps and enemies, all shown as anime footage."
+      "overview": "Ninja Hayate is Taito's first laserdisc arcade game, released in Japan in late 1984. A young ninja has to rescue his abducted girlfriend by surviving fifteen stages of feudal-Japan traps and enemies, all shown as anime footage.",
+      "launchbox": {
+        "launchboxId": 30281,
+        "developer": "Taito",
+        "publisher": "Taito",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1984"
+      }
     },
     {
       "id": "hayate-1080",
@@ -5033,12 +5998,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/nh.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Ninja_Hayate"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/30281"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "ninja-hayate",
-      "overview": "Ninja Hayate is Taito's first laserdisc arcade game, released in Japan in late 1984. A young ninja has to rescue his abducted girlfriend by surviving fifteen stages of feudal-Japan traps and enemies, all shown as anime footage."
+      "overview": "Ninja Hayate is Taito's first laserdisc arcade game, released in Japan in late 1984. A young ninja has to rescue his abducted girlfriend by surviving fifteen stages of feudal-Japan traps and enemies, all shown as anime footage.",
+      "launchbox": {
+        "launchboxId": 30281,
+        "developer": "Taito",
+        "publisher": "Taito",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1984"
+      }
     },
     {
       "id": "timegalhd",
@@ -5076,12 +6059,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/tga.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Time_Gal"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/132867"
         }
       ],
       "tags": [],
       "status": null,
       "workId": "time-gal",
-      "overview": "Time Gal is a Japanese laserdisc arcade game from 1985 in which a time-traveling heroine named Reika chases a thief named Luda across history. It is a full-motion-video \"do the right thing at the right moment\" game, drawn in a bright, comic anime style rather than the Western cartoon look of Dragon's Lair."
+      "overview": "Time Gal is a Japanese laserdisc arcade game from 1985 in which a time-traveling heroine named Reika chases a thief named Luda across history. It is a full-motion-video \"do the right thing at the right moment\" game, drawn in a bright, comic anime style rather than the Western cartoon look of Dragon's Lair.",
+      "launchbox": {
+        "launchboxId": 132867,
+        "developer": "Taito",
+        "publisher": "Taito",
+        "genres": [
+          "Action"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1985"
+      }
     },
     {
       "id": "chantze-hd",
@@ -5203,11 +6204,31 @@
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/bd13.md",
-      "links": [],
+      "links": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Brain_Dead_13"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/458652"
+        }
+      ],
       "tags": [],
       "status": null,
       "workId": "bd13",
-      "overview": "Brain Dead 13 is a fan-made Singe game by KARIS, released as version 4.0 in 2024 on the Kimmy framework. It is a port of the 1995 ReadySoft interactive movie, and it plays over the file BD13.m2v. The player must supply that copyrighted video."
+      "overview": "Brain Dead 13 is a fan-made Singe game by KARIS, released as version 4.0 in 2024 on the Kimmy framework. It is a port of the 1995 ReadySoft interactive movie, and it plays over the file BD13.m2v. The player must supply that copyrighted video.",
+      "launchbox": {
+        "launchboxId": 458652,
+        "developer": "ReadySoft",
+        "publisher": "ReadySoft",
+        "genres": [
+          "Action",
+          "Visual Novel"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "2024-04-28"
+      }
     },
     {
       "id": "fbc",
@@ -6273,11 +7294,30 @@
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/who-shot-johnny-rock.md",
-      "links": [],
+      "links": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Who_Shot_Johnny_Rock%3F"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/40587"
+        }
+      ],
       "tags": [],
       "status": null,
       "workId": "who-shot-johnny-rock",
-      "overview": "Who Shot Johnny Rock? is American Laser Games' 1930s gangster whodunit. You play a private detective who is hired to find the person who killed the nightclub singer Johnny Rock, working through hoodlum-filled locations with a light gun. Unlike the studio's Westerns, the culprit changes from game to game."
+      "overview": "Who Shot Johnny Rock? is American Laser Games' 1930s gangster whodunit. You play a private detective who is hired to find the person who killed the nightclub singer Johnny Rock, working through hoodlum-filled locations with a light gun. Unlike the studio's Westerns, the culprit changes from game to game.",
+      "launchbox": {
+        "launchboxId": 40587,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1991"
+      }
     },
     {
       "id": "cp-hd",
@@ -6312,11 +7352,30 @@
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/crime-patrol.md",
-      "links": [],
+      "links": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Crime_Patrol_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/28612"
+        }
+      ],
       "tags": [],
       "status": null,
       "workId": "crime-patrol",
-      "overview": "Crime Patrol puts a light gun in the hands of a modern police officer and moves the American Laser Games formula from Westerns to present-day crime scenes. You start as a rookie and climb through four departments, finishing with an elite national-security unit."
+      "overview": "Crime Patrol puts a light gun in the hands of a modern police officer and moves the American Laser Games formula from Westerns to present-day crime scenes. You start as a rookie and climb through four departments, finishing with an elite national-security unit.",
+      "launchbox": {
+        "launchboxId": 28612,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1993"
+      }
     },
     {
       "id": "cp2dw-hd",
@@ -6347,15 +7406,34 @@
       },
       "scriptPackage": null,
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/crime-patrol-2.md",
-      "links": [],
+      "links": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Crime_Patrol_2:_Drug_Wars"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/28614"
+        }
+      ],
       "tags": [],
       "status": null,
       "workId": "crime-patrol-2",
-      "overview": "Drug Wars follows Crime Patrol with a more focused story: a federal agent is sent after a South American drug baron and the cartel behind him. It is another live-action light-gun shooter from American Laser Games, played across American and foreign locations."
+      "overview": "Drug Wars follows Crime Patrol with a more focused story: a federal agent is sent after a South American drug baron and the cartel behind him. It is another live-action light-gun shooter from American Laser Games, played across American and foreign locations.",
+      "launchbox": {
+        "launchboxId": 28614,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1993"
+      }
     },
     {
       "id": "lbh-hd-singe-folder",
@@ -6386,15 +7464,30 @@
       },
       "scriptPackage": null,
       "controls": "joystick",
-      "players": 1,
+      "players": 2,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/last-bounty-hunter.md",
-      "links": [],
+      "links": [
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/40075"
+        }
+      ],
       "tags": [],
       "status": null,
       "workId": "last-bounty-hunter",
-      "overview": "The Last Bounty Hunter returns the company to the Old West, but with a lighter touch than Mad Dog McCree. You are a bounty hunter chasing four wanted men, and you can try to take them alive."
+      "overview": "The Last Bounty Hunter returns the company to the Old West, but with a lighter touch than Mad Dog McCree. You are a bounty hunter chasing four wanted men, and you can try to take them alive.",
+      "launchbox": {
+        "launchboxId": 40075,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 2,
+        "releaseDate": "1994"
+      }
     },
     {
       "id": "maddog-hd-singe-folder",
@@ -6429,11 +7522,30 @@
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/mad-dog-mccree.md",
-      "links": [],
+      "links": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Mad_Dog_McCree"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/28615"
+        }
+      ],
       "tags": [],
       "status": null,
       "workId": "mad-dog-mccree",
-      "overview": "Mad Dog McCree is a first-person Old West shooter built from live-action video on a laserdisc. It was the first release from American Laser Games and helped make the light-gun \"interactive movie\" a fixture of 1990s arcades. A lone stranger rides into a town held by the outlaw Mad Dog and has to shoot a path to the…"
+      "overview": "Mad Dog McCree is a first-person Old West shooter built from live-action video on a laserdisc. It was the first release from American Laser Games and helped make the light-gun \"interactive movie\" a fixture of 1990s arcades. A lone stranger rides into a town held by the outlaw Mad Dog and has to shoot a path to the…",
+      "launchbox": {
+        "launchboxId": 28615,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1991"
+      }
     },
     {
       "id": "maddog2-hd-singe-folder",
@@ -6468,11 +7580,30 @@
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/mad-dog-ii.md",
-      "links": [],
+      "links": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Mad_Dog_II:_The_Lost_Gold"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/37753"
+        }
+      ],
       "tags": [],
       "status": null,
       "workId": "mad-dog-ii",
-      "overview": "The sequel to Mad Dog McCree sends the player after the outlaw once more, this time in a race for a chest of Spanish gold. It keeps the live-action footage and light-gun shooting of the first game but adds a choice of three guides, each leading along a different route."
+      "overview": "The sequel to Mad Dog McCree sends the player after the outlaw once more, this time in a race for a chest of Spanish gold. It keeps the live-action footage and light-gun shooting of the first game but adds a choice of three guides, each leading along a different route.",
+      "launchbox": {
+        "launchboxId": 37753,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1992"
+      }
     },
     {
       "id": "space-pirates-hd",
@@ -6507,11 +7638,30 @@
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/space-pirates.md",
-      "links": [],
+      "links": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Space_Pirates_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/39503"
+        }
+      ],
       "tags": [],
       "status": null,
       "workId": "space-pirates",
-      "overview": "Space Pirates moves American Laser Games' light-gun formula from the frontier to outer space. As the Star Ranger, you answer a distress call from a captured colony ship and hunt for the three crystals that power a super-weapon."
+      "overview": "Space Pirates moves American Laser Games' light-gun formula from the frontier to outer space. As the Star Ranger, you answer a distress call from a captured colony ship and hunt for the three crystals that power a super-weapon.",
+      "launchbox": {
+        "launchboxId": 39503,
+        "developer": "American Laser Games",
+        "publisher": "American Laser Games",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1992"
+      }
     },
     {
       "id": "mazinga",
@@ -6771,12 +7921,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/ffx.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Firefox_(video_game)"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/36690"
         }
       ],
       "tags": [],
       "status": "MAME",
       "workId": "firefox",
-      "overview": "Firefox is Atari's laserdisc flight shooter, based on the 1982 Clint Eastwood film of the same name. You fly a stolen Soviet prototype jet over real aerial footage. It is history-only in this catalog because Hypseus does not run it; MAME does."
+      "overview": "Firefox is Atari's laserdisc flight shooter, based on the 1982 Clint Eastwood film of the same name. You fly a stolen Soviet prototype jet over real aerial footage. It is history-only in this catalog because Hypseus does not run it; MAME does.",
+      "launchbox": {
+        "launchboxId": 36690,
+        "developer": "Atari",
+        "publisher": "Atari",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1984"
+      }
     },
     {
       "id": "cube-quest",
@@ -6803,12 +7971,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/cq.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Cube_Quest"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/12167"
         }
       ],
       "tags": [],
       "status": "MAME",
       "workId": "cube-quest",
-      "overview": "Cube Quest is a space shooter that pairs computer-rendered laserdisc backdrops with real-time 3D polygon graphics. Simutrek, a small American company, showed it in 1983. It is history-only here: Hypseus does not run it, but MAME does."
+      "overview": "Cube Quest is a space shooter that pairs computer-rendered laserdisc backdrops with real-time 3D polygon graphics. Simutrek, a small American company, showed it in 1983. It is history-only here: Hypseus does not run it, but MAME does.",
+      "launchbox": {
+        "launchboxId": 12167,
+        "developer": "Simutrek",
+        "publisher": "Simutrek",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1983"
+      }
     },
     {
       "id": "star-rider",
@@ -6835,12 +8021,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/sr.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Star_Rider"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/448360"
         }
       ],
       "tags": [],
       "status": "Not emulated in Hypseus; preservation work at DLP Tech Center",
       "workId": "star-rider",
-      "overview": "Star Rider is a futuristic motorcycle racer from Williams, with computer-rendered tracks played from laserdisc and bikes drawn over the top. It appeared in late 1983 and was conceived to compete with Dragon's Lair. This catalog treats it as history-only because Hypseus does not emulate it."
+      "overview": "Star Rider is a futuristic motorcycle racer from Williams, with computer-rendered tracks played from laserdisc and bikes drawn over the top. It appeared in late 1983 and was conceived to compete with Dragon's Lair. This catalog treats it as history-only because Hypseus does not emulate it.",
+      "launchbox": {
+        "launchboxId": 448360,
+        "developer": null,
+        "publisher": "Williams Electronics",
+        "genres": [
+          "Racing"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": null
+      }
     },
     {
       "id": "laser-grand-prix",
@@ -6867,12 +8071,26 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/lgp.asp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/37620"
         }
       ],
       "tags": [],
       "status": "Not emulated",
       "workId": "laser-grand-prix",
-      "overview": "Laser Grand Prix is an animated racing game from Taito in which you race a car through animated laserdisc scenery. It dates from 1983 or 1984 and is history-only in this catalog."
+      "overview": "Laser Grand Prix is an animated racing game from Taito in which you race a car through animated laserdisc scenery. It dates from 1983 or 1984 and is history-only in this catalog.",
+      "launchbox": {
+        "launchboxId": 37620,
+        "developer": "Taito",
+        "publisher": "Taito",
+        "genres": [
+          "Racing"
+        ],
+        "maxPlayers": 1,
+        "releaseDate": "1983"
+      }
     },
     {
       "id": "attack-of-the-zolgear",
@@ -6891,7 +8109,7 @@
       },
       "scriptPackage": null,
       "controls": "joystick",
-      "players": 1,
+      "players": 6,
       "bezel": null,
       "mameSet": null,
       "historyFile": "history/attack-of-the-zolgear.md",
@@ -6899,12 +8117,30 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/az.asp"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Attack_of_the_Zolgear"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/482927"
         }
       ],
       "tags": [],
       "status": "Not emulated",
       "workId": "attack-of-the-zolgear",
-      "overview": "Attack of the Zolgear is a 1994 Namco sequel for the multi-player Galaxian3 Theater-6 cabinet. It was sold as a conversion kit, never reached home systems, and is not playable in Hypseus."
+      "overview": "Attack of the Zolgear is a 1994 Namco sequel for the multi-player Galaxian3 Theater-6 cabinet. It was sold as a conversion kit, never reached home systems, and is not playable in Hypseus.",
+      "launchbox": {
+        "launchboxId": 482927,
+        "developer": "Namco",
+        "publisher": "Namco",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": 6,
+        "releaseDate": "1994"
+      }
     },
     {
       "id": "casino-strip",
@@ -6963,12 +8199,26 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/qh.asp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/38839"
         }
       ],
       "tags": [],
       "status": "Not emulated",
       "workId": "quarter-horse",
-      "overview": "Quarter Horse is a betting game from Electro-Sport that shows filmed horse races from a laserdisc. The Dragon's Lair Project calls it the first laserdisc arcade video game, and it predates Dragon's Lair. It is history-only in this catalog."
+      "overview": "Quarter Horse is a betting game from Electro-Sport that shows filmed horse races from a laserdisc. The Dragon's Lair Project calls it the first laserdisc arcade video game, and it predates Dragon's Lair. It is history-only in this catalog.",
+      "launchbox": {
+        "launchboxId": 38839,
+        "developer": null,
+        "publisher": null,
+        "genres": [
+          "Casino"
+        ],
+        "maxPlayers": null,
+        "releaseDate": "1983"
+      }
     },
     {
       "id": "street-viper",
@@ -7027,12 +8277,24 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/tge.asp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/40187"
         }
       ],
       "tags": [],
       "status": "Not emulated",
       "workId": "top-gear",
-      "overview": "Top Gear is a Universal laserdisc racing game from 1984. The sources are thin, and I found nothing to back the \"prototype\" label. It is history-only here."
+      "overview": "Top Gear is a Universal laserdisc racing game from 1984. The sources are thin, and I found nothing to back the \"prototype\" label. It is history-only here.",
+      "launchbox": {
+        "launchboxId": 40187,
+        "developer": null,
+        "publisher": null,
+        "genres": [],
+        "maxPlayers": null,
+        "releaseDate": "1984"
+      }
     },
     {
       "id": "zorton-brothers",
@@ -7059,12 +8321,26 @@
         {
           "label": "Dragon's Lair Project archive page",
           "url": "https://www.dragons-lair-project.com/games/pages/zb.asp"
+        },
+        {
+          "label": "LaunchBox Games Database",
+          "url": "https://gamesdb.launchbox-app.com/games/details/40765"
         }
       ],
       "tags": [],
       "status": "Not emulated",
       "workId": "zorton-brothers",
-      "overview": "Zorton Brothers, originally titled Los Justicieros, is a Spanish live-action laserdisc shooter in the style of American Laser Games' Mad Dog series. Picmatic released it in 1993, mainly in Spain. It is history-only here."
+      "overview": "Zorton Brothers, originally titled Los Justicieros, is a Spanish live-action laserdisc shooter in the style of American Laser Games' Mad Dog series. Picmatic released it in 1993, mainly in Spain. It is history-only here.",
+      "launchbox": {
+        "launchboxId": 40765,
+        "developer": "Picmatic",
+        "publisher": "Picmatic",
+        "genres": [
+          "Shooter"
+        ],
+        "maxPlayers": null,
+        "releaseDate": "1993"
+      }
     },
     {
       "id": "visionquest",

@@ -61,7 +61,8 @@ DaphtZings/
     "historyFile": "history/dragons-lair.md",
     "links": [{ "label": "…", "url": "https://…" }],
     "tags": [],
-    "status": null | "Not emulated"     // only for history-only
+    "status": null | "Not emulated",    // only for history-only
+    "launchbox": null | { "launchboxId": 33536, "developer": "…", "publisher": "…", "genres": ["Action"], "maxPlayers": 2, "releaseDate": "1983-06-19" }  // facts only, from LaunchBox Games DB
   }]
 }
 ```
