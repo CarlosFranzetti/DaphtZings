@@ -1,4 +1,4 @@
-# DaphtZings video research summary (2026-12-01)
+# LaserCade video research summary (2026-12-01)
 
 Method: YouTube URLs found via Firecrawl web search and, after Firecrawl credits ran out, WebSearch restricted to youtube.com. Exact title/channel confirmed via the oEmbed endpoint (WebFetch) for the best video per work and several runners-up. A successful oEmbed response = exists and embeddable; WebFetch cannot show HTTP status, so embeddable:false is never recorded. Entries not checked have verified:false, embeddable:null.
 

@@ -1,4 +1,4 @@
-# DaphtZings: library and artwork formats
+# LaserCade: library and artwork formats
 
 Implementation spec for the scanner, launcher and asset resolver. Verified on 2026-12-01 against local source (`/home/claude/hs` = DirtBagXon/hypseus-singe, `/home/claude/dirtbagxon/hypseus_singe_data`) and the web pages cited per section. Anything not confirmed is marked **unverified**. Summaries are in our own words.
 
@@ -294,7 +294,7 @@ Sources: https://www.screenscraper.fr/webapi2.php (official API doc, French; rea
   Our mapping: boxart ← `box-2D`, marquee ← `screenmarquee` then `marquee`, logo ← `wheel-hd`/`wheel`, snap ← `ss`, title ← `sstitle`, fanart ← `fanart`, preview ← `video-normalized` then `video`.
 - Limits: the `ssuser` block returned with every `jeuInfos` response gives the user's `maxthreads`, `maxrequestsperdmin`, `maxrequestsperday`, `maxrequestskoperday` and `maxdownloadspeed`; read them at runtime and obey them. Typical numbers for guests/new accounts (1 thread, small daily quota) are **unverified**. The server also reports global load (`threadsmin`, `nbscrapeurs`, `serveurcpu*`). Cache every result, including "not found" (the KO quota is separate).
 - Licence of content: community-contributed; one secondary source says CC BY-NC-SA 4.0 (**unverified**, check ScreenScraper's terms before any redistribution). Never bundle scraped media; store it only in the user's own cache.
-- Etiquette: identify with `softname=DaphtZings`; do not log passwords; send credentials only over HTTPS.
+- Etiquette: identify with `softname=LaserCade`; do not log passwords; send credentials only over HTTPS.
 
 ---
 
@@ -305,7 +305,7 @@ Sources: https://github.com/OpenEmu/OpenEmu/issues/3608 ; OpenEmu wiki pages "De
 - Issue #3608: a user asked for laserdisc games to be supported by adding Daphne (later Hypseus). The maintainer said there is "not much interest in this now" and put it on the wish list for later evaluation, adding that it may or may not suit the project. Status: no commitment, nothing shipped. The wiki's wishlist also lists "Daphne, Hypseus" as a port anyone may attempt.
 - Architecture: three layers: the OpenEmu app (audio/video output and HID input), a **System Plugin** (system id, ROM suffixes, button map, controller layouts as plists) and a **Core Plugin** (the emulator, tied to a system). A new core needs `OpenEmuBase.framework`/`OpenEmuSystem.framework`, an `OEGameCore` subclass, and a system plugin for "Laserdisc" which does not exist today. The wiki's per-step sections are placeholders ("porting…"), so details are **unverified**.
 - Why it does not fit: OpenEmu cores render into a frame buffer the app presents, with the app owning audio and HID. Hypseus runs its own SDL3 window, VLDP MPEG decoding, audio and gamepad/gun handling, and needs a multi-GB disc image directory and per-game CLI flags. A core would need to be a port of Hypseus to a pull-model (render-to-buffer) design, with Singe's mouse/lightgun input mapped through OpenEmu's input model, which has no lightgun concept (**unverified**).
-- **Conclusion:** build DaphtZings as a standalone app that launches Hypseus as a separate process. Do not target OpenEmu.
+- **Conclusion:** build LaserCade as a standalone app that launches Hypseus as a separate process. Do not target OpenEmu.
 
 ---
 

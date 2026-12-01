@@ -1,4 +1,4 @@
-# DaphtZings Roadmap
+# LaserCade Roadmap
 
 Legend: ✅ done · 🔨 in progress · ⏳ planned
 
@@ -6,10 +6,10 @@ Legend: ✅ done · 🔨 in progress · ⏳ planned
 - ✅ PRD, roadmap and architecture contract (`docs/ARCHITECTURE.md`)
 - ✅ Catalog v1: 130 entries / 90 works, from Hypseus docs + hypseus_singe_data frame files
 - ✅ History archive: one Markdown file per work, original text with sources
-- ✅ `DaphtZingsCore` (Swift): catalog, frame-file parser, library scanner (Hypseus + EmuELEC/Batocera layouts), importer, asset resolver (overrides → gamelist.xml → libretro thumbnails → bezels → placeholder), launch-argument builder, Hypseus runner, script-repo sync
+- ✅ `LaserCadeCore` (Swift): catalog, frame-file parser, library scanner (Hypseus + EmuELEC/Batocera layouts), importer, asset resolver (overrides → gamelist.xml → libretro thumbnails → bezels → placeholder), launch-argument builder, Hypseus runner, script-repo sync
 - ✅ macOS app: EmuELEC-style shell, List, Flip-through, Game detail with history, Settings, drag-and-drop import
 - ✅ 3D Arcade (SceneKit): walkable floor, original cabinet models, marquee/screen textures, proximity info, play
-- ✅ Web version (Vite/React/R3F) live at https://daphtzings.vercel.app: list, arcade, flip, history pages
+- ✅ Web version (Vite/React/R3F) live at https://lasercade.vercel.app: list, arcade, flip, history pages
 - ✅ `scripts/build-hypseus.sh` (native arm64 Hypseus) and `scripts/build-app.sh` (.app bundle)
 
 - ✅ Online artwork downloader (LaunchBox Games DB, Arcade Database, optional ScreenScraper)

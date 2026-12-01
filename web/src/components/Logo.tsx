@@ -19,7 +19,7 @@ export function Wordmark({ size = 34 }: { size?: number }) {
     <span className="inline-flex items-center gap-2.5">
       <Logo size={size} />
       <span className="font-display text-xl tracking-tight sm:text-2xl" style={{ textShadow: '0 0 18px rgba(34,211,238,.45)' }}>
-        Daph<span className="text-cyan-300">tZ</span>ings
+        Laser<span className="text-cyan-300">Cade</span>
       </span>
     </span>
   )

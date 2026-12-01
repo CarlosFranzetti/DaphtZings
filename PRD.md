@@ -1,10 +1,10 @@
-# DaphtZings: Product Requirements
+# LaserCade: Product Requirements
 
 **Owner:** Carlos "Los" Franzetti · **Status:** v0.1 in build · **Updated:** 2026-12-01
 
 ## 1. What it is
 
-DaphtZings is a **native Apple Silicon macOS app** for playing and preserving laserdisc arcade games: Daphne originals, Singe 1, Singe 2 and fan-made laserdisc games. It's a launcher, a library manager and an **archive**. Every title has its history, artwork, details and links, and you can browse in three ways:
+LaserCade is a **native Apple Silicon macOS app** for playing and preserving laserdisc arcade games: Daphne originals, Singe 1, Singe 2 and fan-made laserdisc games. It's a launcher, a library manager and an **archive**. Every title has its history, artwork, details and links, and you can browse in three ways:
 
 1. **3D Arcade:** walk a virtual arcade floor full of cabinets and play the one you're standing at.
 2. **Flip-through:** a big animated carousel, EmuELEC-style, with preview video and marquee art.
@@ -15,9 +15,9 @@ Games run on **[Hypseus Singe](https://github.com/DirtBagXon/hypseus-singe)** (G
 ## 2. Why
 
 - There's no polished, native, Apple Silicon front end for laserdisc games. OpenEmu has never supported them (see [OpenEmu issue #3608](https://github.com/OpenEmu/OpenEmu/issues/3608)).
-- EmuELEC, Batocera and Lakka users already have libraries in standard layouts. DaphtZings should read those without converting anything.
+- EmuELEC, Batocera and Lakka users already have libraries in standard layouts. LaserCade should read those without converting anything.
 - Fan-made Singe games keep arriving. The library should pick them up automatically.
-- The history of these games is scattered across wikis and fan sites. DaphtZings gathers it in one place, written in our own words and with sources.
+- The history of these games is scattered across wikis and fan sites. LaserCade gathers it in one place, written in our own words and with sources.
 
 ## 3. Users
 
@@ -78,14 +78,14 @@ The app can also generate a preview clip and a title card from the user's own di
 
 ### 6.5 Play and settings
 - Global and per-game Hypseus options: fullscreen, window size, scale factor, shift, rotate, linear scaling, scanlines, deinterlace blend, aspect mode, luma, renderer (Metal-backed default / OpenGL / Vulkan), vsync, bezel on/off, score panel/bezel, disc and game volume, gamepad, ManyMouse/Sinden border, crosshair, seek timing, cheat, DIP banks, and free-form extra arguments.
-- Hypseus binary resolution: bundled in the app → `~/DaphtZings/bin/hypseus` → Homebrew path → user-chosen. `scripts/build-hypseus.sh` builds a native arm64 binary.
+- Hypseus binary resolution: bundled in the app → `~/LaserCade/bin/hypseus` → Homebrew path → user-chosen. `scripts/build-hypseus.sh` builds a native arm64 binary.
 - The Hypseus log is captured and shown on failure.
 
 ### 6.6 Game maker (v0.3)
 Turn any video into a Singe 2 game: import an MP4, ffmpeg converts it to `.m2v`/`.ogg`, then on a timeline you mark scenes, move windows (direction/button + frame range) and success/death branches. The app exports `.singe` Lua from the Framework template plus a frame file, as a zip ROM, and adds it to the user catalog.
 
 ### 6.7 Web version (Vercel)
-- Same catalog and history. List, flip-through and a 3D arcade (react-three-fiber), all browse-only, plus a deep link `daphtzings://play/<id>` to open the game in the Mac app when installed.
+- Same catalog and history. List, flip-through and a 3D arcade (react-three-fiber), all browse-only, plus a deep link `lasercade://play/<id>` to open the game in the Mac app when installed.
 - Static build (Vite + React + TypeScript + Tailwind), with no server.
 
 ## 7. Platform and technical constraints

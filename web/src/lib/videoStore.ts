@@ -77,7 +77,7 @@ export function useCuratedVideos(workId: string | undefined): { videos: CuratedV
 // ---- User-pasted links (localStorage; per game id) ----
 
 export interface UserVideo { youtubeId: string; start?: number; title?: string; added: number }
-export const USER_VIDEOS_KEY = 'daphtzings.videos.v1'
+export const USER_VIDEOS_KEY = 'lasercade.videos.v1'
 type Store = Record<string, UserVideo[]>
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>

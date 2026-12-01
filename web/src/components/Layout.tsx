@@ -14,7 +14,7 @@ export function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-cyan-300 focus:px-3 focus:py-1 focus:text-black">Skip to content</a>
       <header className="glass sticky top-0 z-40 border-x-0 border-t-0">
         <nav className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5" aria-label="Main">
-          <NavLink to="/" aria-label="DaphtZings home"><Wordmark /></NavLink>
+          <NavLink to="/" aria-label="LaserCade home"><Wordmark /></NavLink>
           <ul className="flex items-center gap-1">
             {links.map((l) => (
               <li key={l.to}>

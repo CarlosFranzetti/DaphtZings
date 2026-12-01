@@ -1,6 +1,6 @@
-# DaphtZings web
+# LaserCade web
 
-Browse-only companion to the DaphtZings macOS app: flip view, list, 3D arcade (react-three-fiber) and game pages. Vite + React 18 + TypeScript + Tailwind 3, HashRouter, static build.
+Browse-only companion to the LaserCade macOS app: flip view, list, 3D arcade (react-three-fiber) and game pages. Vite + React 18 + TypeScript + Tailwind 3, HashRouter, static build.
 
 ## Develop
 

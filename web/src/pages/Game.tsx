@@ -111,7 +111,7 @@ export default function GamePage() {
             <h2 id="inst-h" className="mb-2 text-lg">How to install</h2>
             {files.length ? (
               <>
-                <p className="mb-3 text-xs text-zinc-400">DaphtZings does not host ROMs or video. Place your own copies of these files in your Hypseus home:</p>
+                <p className="mb-3 text-xs text-zinc-400">LaserCade does not host ROMs or video. Place your own copies of these files in your Hypseus home:</p>
                 <ul className="space-y-2 text-xs">
                   {files.map((f, n) => (
                     <li key={n}><span className="block text-zinc-500">{f.label}</span><code className="break-all rounded bg-black/40 px-1.5 py-0.5 text-cyan-200">{f.value}</code></li>

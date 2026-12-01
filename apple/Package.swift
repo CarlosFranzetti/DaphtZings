@@ -2,27 +2,27 @@
 import PackageDescription
 
 let package = Package(
-    name: "DaphtZings",
+    name: "LaserCade",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "DaphtZingsCore", targets: ["DaphtZingsCore"]),
-        .executable(name: "DaphtZings", targets: ["DaphtZings"])
+        .library(name: "LaserCadeCore", targets: ["LaserCadeCore"]),
+        .executable(name: "LaserCade", targets: ["LaserCade"])
     ],
     targets: [
         .target(
-            name: "DaphtZingsCore",
-            path: "Sources/DaphtZingsCore"
+            name: "LaserCadeCore",
+            path: "Sources/LaserCadeCore"
         ),
         .executableTarget(
-            name: "DaphtZings",
-            dependencies: ["DaphtZingsCore"],
-            path: "Sources/DaphtZings",
+            name: "LaserCade",
+            dependencies: ["LaserCadeCore"],
+            path: "Sources/LaserCade",
             resources: [.copy("Resources/data")]
         ),
         .testTarget(
-            name: "DaphtZingsCoreTests",
-            dependencies: ["DaphtZingsCore"],
-            path: "Tests/DaphtZingsCoreTests",
+            name: "LaserCadeCoreTests",
+            dependencies: ["LaserCadeCore"],
+            path: "Tests/LaserCadeCoreTests",
             resources: [.copy("Fixtures")]
         )
     ]

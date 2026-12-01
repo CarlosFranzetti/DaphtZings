@@ -4,8 +4,8 @@ apple/.build/
 apple/.build-hypseus/
 apple/build/
 apple/.swiftpm/
-apple/Sources/DaphtZings/Resources/data/*
-!apple/Sources/DaphtZings/Resources/data/.gitkeep
+apple/Sources/LaserCade/Resources/data/*
+!apple/Sources/LaserCade/Resources/data/.gitkeep
 *.xcodeproj/xcuserdata/
 # Web
 web/node_modules/

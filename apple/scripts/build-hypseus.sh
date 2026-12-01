@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Builds Hypseus Singe (arm64) and installs it to ~/DaphtZings/bin/hypseus. Safe to re-run.
+# Builds Hypseus Singe (arm64) and installs it to ~/LaserCade/bin/hypseus. Safe to re-run.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APPLE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 SRC_DIR="$APPLE_DIR/.build-hypseus"
-DEST_DIR="${DAPHTZINGS_HOME:-$HOME/DaphtZings}/bin"
+DEST_DIR="${LASERCADE_HOME:-$HOME/LaserCade}/bin"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "This script builds the macOS binary and must run on a Mac." >&2

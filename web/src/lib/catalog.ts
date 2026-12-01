@@ -53,4 +53,4 @@ export function shortTitle(title: string): string {
   return t || title
 }
 
-export const playUrl = (id: string) => `daphtzings://play/${encodeURIComponent(id)}`
+export const playUrl = (id: string) => `lasercade://play/${encodeURIComponent(id)}`

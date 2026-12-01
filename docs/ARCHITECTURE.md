@@ -1,9 +1,9 @@
-# DaphtZings Architecture & Contracts
+# LaserCade Architecture & Contracts
 
 This is the contract every part of the codebase builds against. If code and this doc disagree, fix one of them in the same change.
 
 ```
-DaphtZings/
+LaserCade/
 ├── PRD.md · ROADMAP.md · README.md · LICENSE
 ├── data/
 │   ├── catalog.json            ← schema v1 (below), shared by mac + web
@@ -13,11 +13,11 @@ DaphtZings/
 ├── tools/                      ← python: scan frame files, rebuild catalog
 ├── apple/                      ← Swift package (macOS 14+, arm64)
 │   ├── Package.swift
-│   ├── Sources/DaphtZingsCore/ ← pure Foundation logic, no UI (unit-tested)
-│   ├── Sources/DaphtZings/     ← SwiftUI app (executable target)
+│   ├── Sources/LaserCadeCore/ ← pure Foundation logic, no UI (unit-tested)
+│   ├── Sources/LaserCade/     ← SwiftUI app (executable target)
 │   │   ├── App/ Theme/ Views/ (List, Flip, Detail, Settings, Import, Sidebar)
 │   │   └── Arcade3D/           ← SceneKit walkthrough
-│   ├── Tests/DaphtZingsCoreTests/
+│   ├── Tests/LaserCadeCoreTests/
 │   └── scripts/ build-app.sh · build-hypseus.sh
 └── web/                        ← Vite + React + TS + Tailwind + react-three-fiber
 ```
@@ -67,7 +67,7 @@ DaphtZings/
 }
 ```
 
-User overlay: `~/Library/Application Support/DaphtZings/catalog.user.json` has the same shape. Entries with an existing `id` override fields; new ids are appended.
+User overlay: `~/Library/Application Support/LaserCade/catalog.user.json` has the same shape. Entries with an existing `id` override fields; new ids are appended.
 
 ## 2. History file format (`data/history/<workId>.md`)
 
@@ -101,9 +101,9 @@ Ports, remasters, the Hypseus/Singe versions in this catalog and how they differ
 
 ## 3. Library on disk
 
-Default root `~/DaphtZings/` (changeable):
+Default root `~/LaserCade/` (changeable):
 ```
-~/DaphtZings/
+~/LaserCade/
 ├── hypseus/            ← Hypseus home (-homedir): roms/ vldp/ singe/ bezels/ ram/ fonts/ pics/ sound/ midi/
 ├── artwork/<id>/       ← boxart|marquee|snap|title|fanart|logo|bezel .png/.jpg, preview.mp4
 ├── scripts/            ← synced hypseus_singe_data release (unzipped)
@@ -111,7 +111,7 @@ Default root `~/DaphtZings/` (changeable):
 └── external.json       ← extra library roots (EmuELEC/Batocera/RetroPie paths)
 ```
 
-## 4. `DaphtZingsCore` public API (Swift, Foundation only)
+## 4. `LaserCadeCore` public API (Swift, Foundation only)
 
 All types are `public`; models are `Codable, Hashable, Sendable`.
 
@@ -162,7 +162,7 @@ public struct LibraryPaths: Codable, Hashable, Sendable {
   public var roms: URL { get }; public var vldp: URL { get }; public var singe: URL { get }; public var bezels: URL { get }
   public var artwork: URL { get }; public var scripts: URL { get }; public var bin: URL { get }
   public var externalRoots: [URL]
-  public static var `default`: LibraryPaths { get }  // ~/DaphtZings
+  public static var `default`: LibraryPaths { get }  // ~/LaserCade
   public func createDirectories() throws
 }
 
@@ -223,7 +223,7 @@ public struct HypseusSettings: Codable, Hashable, Sendable {
   public var cheat = false; public var fastboot = false; public var extraArguments: [String] = []
   public init()
 }
-public struct SettingsStore: Sendable {   // JSON at ~/Library/Application Support/DaphtZings/settings.json
+public struct SettingsStore: Sendable {   // JSON at ~/Library/Application Support/LaserCade/settings.json
   public init(directory: URL)
   public func global() -> HypseusSettings; public func setGlobal(_ s: HypseusSettings) throws
   public func override(for gameID: String) -> HypseusSettings?; public func setOverride(_ s: HypseusSettings?, for gameID: String) throws
@@ -259,11 +259,11 @@ public struct ScriptSync: Sendable {
 }
 ```
 
-## 5. App layer (`Sources/DaphtZings`)
+## 5. App layer (`Sources/LaserCade`)
 
 - `AppModel` (`@MainActor final class: ObservableObject`) owns `CatalogStore`, `LibraryPaths`, `[String: GameInstall]`, `SettingsStore`, `AssetResolver`. Publishes `games`, `installs`, `selection`, `viewMode: ViewMode (.arcade, .flip, .list)`, `filter`, `searchText`, `isSyncing`, `runningGameID`, `lastError`.
   Methods: `rescan()`, `play(_ game: Game)`, `importDropped(_ urls: [URL])`, `syncScripts() async`, `assets(for:) -> GameAssets`, `history(for:) -> HistoryDocument?`.
-- Resources: `catalog.json` and `history/` are copied into the app bundle (`Bundle.module`) via SPM `resources: [.copy("Resources/data")]`. `scripts/build-app.sh` syncs `../data` into `Sources/DaphtZings/Resources/data` before building.
+- Resources: `catalog.json` and `history/` are copied into the app bundle (`Bundle.module`) via SPM `resources: [.copy("Resources/data")]`. `scripts/build-app.sh` syncs `../data` into `Sources/LaserCade/Resources/data` before building.
 - Theme: dark EmuELEC-like. Near-black background, a category accent color per `GameCategory`, a large condensed display font (SF Pro Rounded Heavy / system), glow and blur, 0.35 s spring animations.
 - `PlaceholderArt.render(title:category:size:) -> NSImage` makes an original marquee/title card from text and category color. Used everywhere art is missing (3D included).
 
@@ -274,7 +274,7 @@ public struct ScriptSync: Sendable {
 
 ## 7. LaunchBox-style features (v0.2 contract)
 
-### 7.1 Core: metadata enrichment (`Sources/DaphtZingsCore/Library/`)
+### 7.1 Core: metadata enrichment (`Sources/LaserCadeCore/Library/`)
 ```swift
 public struct GameMetadata: Codable, Hashable, Sendable {
   public var source: String                 // "launchbox"
@@ -302,7 +302,7 @@ The `ArtworkScraper` writes `metadata.json` from the LaunchBox index when it mat
 New `ArtworkKind`s / files in `artwork/<id>/`: `box3d`, `banner`, `background`, `flyerback`, `circuit`, `controls` (controls information), and `gallery/NN.(png|jpg)` (up to 8 gameplay/title screenshots).
 `GameAssets` gains: `box3D, banner, background, flyerBack, circuitBoard, controlsInfo: URL?` and `gallery: [URL]` (init params default nil / []).
 
-### 7.3 Core: user library (`Sources/DaphtZingsCore/Library/UserLibrary.swift`)
+### 7.3 Core: user library (`Sources/LaserCadeCore/Library/UserLibrary.swift`)
 ```swift
 public struct GameUserData: Codable, Hashable, Sendable {
   public var favorite = false; public var completed = false; public var hidden = false
@@ -321,7 +321,7 @@ public struct Playlist: Codable, Hashable, Sendable, Identifiable {
   public init(id: String, name: String, symbol: String, gameIDs: [String] = [], smartRule: SmartRule? = nil)
   public var isSmart: Bool { get }
 }
-public final class UserLibraryStore: @unchecked Sendable {   // ~/Library/Application Support/DaphtZings/userlibrary.json
+public final class UserLibraryStore: @unchecked Sendable {   // ~/Library/Application Support/LaserCade/userlibrary.json
   public init(directory: URL)
   public func data(for gameID: String) -> GameUserData
   public func update(_ gameID: String, _ mutate: (inout GameUserData) -> Void) throws
@@ -337,5 +337,5 @@ public final class UserLibraryStore: @unchecked Sendable {   // ~/Library/Applic
 ### 7.4 App layer additions (AppModel)
 `userData(for:) -> GameUserData`, `toggleFavorite(_:)`, `setCompleted(_:_:)`, `setRating(_:_:)`, `setNotes(_:_:)`, `metadata(for:) -> GameMetadata?`, `playlists`, `selectedPlaylistID: String?` (nil = all games), and `play()` records a session when Hypseus exits. `launchingGame: Game?` drives the startup overlay.
 
-### 7.5 Big Box mode (`Sources/DaphtZings/BigBox/`)
+### 7.5 Big Box mode (`Sources/LaserCade/BigBox/`)
 `struct BigBoxView: View { init(model: AppModel, onExit: @escaping () -> Void) }`: a fullscreen, controller-first TV interface. The app opens it in a borderless fullscreen window via **View → Big Box Mode** (⇧⌘F).

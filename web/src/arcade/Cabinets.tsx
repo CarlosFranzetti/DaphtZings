@@ -80,7 +80,7 @@ diffuseColor.rgb = dc;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += aEm;`)
   }
-  m.customProgramCacheKey = () => 'daphtzings-cab-v3'
+  m.customProgramCacheKey = () => 'lasercade-cab-v3'
   return m
 }
 
