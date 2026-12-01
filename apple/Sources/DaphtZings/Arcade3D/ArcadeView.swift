@@ -334,6 +334,7 @@ final class ArcadeSession: ObservableObject {
     // MARK: Model changes
 
     func gamesChanged() {
+        if watch != nil { NSLog("arcade: gamesChanged while watching (games=%d)", model.filteredGames.count) }
         stopWatch()
         arcade.rebuild(games: model.filteredGames)
         layout = arcade.layout
@@ -396,6 +397,12 @@ final class ArcadeSession: ObservableObject {
                 waited += 1
             }
             try? await Task.sleep(nanoseconds: 3_000_000_000)
+            var syncWait = 0
+            while let s = self, s.model.isSyncing, syncWait < 240 {
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                syncWait += 1
+            }
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
             guard let self, let idx = self.arcade.cabinets.firstIndex(where: { $0.game.id == id }) else {
                 NSLog("arcade-watch: no cabinet for %@ (cabinets=%d)", id, self?.arcade.cabinets.count ?? -1)
                 return
@@ -522,7 +529,7 @@ final class ArcadeSession: ObservableObject {
         if watch != nil {
             switch code {
             case 9, 53:                       // V, Esc
-                if !isRepeat { stopWatch() }
+                if !isRepeat { NSLog("arcade: watch stopped by key %d", Int(code)); stopWatch() }
                 return true
             case 3:                           // F
                 if !isRepeat { toggleWatchFullscreen() }
