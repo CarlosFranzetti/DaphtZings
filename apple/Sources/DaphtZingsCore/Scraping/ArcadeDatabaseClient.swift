@@ -5,6 +5,9 @@ import Foundation
 /// "url_image_ingame", "url_image_cabinet", "url_image_flyer", ... }]}`; an empty string means "no such image".
 /// The service asks for one connection at a time and attribution to "Arcade Database by motoschifo".
 struct ArcadeDatabaseClient: Sendable {
+    /// Kinds this provider can supply (used to avoid pointless requests).
+    static let supportedKinds: Set<ArtworkKind> = [.marquee, .title, .snap, .cabinet, .fanart, .boxart, .cpanel]
+
     static let endpoint = "https://adb.arcadeitalia.net/service_scraper.php"
 
     let session: URLSession
@@ -45,7 +48,8 @@ struct ArcadeDatabaseClient: Sendable {
             (.snap, "url_image_ingame"),
             (.cabinet, "url_image_cabinet"),
             (.fanart, "url_image_cabinet"),
-            (.boxart, "url_image_flyer")
+            (.boxart, "url_image_flyer"),
+            (.cpanel, "url_image_cpanel")
         ]
         var result: [ArtworkCandidate] = []
         for (kind, field) in mapping {

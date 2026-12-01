@@ -3,6 +3,10 @@ import Foundation
 // LaunchBox Games Database metadata (https://gamesdb.launchbox-app.com/Metadata.zip -> Metadata.xml).
 // Root element `<LaunchBox>` holds flat sibling records: `<Game>` (Name, DatabaseID, Platform, ReleaseYear/ReleaseDate, ...),
 // `<GameImage>` (DatabaseID, FileName, Type, Region) and `<GameAlternateName>` (AlternateName, DatabaseID, Region).
+// `<Game>` children used for metadata: Name, DatabaseID, Platform, Overview, ReleaseDate (ISO date, optionally with time) / ReleaseYear,
+// Developer, Publisher, Genres (';'-separated, may be an empty element), MaxPlayers, Cooperative, CommunityRating (0-5),
+// CommunityRatingCount, ESRB, WikipediaURL, VideoURL.
+// Image `Type` strings are those of LaunchBox's "Image Standards and Requirements" page.
 // Image files are served from https://images.launchbox-app.com/<FileName>.
 
 /// Which LaunchBox image `Type` strings feed which of our kinds (first = highest priority).
@@ -10,12 +14,26 @@ public enum LaunchBoxImageTypes {
     public static let priority: [ArtworkKind: [String]] = [
         .marquee: ["Arcade - Marquee", "Banner"],
         .cabinet: ["Arcade - Cabinet"],
+        .cpanel: ["Arcade - Control Panel"],
         .boxart: ["Advertisement Flyer - Front", "Box - Front"],
         .snap: ["Screenshot - Gameplay"],
         .title: ["Screenshot - Game Title"],
         .logo: ["Clear Logo"],
-        .fanart: ["Fanart - Background", "Arcade - Cabinet"]
+        .fanart: ["Fanart - Background", "Arcade - Cabinet"],
+        .box3d: ["Box - 3D"],
+        .banner: ["Banner"],
+        .background: ["Fanart - Background"],
+        .flyerback: ["Advertisement Flyer - Back"],
+        .circuit: ["Arcade - Circuit Board"],
+        .controls: ["Arcade - Controls Information"],
+        .gallery: galleryTypes
     ]
+
+    /// Types that feed `artwork/<id>/gallery/NN.*` (priority order: gameplay first).
+    public static let galleryTypes: [String] = ["Screenshot - Gameplay", "Screenshot - Game Title", "Screenshot - High Scores"]
+
+    /// Maximum number of gallery images kept per game.
+    public static let galleryLimit = 8
 
     /// Every type we keep in the compact index.
     public static let relevantTypes: Set<String> = Set(priority.values.flatMap { $0 })
@@ -49,21 +67,65 @@ public struct LaunchBoxIndex: Codable, Hashable, Sendable {
         public var year: Int?
         public var alt: [String]
         public var images: [Image]
-        public init(id: Int, name: String, platform: String, year: Int? = nil, alt: [String] = [], images: [Image] = []) {
+        /// Descriptive fields (index format version 2+); nil in older caches.
+        public var meta: Meta?
+        public init(id: Int, name: String, platform: String, year: Int? = nil, alt: [String] = [], images: [Image] = [], meta: Meta? = nil) {
             self.id = id
             self.name = name
             self.platform = platform
             self.year = year
             self.alt = alt
             self.images = images
+            self.meta = meta
         }
     }
+
+    /// Raw descriptive fields of a `<Game>` record. Every field is optional so older/partial JSON decodes.
+    public struct Meta: Codable, Hashable, Sendable {
+        public var overview: String?
+        /// "1983-06-19" or a bare year string.
+        public var releaseDate: String?
+        public var developer: String?
+        public var publisher: String?
+        /// Raw `<Genres>` text (';'-separated).
+        public var genres: String?
+        public var maxPlayers: Int?
+        public var cooperative: Bool?
+        public var communityRating: Double?
+        public var communityRatingCount: Int?
+        public var esrb: String?
+        public var wikipediaURL: String?
+        public var videoURL: String?
+        public init(overview: String? = nil, releaseDate: String? = nil, developer: String? = nil, publisher: String? = nil,
+                    genres: String? = nil, maxPlayers: Int? = nil, cooperative: Bool? = nil,
+                    communityRating: Double? = nil, communityRatingCount: Int? = nil, esrb: String? = nil,
+                    wikipediaURL: String? = nil, videoURL: String? = nil) {
+            self.overview = overview
+            self.releaseDate = releaseDate
+            self.developer = developer
+            self.publisher = publisher
+            self.genres = genres
+            self.maxPlayers = maxPlayers
+            self.cooperative = cooperative
+            self.communityRating = communityRating
+            self.communityRatingCount = communityRatingCount
+            self.esrb = esrb
+            self.wikipediaURL = wikipediaURL
+            self.videoURL = videoURL
+        }
+
+        var isEmpty: Bool { self == Meta() }
+    }
+
+    /// Bumped whenever the index layout gains data; caches with a lower version are rebuilt.
+    /// 1 = images/alt names only, 2 = adds `meta`, gallery/new image types.
+    public static let currentVersion = 2
 
     public var version: Int
     public var built: String
     public var entries: [Entry]
 
-    public init(version: Int = 1, built: String = "", entries: [Entry] = []) {
+    public init(version: Int = LaunchBoxIndex.currentVersion, built: String = "", entries: [Entry] = []) {
         self.version = version
         self.built = built
         self.entries = entries
@@ -112,8 +174,12 @@ public enum LaunchBoxMetadataParser {
             throw parser.parserError ?? (ArtworkScrapeError.message("Metadata.xml could not be parsed") as Error)
         }
         // A truncated file still yields what was read so far.
-        let kept = delegate.entries.filter { !$0.images.isEmpty }
-        return LaunchBoxIndex(version: 1, built: ISO8601DateFormatter().string(from: Date()), entries: kept)
+        // Keep games with images, plus Arcade/Daphne games that carry an overview (metadata-only entries).
+        let kept = delegate.entries.filter { entry in
+            if !entry.images.isEmpty { return true }
+            return platformRank(entry.platform) == 0 && !(entry.meta?.overview ?? "").isEmpty
+        }
+        return LaunchBoxIndex(version: LaunchBoxIndex.currentVersion, built: ISO8601DateFormatter().string(from: Date()), entries: kept)
     }
 }
 
@@ -133,8 +199,11 @@ final class LaunchBoxXMLDelegate: NSObject, XMLParserDelegate {
 
     private static let wantedFields: Set<String> = [
         "Name", "DatabaseID", "Platform", "ReleaseYear", "ReleaseDate",
-        "FileName", "Type", "Region", "AlternateName"
+        "FileName", "Type", "Region", "AlternateName",
+        "Overview", "Developer", "Publisher", "Genres", "MaxPlayers", "Cooperative",
+        "CommunityRating", "CommunityRatingCount", "ESRB", "WikipediaURL", "VideoURL"
     ]
+    private static let maxOverviewLength = 4000
 
     init(platforms: [String]) {
         self.platforms = Set(platforms.map { $0.lowercased() })
@@ -173,6 +242,50 @@ final class LaunchBoxXMLDelegate: NSObject, XMLParserDelegate {
         depth -= 1
     }
 
+    private func nonEmpty(_ key: String) -> String? {
+        guard let value = fields[key], !value.isEmpty else { return nil }
+        return value
+    }
+
+    private func makeMeta() -> LaunchBoxIndex.Meta {
+        var meta = LaunchBoxIndex.Meta()
+        if var overview = nonEmpty("Overview") {
+            if overview.count > Self.maxOverviewLength { overview = String(overview.prefix(Self.maxOverviewLength)) }
+            meta.overview = overview
+        }
+        meta.releaseDate = Self.releaseDateString(fields["ReleaseDate"], year: nil)
+        meta.developer = nonEmpty("Developer")
+        meta.publisher = nonEmpty("Publisher")
+        meta.genres = nonEmpty("Genres")
+        if let text = fields["MaxPlayers"], let value = Int(text), value > 0 { meta.maxPlayers = value }
+        if let text = fields["Cooperative"]?.lowercased() {
+            if text == "true" { meta.cooperative = true } else if text == "false" { meta.cooperative = false }
+        }
+        let count = fields["CommunityRatingCount"].flatMap { Int($0) }
+        if let text = fields["CommunityRating"], let value = Double(text), value > 0 {
+            meta.communityRating = value
+            meta.communityRatingCount = count
+        }
+        meta.esrb = nonEmpty("ESRB")
+        meta.wikipediaURL = nonEmpty("WikipediaURL")
+        meta.videoURL = nonEmpty("VideoURL")
+        return meta
+    }
+
+    /// "1983-06-19" or "1983-06-19T00:00:00-05:00" -> "1983-06-19"; otherwise the year as text.
+    static func releaseDateString(_ raw: String?, year: Int?) -> String? {
+        if let raw = raw, raw.count >= 10 {
+            let head = Array(raw.prefix(10))
+            let digits: Set<Int> = [0, 1, 2, 3, 5, 6, 8, 9]
+            var valid = head[4] == "-" && head[7] == "-"
+            for i in digits where !head[i].isNumber { valid = false }
+            if valid { return String(head) }
+        }
+        if let raw = raw, raw.count >= 4, let value = Int(raw.prefix(4)), value > 0 { return String(value) }
+        if let year = year { return String(year) }
+        return nil
+    }
+
     private func finishRecord() {
         switch recordName {
         case "Game":
@@ -185,8 +298,10 @@ final class LaunchBoxXMLDelegate: NSObject, XMLParserDelegate {
             } else if let date = fields["ReleaseDate"], date.count >= 4, let value = Int(date.prefix(4)), value > 0 {
                 year = value
             }
+            let meta = makeMeta()
             idToIndex[id] = entries.count
-            entries.append(LaunchBoxIndex.Entry(id: id, name: name, platform: platform, year: year))
+            entries.append(LaunchBoxIndex.Entry(id: id, name: name, platform: platform, year: year,
+                                                meta: meta.isEmpty ? nil : meta))
         case "GameImage":
             guard let idText = fields["DatabaseID"], let id = Int(idText),
                   let index = idToIndex[id],
@@ -288,7 +403,7 @@ public struct LaunchBoxMatcher: Sendable {
     /// and take the best region.
     public static func pickImages(from entries: [LaunchBoxIndex.Entry]) -> [ArtworkKind: LaunchBoxIndex.Image] {
         var result: [ArtworkKind: LaunchBoxIndex.Image] = [:]
-        for kind in ArtworkKind.allCases where kind != .preview {
+        for kind in ArtworkKind.allCases where kind != .preview && kind != .gallery {
             search: for type in LaunchBoxImageTypes.types(for: kind) {
                 for entry in entries {
                     var best: LaunchBoxIndex.Image? = nil
@@ -305,6 +420,64 @@ public struct LaunchBoxMatcher: Sendable {
             }
         }
         return result
+    }
+
+    /// Up to `limit` distinct gallery screenshots: gameplay first, then title, then high scores;
+    /// within a type, entries in platform-preference order and best region first.
+    public static func pickGallery(from entries: [LaunchBoxIndex.Entry], limit: Int = LaunchBoxImageTypes.galleryLimit) -> [LaunchBoxIndex.Image] {
+        var result: [LaunchBoxIndex.Image] = []
+        var seen = Set<String>()
+        for type in LaunchBoxImageTypes.galleryTypes {
+            var candidates: [(rank: Int, order: Int, image: LaunchBoxIndex.Image)] = []
+            var order = 0
+            for entry in entries {
+                for image in entry.images where image.type == type {
+                    candidates.append((regionRank(image.region), order, image))
+                    order += 1
+                }
+            }
+            candidates.sort { $0.rank != $1.rank ? $0.rank < $1.rank : $0.order < $1.order }
+            for candidate in candidates where !seen.contains(candidate.image.file) {
+                if result.count >= limit { return result }
+                seen.insert(candidate.image.file)
+                result.append(candidate.image)
+            }
+        }
+        return result
+    }
+
+    /// Descriptive metadata for a match (`entries` best first). The first entry supplies the fields;
+    /// overview, genres, links are filled from later entries when missing. Nil when nothing useful is known.
+    public static func metadata(from entries: [LaunchBoxIndex.Entry]) -> GameMetadata? {
+        guard let primary = entries.first else { return nil }
+        var meta = GameMetadata(source: "launchbox")
+        meta.databaseID = primary.id
+        meta.name = primary.name
+        var raw = primary.meta ?? LaunchBoxIndex.Meta()
+        for other in entries.dropFirst() {
+            guard let extra = other.meta else { continue }
+            if raw.overview == nil { raw.overview = extra.overview }
+            if raw.genres == nil { raw.genres = extra.genres }
+            if raw.wikipediaURL == nil { raw.wikipediaURL = extra.wikipediaURL }
+            if raw.videoURL == nil { raw.videoURL = extra.videoURL }
+        }
+        meta.overview = raw.overview
+        meta.releaseDate = raw.releaseDate ?? primary.year.map { String($0) }
+        meta.developer = raw.developer
+        meta.publisher = raw.publisher
+        meta.genres = (raw.genres ?? "").split(separator: ";")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        meta.maxPlayers = raw.maxPlayers
+        meta.cooperative = raw.cooperative
+        meta.communityRating = raw.communityRating
+        meta.communityRatingCount = raw.communityRatingCount
+        meta.esrb = raw.esrb
+        meta.wikipediaURL = raw.wikipediaURL.flatMap { URL(string: $0) }
+        meta.videoURL = raw.videoURL.flatMap { URL(string: $0) }
+        var alternates: [String] = []
+        for name in primary.alt where name != primary.name && !alternates.contains(name) { alternates.append(name) }
+        meta.alternateNames = alternates
+        return meta
     }
 
     /// CDN URLs for an image: `https://images.launchbox-app.com/<FileName>` plus the second host as fallback

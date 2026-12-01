@@ -2,12 +2,20 @@ import Foundation
 
 /// File kinds written into `artwork/<game.id>/`. File names match what `AssetResolver` reads.
 public enum ArtworkKind: String, Codable, Sendable, CaseIterable, Hashable {
-    case marquee, boxart, snap, title, logo, fanart, cabinet, preview
+    case marquee, boxart, snap, title, logo, fanart, cabinet, bezel, cpanel, preview
+    /// LaunchBox "Box - 3D", "Banner", "Fanart - Background" (full-screen backdrop), "Advertisement Flyer - Back",
+    /// "Arcade - Circuit Board", "Arcade - Controls Information".
+    case box3d, banner, background, flyerback, circuit, controls
+    /// Several images stored as `gallery/01.png`, `gallery/02.jpg`, ... (not a single file).
+    case gallery
 
     /// Extensions this kind may be stored with (first match wins when looking for existing files).
     public var allowedExtensions: [String] {
         return self == .preview ? ["mp4"] : ["png", "jpg", "jpeg", "webp"]
     }
+
+    /// False for `gallery`, which is a folder of numbered files.
+    public var isSingleFile: Bool { self != .gallery }
 }
 
 public struct ArtworkScraperOptions: Codable, Hashable, Sendable {
@@ -40,10 +48,13 @@ public struct ArtworkScrapeReport: Sendable {
     /// game ids no provider had artwork for (fan-made/homebrew misses are not listed).
     public var notFound: [String]
     public var errors: [String]
-    public init(downloaded: [String: [String]] = [:], notFound: [String] = [], errors: [String] = []) {
+    /// Game ids whose `metadata.json` was created or changed in this run.
+    public var metadataWritten: [String]
+    public init(downloaded: [String: [String]] = [:], notFound: [String] = [], errors: [String] = [], metadataWritten: [String] = []) {
         self.downloaded = downloaded
         self.notFound = notFound
         self.errors = errors
+        self.metadataWritten = metadataWritten
     }
 }
 
@@ -97,6 +108,8 @@ enum ScrapeProvider {
     static let launchBox = "LaunchBox Games Database"
     static let arcadeDatabase = "Arcade Database (adb.arcadeitalia.net, by motoschifo)"
     static let screenScraper = "ScreenScraper (screenscraper.fr)"
+    static let tovarichtchBezels = "Tovarichtch/hypseus_singe_daphne_bezels (GitHub)"
+    static let bezelProject = "The Bezel Project (thebezelproject/bezelprojectSA-Daphne)"
 }
 
 /// One artwork file a provider offered for a game.

@@ -9,6 +9,24 @@ public struct GameAssets: Hashable, Sendable {
     public var logo: URL?
     public var bezel: URL?
     public var previewVideo: URL?
+    /// `artwork/<id>/cpanel.*` (control panel art).
+    public var controlPanel: URL?
+    /// `artwork/<id>/cabinet.*` (cabinet photo).
+    public var cabinet: URL?
+    /// `artwork/<id>/box3d.*` (LaunchBox "Box - 3D").
+    public var box3D: URL?
+    /// `artwork/<id>/banner.*`.
+    public var banner: URL?
+    /// `artwork/<id>/background.*`, falling back to `fanart`: the full-screen backdrop.
+    public var background: URL?
+    /// `artwork/<id>/flyerback.*` (back of the advertisement flyer).
+    public var flyerBack: URL?
+    /// `artwork/<id>/circuit.*` (arcade circuit board).
+    public var circuitBoard: URL?
+    /// `artwork/<id>/controls.*` (arcade controls information card).
+    public var controlsInfo: URL?
+    /// `artwork/<id>/gallery/NN.*`, sorted by file name.
+    public var gallery: [URL]
 
     public init(
         boxart: URL? = nil,
@@ -18,7 +36,16 @@ public struct GameAssets: Hashable, Sendable {
         fanart: URL? = nil,
         logo: URL? = nil,
         bezel: URL? = nil,
-        previewVideo: URL? = nil
+        previewVideo: URL? = nil,
+        controlPanel: URL? = nil,
+        cabinet: URL? = nil,
+        box3D: URL? = nil,
+        banner: URL? = nil,
+        background: URL? = nil,
+        flyerBack: URL? = nil,
+        circuitBoard: URL? = nil,
+        controlsInfo: URL? = nil,
+        gallery: [URL] = []
     ) {
         self.boxart = boxart
         self.marquee = marquee
@@ -28,11 +55,23 @@ public struct GameAssets: Hashable, Sendable {
         self.logo = logo
         self.bezel = bezel
         self.previewVideo = previewVideo
+        self.controlPanel = controlPanel
+        self.cabinet = cabinet
+        self.box3D = box3D
+        self.banner = banner
+        self.background = background
+        self.flyerBack = flyerBack
+        self.circuitBoard = circuitBoard
+        self.controlsInfo = controlsInfo
+        self.gallery = gallery
     }
 
     public var isEmpty: Bool {
         return boxart == nil && marquee == nil && snap == nil && title == nil
             && fanart == nil && logo == nil && bezel == nil && previewVideo == nil
+            && controlPanel == nil && cabinet == nil
+            && box3D == nil && banner == nil && background == nil && flyerBack == nil
+            && circuitBoard == nil && controlsInfo == nil && gallery.isEmpty
     }
 }
 
@@ -222,6 +261,7 @@ public struct AssetResolver: Sendable {
             applyLibretro(root: root, game: game, into: &assets, lister: lister)
         }
         applyBezel(game, into: &assets, lister: lister)
+        if assets.background == nil { assets.background = assets.fanart }
         return assets
     }
 
@@ -258,6 +298,23 @@ public struct AssetResolver: Sendable {
         assets.fanart = image("fanart")
         assets.logo = image("logo")
         assets.bezel = image("bezel")
+        assets.controlPanel = image("cpanel")
+        assets.cabinet = image("cabinet")
+        assets.box3D = image("box3d")
+        assets.banner = image("banner")
+        assets.background = image("background")
+        assets.flyerBack = image("flyerback")
+        assets.circuitBoard = image("circuit")
+        assets.controlsInfo = image("controls")
+        let galleryDir = dir.appendingPathComponent("gallery", isDirectory: true)
+        if lister.isDirectory(galleryDir) {
+            assets.gallery = lister.contents(galleryDir).compactMap { name -> URL? in
+                let ext = (name as NSString).pathExtension.lowercased()
+                guard AssetResolver.imageExtensions.contains(ext), !name.hasPrefix(".") else { return nil }
+                let url = galleryDir.appendingPathComponent(name)
+                return lister.isFile(url) ? url : nil
+            }
+        }
         for ext in AssetResolver.videoExtensions {
             if let hit = lister.find("preview.\(ext)", in: dir) {
                 assets.previewVideo = hit

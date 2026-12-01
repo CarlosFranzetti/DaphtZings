@@ -11,6 +11,8 @@ final class ArcadeSCNView: SCNView {
     weak var player: PlayerController?
     var onFrame: ((CGFloat) -> Void)?
     var onTeardown: (() -> Void)?
+    /// Strong reference: `SCNView.delegate` is weak.
+    var renderDriver: ArcadeRenderDriver?
 
     private var displayLinkObject: CADisplayLink?
     private var lastStamp: CFTimeInterval = 0
@@ -41,7 +43,8 @@ final class ArcadeSCNView: SCNView {
     private func startLink() {
         guard displayLinkObject == nil else { return }
         let link = displayLink(target: self, selector: #selector(step(_:)))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        // Movement and patrons run in the render loop; this link only drives focus, streaming, lights and the HUD.
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
         link.add(to: .main, forMode: .common)
         displayLinkObject = link
         lastStamp = 0
@@ -54,7 +57,7 @@ final class ArcadeSCNView: SCNView {
 
     @objc private func step(_ link: CADisplayLink) {
         let now = link.timestamp
-        let dt = lastStamp == 0 ? 1.0 / 60.0 : now - lastStamp
+        let dt = lastStamp == 0 ? 1.0 / 60.0 : min(now - lastStamp, 1.0 / 20.0)
         lastStamp = now
         onFrame?(CGFloat(dt))
     }
@@ -68,14 +71,28 @@ final class ArcadeSCNView: SCNView {
 
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
+        player?.beginDrag()
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        player?.endDrag()
     }
 
     override func mouseDragged(with event: NSEvent) {
-        player?.addTurn(dx: event.deltaX)
+        player?.addTurn(dx: event.deltaX, viewWidth: bounds.width)
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+        player?.beginDrag()
+    }
+
+    override func rightMouseUp(with event: NSEvent) {
+        player?.endDrag()
     }
 
     override func rightMouseDragged(with event: NSEvent) {
-        player?.addTurn(dx: event.deltaX)
+        player?.addTurn(dx: event.deltaX, viewWidth: bounds.width)
     }
 
     // MARK: Keyboard
@@ -92,9 +109,37 @@ final class ArcadeSCNView: SCNView {
         }
     }
 
-    override func flagsChanged(with event: NSEvent) {
-        player?.setShift(event.modifierFlags.contains(.shift))
-        super.flagsChanged(with: event)
+}
+
+// MARK: - Render-loop driver
+
+/// SceneKit calls `renderer(_:updateAtTime:)` on its render thread right before drawing each frame. Player
+/// movement and patrons are simulated here with the real, clamped frame delta, so motion is frame-rate
+/// independent and in lock-step with the picture. Both objects are lock-protected and nonisolated.
+final class ArcadeRenderDriver: NSObject, SCNSceneRendererDelegate, @unchecked Sendable {
+    private let player: PlayerController
+    private let patrons: PatronSystem
+    private var lastTime: TimeInterval = 0     // render thread only
+
+    init(player: PlayerController, patrons: PatronSystem) {
+        self.player = player
+        self.patrons = patrons
+        super.init()
+    }
+
+    nonisolated func renderer(_ renderer: SCNSceneRenderer, updateAtTime time: TimeInterval) {
+        let dt: CGFloat
+        if lastTime == 0 {
+            dt = 1.0 / 120.0
+        } else {
+            dt = CGFloat(min(max(time - lastTime, 0.0005), 1.0 / 30.0))
+        }
+        lastTime = time
+        SCNTransaction.begin()
+        SCNTransaction.disableActions = true
+        let p = player.update(dt: dt)
+        patrons.update(dt: dt, player: p)
+        SCNTransaction.commit()
     }
 }
 
@@ -130,6 +175,7 @@ final class ArcadeSession: ObservableObject {
     @Published private(set) var focus: FocusInfo?
     @Published private(set) var layout: ArcadeLayout
     @Published private(set) var quality: ArcadeQuality
+    @Published private(set) var showsStats = false
 
     private weak var view: ArcadeSCNView?
     private var focusIndex: Int?
@@ -140,13 +186,14 @@ final class ArcadeSession: ObservableObject {
         self.model = model
         let q = ArcadeQuality.stored
         quality = q
-        let scene = ArcadeScene(games: model.games, quality: q)
+        let scene = ArcadeScene(games: model.filteredGames, quality: q)
         arcade = scene
         layout = scene.layout
         player = PlayerController(playerNode: scene.playerNode, yawNode: scene.yawNode, cameraNode: scene.cameraNode)
         player.configure(layout: scene.layout, keepPosition: false)
-        player.onPlay = { [weak self] in self?.playFocused() }
-        player.onInfo = { [weak self] in self?.infoFocused() }
+        // These can fire on the render thread (gamepad), so hop to the main actor.
+        player.onPlay = { [weak self] in Task { @MainActor in self?.playFocused() } }
+        player.onInfo = { [weak self] in Task { @MainActor in self?.infoFocused() } }
     }
 
     func makeView() -> ArcadeSCNView {
@@ -158,8 +205,14 @@ final class ArcadeSession: ObservableObject {
         v.allowsCameraControl = false
         v.autoenablesDefaultLighting = false
         v.isPlaying = true
+        v.rendersContinuously = true
         v.preferredFramesPerSecond = 120
-        v.antialiasingMode = quality.antialiasing
+        v.isJitteringEnabled = false
+        v.antialiasingMode = Self.antialiasing(for: quality)
+        v.showsStatistics = showsStats
+        let driver = ArcadeRenderDriver(player: player, patrons: arcade.patrons)
+        v.renderDriver = driver
+        v.delegate = driver
         v.audioListener = arcade.cameraNode
         v.player = player
         v.onFrame = { [weak self] dt in self?.frame(dt: dt) }
@@ -173,35 +226,47 @@ final class ArcadeSession: ObservableObject {
         quality = q
         ArcadeQuality.stored = q
         arcade.applyQuality(q)
-        view?.antialiasingMode = q.antialiasing
+        view?.antialiasingMode = Self.antialiasing(for: q)
+    }
+
+    /// 2x MSAA on Medium and High (4x was too costly at 120 fps).
+    static func antialiasing(for q: ArcadeQuality) -> SCNAntialiasingMode {
+        q == .low ? .none : .multisampling2X
+    }
+
+    /// Debug: SceneKit's statistics overlay (FPS, draw calls). Option-click a Quality item, or use "Show FPS".
+    func toggleStatistics() {
+        showsStats.toggle()
+        view?.showsStatistics = showsStats
     }
 
     // MARK: Per-frame
 
     private func frame(dt: CGFloat) {
+        let pose = player.pose
         SCNTransaction.begin()
         SCNTransaction.disableActions = true
-        player.update(dt: dt)
 
         let idx = player.focusCandidate(in: arcade.cabinets, current: focusIndex)
         if idx != focusIndex { setFocus(idx) }
 
+        // Streaming (level of detail, and which cabinets play video) is decided at most 4 times a second.
         streamClock += dt
-        if streamClock >= 0.2 {
+        if streamClock >= 0.25 {
             streamClock = 0
-            arcade.updateStreaming(playerX: player.x, playerZ: player.z, assets: { [weak self] g in
+            arcade.updateStreaming(playerX: pose.x, playerZ: pose.z, assets: { [weak self] g in
                 self?.model.assets(for: g)
             })
         }
-        arcade.tick(dt: dt, playerX: player.x, playerZ: player.z)
+        arcade.tick(dt: dt, playerX: pose.x, playerZ: pose.z)
         SCNTransaction.commit()
 
         mapClock += dt
-        if mapClock >= 0.08 {
+        if mapClock >= 1.0 / 12.0 {
             mapClock = 0
-            map.x = player.x
-            map.z = player.z
-            map.yaw = player.yaw
+            map.x = pose.x
+            map.z = pose.z
+            map.yaw = pose.yaw
             map.patrons = arcade.patronPositions()
         }
     }
@@ -235,7 +300,7 @@ final class ArcadeSession: ObservableObject {
     // MARK: Model changes
 
     func gamesChanged() {
-        arcade.rebuild(games: model.games)
+        arcade.rebuild(games: model.filteredGames)
         layout = arcade.layout
         player.configure(layout: arcade.layout, keepPosition: true)
         focusIndex = nil
@@ -252,13 +317,15 @@ final class ArcadeSession: ObservableObject {
     // MARK: Travel (minimap click, aisle menu)
 
     func goTo(point: CGPoint) {
-        let path = arcade.route(from: CGPoint(x: player.x, y: player.z), to: point)
+        let pose = player.pose
+        let path = arcade.route(from: CGPoint(x: pose.x, y: pose.z), to: point)
         player.glide(along: path)
     }
 
     func goToAisle(_ index: Int) {
         guard index >= 0, index < layout.aisles.count else { return }
-        let path = arcade.route(toAisle: index, from: CGPoint(x: player.x, y: player.z))
+        let pose = player.pose
+        let path = arcade.route(toAisle: index, from: CGPoint(x: pose.x, y: pose.z))
         player.glide(along: path, finalYaw: layout.aisles[index].yaw)
     }
 
@@ -389,7 +456,7 @@ private struct ArcadeHUD: View {
                     card(f)
                         .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
-                Text("W/S move · A/D strafe · drag or ←/→ or Q/E turn · Shift run")
+                Text("W/S move · A/D strafe · drag or ←/→ or Q/E turn")
                     .font(.system(size: 10.5, weight: .medium, design: .rounded))
                     .foregroundStyle(.white.opacity(0.6))
                     .shadow(color: .black.opacity(0.7), radius: 2)
@@ -420,6 +487,10 @@ private struct ArcadeHUD: View {
         Menu {
             ForEach(ArcadeQuality.allCases) { q in
                 Button {
+                    // Option-click toggles the FPS / statistics overlay.
+                    if NSEvent.modifierFlags.contains(.option) {
+                        session.toggleStatistics()
+                    }
                     session.setQuality(q)
                 } label: {
                     if q == session.quality {
@@ -427,6 +498,16 @@ private struct ArcadeHUD: View {
                     } else {
                         Text(q.label)
                     }
+                }
+            }
+            Divider()
+            Button {
+                session.toggleStatistics()
+            } label: {
+                if session.showsStats {
+                    Label("Show FPS", systemImage: "checkmark")
+                } else {
+                    Text("Show FPS")
                 }
             }
         } label: {
@@ -497,7 +578,7 @@ struct ArcadeView: View {
             ArcadeHUD(session: session)
         }
         .background(Color.black)
-        .onChange(of: model.games.map(\.id)) { _, _ in session.gamesChanged() }
+        .onChange(of: model.filteredGames.map(\.id)) { _, _ in session.gamesChanged() }
         .onChange(of: model.installs) { _, _ in session.installsChanged() }
     }
 }

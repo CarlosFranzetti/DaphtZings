@@ -2,10 +2,14 @@ import AppKit
 import GameController
 import SceneKit
 
-/// First-person controller: keyboard, mouse look, gamepad, AABB collision, head bob,
-/// and nearest-cabinet detection by distance plus facing angle.
-@MainActor
-final class PlayerController {
+/// First-person controller. Input arrives on the main thread; `update(dt:)` runs on SceneKit's render thread
+/// (from `renderer(_:updateAtTime:)`) with the real frame delta, so motion is frame-rate independent and in
+/// step with what is drawn. All mutable state is guarded by `lock`, and SceneKit nodes are only written after
+/// the lock is released.
+///
+/// Motion model: one constant speed (2.4 m/s) with snappy acceleration/braking, a critically damped yaw-rate
+/// spring, slide-along-walls collision, a stride-locked head bob and a tiny camera lean.
+final class PlayerController: @unchecked Sendable {
     enum Key {
         static let a: UInt16 = 0
         static let s: UInt16 = 1
@@ -23,80 +27,171 @@ final class PlayerController {
         static let up: UInt16 = 126
     }
 
+    struct Pose: Sendable {
+        var x: CGFloat
+        var z: CGFloat
+        var yaw: CGFloat
+    }
+
+    /// Hook for future footstep audio. Called on the render thread, once per footfall.
+    /// `foot` alternates 0 (left) / 1 (right); `speed` is the planar speed in m/s.
+    typealias FootstepHandler = @Sendable (_ foot: Int, _ speed: CGFloat) -> Void
+
     static let eyeHeight: CGFloat = 1.65
     static let radius: CGFloat = 0.28
-    private let walkSpeed: CGFloat = 2.1
-    private let runSpeed: CGFloat = 4.3
-    private let dragSensitivity: CGFloat = 0.0035
 
-    // Pose.
-    private(set) var x: CGFloat = 0
-    private(set) var z: CGFloat = -4
-    private(set) var yaw: CGFloat = .pi
-    /// Camera pitch is fixed (about -4 degrees); only yaw ever changes. No roll.
+    private enum Tuning {
+        static let speed: CGFloat = 2.4            // the one and only speed (m/s)
+        static let accel: CGFloat = 9.6            // full speed in ~0.25 s
+        static let brake: CGFloat = 12.0           // stop in ~0.2 s
+        static let intentSmoothing: CGFloat = 16   // rounds the corners of key presses (1/s)
+        static let keyTurnRate: CGFloat = 1.9      // rad/s
+        static let padTurnRate: CGFloat = 2.6
+        static let yawOmega: CGFloat = 16          // critically damped spring stiffness (1/s)
+        static let dragRadiansPerWidth: CGFloat = 3.2
+        static let dragTauHeld: CGFloat = 0.025
+        static let dragTauReleased: CGFloat = 0.08 // the little inertia after letting go
+        static let padDeadzone: CGFloat = 0.15
+        static let padCurve: CGFloat = 1.6
+        static let stepLength: CGFloat = 0.95      // metres per footfall
+        static let bobVertical: CGFloat = 0.012
+        static let bobLateral: CGFloat = 0.006
+        static let maxLean: CGFloat = 0.0139       // 0.8 degrees
+        static let glideArriveDecel: CGFloat = 6
+    }
+
+    /// Camera pitch is fixed (about -4 degrees); only yaw ever changes.
     let pitch: CGFloat = -0.07
 
-    // Scene rig: playerNode (position) > yawNode (yaw) > cameraNode (pitch, eye height, bob).
+    // Scene rig: playerNode (position) > yawNode (yaw) > cameraNode (eye height, bob, pitch, lean).
     private let playerNode: SCNNode
     private let yawNode: SCNNode
     private let cameraNode: SCNNode
 
-    // World.
-    private var bounds = CGRect(x: -4, y: -9, width: 8, height: 14)
-    private var colliders: [CGRect] = []
+    private let lock = NSLock()
 
-    // Input state.
-    private var keys = Set<UInt16>()
-    private var shiftDown = false
-    private var turnDX: CGFloat = 0
+    // World (lock-protected).
+    private struct Box { var minX: CGFloat, maxX: CGFloat, minZ: CGFloat, maxZ: CGFloat }
+    private var boxes: [Box] = []
+    private var worldMinX: CGFloat = -4, worldMaxX: CGFloat = 4, worldMinZ: CGFloat = -9, worldMaxZ: CGFloat = 5
+
+    // Pose and motion (lock-protected).
+    private var px: CGFloat = 0
+    private var pz: CGFloat = -4
+    private var yaw: CGFloat = .pi
+    private var vx: CGFloat = 0
+    private var vz: CGFloat = 0
+    private var yawRate: CGFloat = 0
+    private var yawRateDot: CGFloat = 0
+    private var intentF: CGFloat = 0
+    private var intentS: CGFloat = 0
+    private var stepPhase: CGFloat = 0     // in footsteps
+    private var lastStepIndex = 0
+    private var bobAmp: CGFloat = 0
+    private var lean: CGFloat = 0
+
+    // Input (lock-protected).
+    private var keys = Set<UInt16>(minimumCapacity: 16)
+    private var dragAccum: CGFloat = 0     // radians queued by mouse movement
+    private var dragRate: CGFloat = 0
+    private var dragging = false
     private var glidePath: [CGPoint] = []
+    private var glideIndex = 0
     private var glideStuck: CGFloat = 0
     private var pendingYaw: CGFloat?
     private var padA = false
     private var padY = false
+    private var activePad: GCExtendedGamepad?
+    private var observers: [NSObjectProtocol] = []
 
-    // Motion.
-    private var turnVel: CGFloat = 0
-    private var vx: CGFloat = 0
-    private var vz: CGFloat = 0
-    private var bobPhase: CGFloat = 0
-    private var bobAmount: CGFloat = 0
-
-    // Callbacks.
-    var onPlay: (() -> Void)?
-    var onInfo: (() -> Void)?
+    // Callbacks (set once on the main thread before use).
+    var onPlay: (@Sendable () -> Void)?
+    var onInfo: (@Sendable () -> Void)?
+    var onFootstep: FootstepHandler?
 
     init(playerNode: SCNNode, yawNode: SCNNode, cameraNode: SCNNode) {
         self.playerNode = playerNode
         self.yawNode = yawNode
         self.cameraNode = cameraNode
-        applyTransforms()
+        applyTransforms(Transforms(x: px, z: pz, yaw: yaw, bobX: 0, bobY: 0, lean: 0))
+        refreshPad()
+        let nc = NotificationCenter.default
+        let refresh: @Sendable (Notification) -> Void = { [weak self] _ in self?.refreshPad() }
+        observers.append(nc.addObserver(forName: .GCControllerDidConnect, object: nil, queue: .main, using: refresh))
+        observers.append(nc.addObserver(forName: .GCControllerDidDisconnect, object: nil, queue: .main, using: refresh))
     }
+
+    deinit {
+        for o in observers { NotificationCenter.default.removeObserver(o) }
+    }
+
+    private func refreshPad() {
+        var found: GCExtendedGamepad?
+        for c in GCController.controllers() {
+            if let p = c.extendedGamepad { found = p; break }
+        }
+        lock.lock()
+        activePad = found
+        lock.unlock()
+    }
+
+    // MARK: Pose (readable from any thread)
+
+    var pose: Pose {
+        lock.lock()
+        defer { lock.unlock() }
+        return Pose(x: px, z: pz, yaw: yaw)
+    }
+
+    var x: CGFloat { pose.x }
+    var z: CGFloat { pose.z }
+    var currentYaw: CGFloat { pose.yaw }
+
+    // MARK: World
 
     func configure(layout: ArcadeLayout, keepPosition: Bool) {
-        bounds = layout.bounds
-        colliders = layout.colliders
         let r = Self.radius
-        let inside = x > bounds.minX + r && x < bounds.maxX - r && z > bounds.minY + r && z < bounds.maxY - r
-        if !(keepPosition && inside && !isBlocked(x, z)) {
-            x = layout.spawn.x
-            z = layout.spawn.y
+        var newBoxes: [Box] = []
+        newBoxes.reserveCapacity(layout.colliders.count)
+        for c in layout.colliders {
+            newBoxes.append(Box(minX: c.minX - r, maxX: c.maxX + r, minZ: c.minY - r, maxZ: c.maxY + r))
+        }
+        let b = layout.bounds
+        lock.lock()
+        boxes = newBoxes
+        worldMinX = b.minX + r
+        worldMaxX = b.maxX - r
+        worldMinZ = b.minY + r
+        worldMaxZ = b.maxY - r
+        let inside = px > worldMinX && px < worldMaxX && pz > worldMinZ && pz < worldMaxZ
+        if !(keepPosition && inside && !blocked(px, pz)) {
+            px = layout.spawn.x
+            pz = layout.spawn.y
             yaw = layout.spawnYaw
-            glidePath.removeAll()
+            glidePath.removeAll(keepingCapacity: true)
+            glideIndex = 0
             vx = 0
             vz = 0
+            yawRate = 0
+            yawRateDot = 0
         }
-        applyTransforms()
+        let t = Transforms(x: px, z: pz, yaw: yaw, bobX: 0, bobY: 0, lean: 0)
+        lock.unlock()
+        applyTransforms(t)
     }
 
-    // MARK: Input
+    // MARK: Input (main thread)
 
     /// Returns true if the key was consumed.
     func keyDown(_ code: UInt16, isRepeat: Bool) -> Bool {
         switch code {
         case Key.w, Key.a, Key.s, Key.d, Key.q, Key.e, Key.up, Key.down, Key.left, Key.right:
+            lock.lock()
             keys.insert(code)
-            cancelGlide()
+            glidePath.removeAll(keepingCapacity: true)
+            glideIndex = 0
+            pendingYaw = nil
+            lock.unlock()
             return true
         case Key.enter, Key.keypadEnter:
             if !isRepeat { onPlay?() }
@@ -110,35 +205,67 @@ final class PlayerController {
     }
 
     func keyUp(_ code: UInt16) -> Bool {
-        if keys.remove(code) != nil { return true }
+        lock.lock()
+        let removed = keys.remove(code) != nil
+        lock.unlock()
+        if removed { return true }
         return code == Key.enter || code == Key.keypadEnter || code == Key.i
     }
 
-    func setShift(_ down: Bool) { shiftDown = down }
-
     func releaseAllKeys() {
-        keys.removeAll()
-        shiftDown = false
+        lock.lock()
+        keys.removeAll(keepingCapacity: true)
+        dragging = false
+        lock.unlock()
     }
 
-    /// Horizontal mouse drag turns the view.
-    func addTurn(dx: CGFloat) {
-        turnDX += dx
-        if dx != 0 { pendingYaw = nil }
+    func beginDrag() {
+        lock.lock()
+        dragging = true
+        lock.unlock()
     }
 
-    /// Glides the player along the given waypoints (used by the minimap and the aisle menu).
+    func endDrag() {
+        lock.lock()
+        dragging = false
+        lock.unlock()
+    }
+
+    /// Horizontal mouse drag turns the view. Sensitivity is relative to the view width (resolution independent)
+    /// with a light acceleration for fast flicks.
+    func addTurn(dx: CGFloat, viewWidth: CGFloat) {
+        guard dx != 0 else { return }
+        let perPixel = Tuning.dragRadiansPerWidth / max(320, viewWidth)
+        let accel = 1 + min(abs(dx), 30) * 0.012
+        lock.lock()
+        dragAccum -= dx * perPixel * accel
+        pendingYaw = nil
+        lock.unlock()
+    }
+
+    /// Glides the player along the given waypoints (minimap and aisle menu) using the same physics as walking.
     func glide(along path: [CGPoint], finalYaw: CGFloat? = nil) {
-        glidePath = path
+        lock.lock()
+        glidePath.removeAll(keepingCapacity: true)
+        glidePath.append(contentsOf: path)
+        glideIndex = 0
         glideStuck = 0
         pendingYaw = finalYaw
+        lock.unlock()
     }
 
-    var isGliding: Bool { !glidePath.isEmpty }
+    var isGliding: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return glideIndex < glidePath.count
+    }
 
     func cancelGlide() {
-        glidePath.removeAll()
+        lock.lock()
+        glidePath.removeAll(keepingCapacity: true)
+        glideIndex = 0
         pendingYaw = nil
+        lock.unlock()
     }
 
     // MARK: Gamepad
@@ -146,38 +273,82 @@ final class PlayerController {
     private struct PadSample {
         var moveX: CGFloat = 0, moveY: CGFloat = 0
         var lookX: CGFloat = 0
-        var run = false, a = false, y = false
+        var a = false, y = false
+    }
+
+    /// Radial deadzone (0.15), rescaled, then a x^1.6 response curve.
+    private static func shape(_ x: Float, _ y: Float) -> (CGFloat, CGFloat) {
+        let fx = CGFloat(x), fy = CGFloat(y)
+        let mag = (fx * fx + fy * fy).squareRoot()
+        if mag < Tuning.padDeadzone { return (0, 0) }
+        let scaled = min(1, (mag - Tuning.padDeadzone) / (1 - Tuning.padDeadzone))
+        let curved = pow(scaled, Tuning.padCurve)
+        return (fx / mag * curved, fy / mag * curved)
+    }
+
+    private static func shape(_ v: Float) -> CGFloat {
+        let c = CGFloat(v)
+        let a = abs(c)
+        if a < Tuning.padDeadzone { return 0 }
+        let curved = pow(min(1, (a - Tuning.padDeadzone) / (1 - Tuning.padDeadzone)), Tuning.padCurve)
+        return c < 0 ? -curved : curved
     }
 
     private func samplePad() -> PadSample? {
-        for controller in GCController.controllers() {
-            guard let pad = controller.extendedGamepad else { continue }
-            func dz(_ v: Float) -> CGFloat {
-                let c = CGFloat(v)
-                return abs(c) < 0.14 ? 0 : c
-            }
-            var s = PadSample()
-            s.moveX = dz(pad.leftThumbstick.xAxis.value)
-            s.moveY = dz(pad.leftThumbstick.yAxis.value)
-            s.lookX = dz(pad.rightThumbstick.xAxis.value)
-            s.run = pad.rightTrigger.value > 0.3 || (pad.leftThumbstickButton?.isPressed ?? false)
-            s.a = pad.buttonA.isPressed
-            s.y = pad.buttonY.isPressed
-            return s
-        }
-        return nil
+        guard let pad = activePad else { return nil }
+        var s = PadSample()
+        let m = Self.shape(pad.leftThumbstick.xAxis.value, pad.leftThumbstick.yAxis.value)
+        s.moveX = m.0
+        s.moveY = m.1
+        s.lookX = Self.shape(pad.rightThumbstick.xAxis.value)
+        s.a = pad.buttonA.isPressed
+        s.y = pad.buttonY.isPressed
+        return s
     }
 
-    // MARK: Update
+    // MARK: Update (render thread)
 
-    func update(dt rawDt: CGFloat) {
-        let dt = min(max(rawDt, 0.0005), 0.05)
+    private struct Transforms {
+        var x: CGFloat, z: CGFloat, yaw: CGFloat
+        var bobX: CGFloat, bobY: CGFloat, lean: CGFloat
+    }
+
+    private struct Events {
+        var play = false
+        var info = false
+        var stepFoot = -1
+        var stepSpeed: CGFloat = 0
+    }
+
+    /// Advances the player by `dt` seconds (already clamped by the caller) and returns the new ground position.
+    @discardableResult
+    func update(dt rawDt: CGFloat) -> CGPoint {
+        let dt = min(max(rawDt, 0.0005), 1.0 / 30.0)
+        var events = Events()
+        lock.lock()
+        let t = step(dt, &events)
+        let result = CGPoint(x: px, y: pz)
+        lock.unlock()
+        applyTransforms(t)
+        if events.play { onPlay?() }
+        if events.info { onInfo?() }
+        if events.stepFoot >= 0 { onFootstep?(events.stepFoot, events.stepSpeed) }
+        return result
+    }
+
+    private func wrapAngle(_ a: CGFloat) -> CGFloat {
+        var d = a
+        while d > .pi { d -= .pi * 2 }
+        while d < -.pi { d += .pi * 2 }
+        return d
+    }
+
+    /// Caller holds the lock.
+    private func step(_ dt: CGFloat, _ events: inout Events) -> Transforms {
         let pad = samplePad()
-
-        // Gamepad buttons are edge-triggered.
         if let pad {
-            if pad.a && !padA { onPlay?() }
-            if pad.y && !padY { onInfo?() }
+            if pad.a && !padA { events.play = true }
+            if pad.y && !padY { events.info = true }
             padA = pad.a
             padY = pad.y
         } else {
@@ -185,26 +356,10 @@ final class PlayerController {
             padY = false
         }
 
-        // Look.
-        yaw -= turnDX * dragSensitivity
-        turnDX = 0
-        var turn: CGFloat = 0
-        if keys.contains(Key.left) || keys.contains(Key.q) { turn += 1 }
-        if keys.contains(Key.right) || keys.contains(Key.e) { turn -= 1 }
-        turnVel += (turn * 2.0 - turnVel) * (1 - exp(-10 * dt))
-        yaw += turnVel * dt
-        if let pad { yaw -= pad.lookX * 2.6 * dt }
-        if yaw > .pi * 2 || yaw < -.pi * 2 { yaw = yaw.truncatingRemainder(dividingBy: .pi * 2) }
-
-        if glidePath.isEmpty, let fy = pendingYaw {
-            var diff = fy - yaw
-            while diff > .pi { diff -= .pi * 2 }
-            while diff < -.pi { diff += .pi * 2 }
-            yaw += diff * min(1, dt * 4)
-            if abs(diff) < 0.02 { pendingYaw = nil }
-        }
-
-        // Movement intent in local space (forward, right).
+        // Keyboard intent.
+        var turnKeys: CGFloat = 0
+        if keys.contains(Key.left) || keys.contains(Key.q) { turnKeys += 1 }
+        if keys.contains(Key.right) || keys.contains(Key.e) { turnKeys -= 1 }
         var forward: CGFloat = 0
         var strafe: CGFloat = 0
         if keys.contains(Key.w) || keys.contains(Key.up) { forward += 1 }
@@ -220,89 +375,218 @@ final class PlayerController {
             forward /= mag
             strafe /= mag
         }
-        let running = shiftDown || (pad?.run ?? false)
-        let speed = running ? runSpeed : walkSpeed
 
-        let fx = -sin(yaw), fz = -cos(yaw)
-        let rx = cos(yaw), rz = -sin(yaw)
-        var tx = (fx * forward + rx * strafe) * speed
-        var tz = (fz * forward + rz * strafe) * speed
+        // Drag: queued radians become a smoothed rate (with a little inertia after release).
+        let instant = dragAccum / dt
+        dragAccum = 0
+        let tau = dragging ? Tuning.dragTauHeld : Tuning.dragTauReleased
+        dragRate += (instant - dragRate) * (1 - exp(-dt / tau))
+        if instant == 0 && abs(dragRate) < 0.002 { dragRate = 0 }
+        let padLook = pad?.lookX ?? 0
+        let userYaw = turnKeys != 0 || padLook != 0 || abs(dragRate) > 0.05
 
-        // Minimap / menu glide: steer toward the next waypoint and turn to face the way we walk.
-        if let next = glidePath.first {
-            let dx = next.x - x, dz = next.y - z
-            let dist = (dx * dx + dz * dz).squareRoot()
-            let last = glidePath.count == 1
-            if dist < (last ? 0.2 : 0.5) {
-                glidePath.removeFirst()
-                glideStuck = 0
+        // Glide steering (minimap click / aisle menu).
+        var gliding = false
+        var glideVX: CGFloat = 0, glideVZ: CGFloat = 0
+        var assistRate: CGFloat = 0
+        let planar = (vx * vx + vz * vz).squareRoot()
+        if glideIndex < glidePath.count {
+            var safety = 0
+            var dx: CGFloat = 0, dz: CGFloat = 0, dist: CGFloat = 0
+            while glideIndex < glidePath.count && safety < 4 {
+                safety += 1
+                let tgt = glidePath[glideIndex]
+                dx = tgt.x - px
+                dz = tgt.y - pz
+                dist = (dx * dx + dz * dz).squareRoot()
+                let last = glideIndex == glidePath.count - 1
+                let reached = dist < (last ? 0.14 : 0.6) || (last && dist < 0.4 && planar < 0.3)
+                if reached { glideIndex += 1; glideStuck = 0 } else { break }
+            }
+            if glideIndex >= glidePath.count {
+                glidePath.removeAll(keepingCapacity: true)
+                glideIndex = 0
+            } else if dist > 0.0001 {
+                gliding = true
+                // Remaining path length drives the arrive behaviour.
+                var remaining = dist
+                var i = glideIndex
+                while i + 1 < glidePath.count {
+                    let a = glidePath[i], b = glidePath[i + 1]
+                    remaining += ((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)).squareRoot()
+                    i += 1
+                }
+                var want = min(Tuning.speed, max(0.3, (2 * Tuning.glideArriveDecel * max(0, remaining - 0.05)).squareRoot()))
+                if glideIndex + 1 < glidePath.count && dist < 1.4 {
+                    let a = glidePath[glideIndex], b = glidePath[glideIndex + 1]
+                    let nx = b.x - a.x, nz = b.y - a.y
+                    let nl = max(0.001, (nx * nx + nz * nz).squareRoot())
+                    let cosA = (dx / dist) * (nx / nl) + (dz / dist) * (nz / nl)
+                    want *= 0.55 + 0.45 * max(0, cosA)
+                }
+                glideVX = dx / dist * want
+                glideVZ = dz / dist * want
+                if !userYaw {
+                    let diff = wrapAngle(atan2(-dx, -dz) - yaw)
+                    assistRate = max(-3, min(3, diff * 4.5))
+                }
+                glideStuck = planar < 0.15 ? glideStuck + dt : 0
+                if glideStuck > 0.8 {
+                    glidePath.removeAll(keepingCapacity: true)
+                    glideIndex = 0
+                    gliding = false
+                }
+            }
+        } else if let fy = pendingYaw {
+            if userYaw {
+                pendingYaw = nil
             } else {
-                let sp = min(runSpeed * 0.85, max(0.8, dist * 2.2))
-                tx = dx / dist * sp
-                tz = dz / dist * sp
-                let want = atan2(-dx, -dz)
-                var diff = want - yaw
-                while diff > .pi { diff -= .pi * 2 }
-                while diff < -.pi { diff += .pi * 2 }
-                yaw += diff * min(1, dt * 5)
-                let planarSpeed = (vx * vx + vz * vz).squareRoot()
-                glideStuck = planarSpeed < 0.15 ? glideStuck + dt : 0
-                if glideStuck > 0.8 { glidePath.removeAll() }
+                let diff = wrapAngle(fy - yaw)
+                assistRate = max(-3, min(3, diff * 4.5))
+                if abs(diff) < 0.01 && abs(yawRate) < 0.05 { pendingYaw = nil }
             }
         }
-        let k = 1 - exp(-12 * dt)
-        vx += (tx - vx) * k
-        vz += (tz - vz) * k
 
-        // Collision: resolve each axis separately so the player slides along obstacles.
-        let nx = x + vx * dt
-        if isBlocked(nx, z) { vx = 0 } else { x = nx }
-        let nz = z + vz * dt
-        if isBlocked(x, nz) { vz = 0 } else { z = nz }
+        // Yaw: target rate from keys, stick, drag and assist; a critically damped spring follows it.
+        let targetRate = turnKeys * Tuning.keyTurnRate - padLook * Tuning.padTurnRate + dragRate + assistRate
+        let omega = Tuning.yawOmega
+        let e = exp(-omega * dt)
+        let c = yawRate - targetRate
+        let b = yawRateDot + omega * c
+        let oldRate = yawRate
+        yawRate = targetRate + (c + b * dt) * e
+        yawRateDot = (yawRateDot - omega * b * dt) * e
+        yaw += (oldRate + yawRate) * 0.5 * dt
+        if yaw > .pi { yaw -= .pi * 2 } else if yaw < -.pi { yaw += .pi * 2 }
 
-        // Head bob.
-        let planar = (vx * vx + vz * vz).squareRoot()
-        let targetBob = min(1, planar / walkSpeed)
-        bobAmount += (targetBob - bobAmount) * min(1, dt * 8)
-        bobPhase += planar * dt * (running ? 3.6 : 4.4)
-        if bobPhase > .pi * 2000 { bobPhase = 0 }
+        // Desired velocity in world space.
+        let fx = -sin(yaw), fz = -cos(yaw)
+        let rx = cos(yaw), rz = -sin(yaw)
+        let k = 1 - exp(-Tuning.intentSmoothing * dt)
+        intentF += (forward - intentF) * k
+        intentS += (strafe - intentS) * k
+        var desX = (fx * intentF + rx * intentS) * Tuning.speed
+        var desZ = (fz * intentF + rz * intentS) * Tuning.speed
+        if gliding {
+            desX = glideVX
+            desZ = glideVZ
+        }
 
-        applyTransforms()
+        // Acceleration-limited approach (accelerate toward a faster velocity, brake toward a slower one).
+        let dvx = desX - vx, dvz = desZ - vz
+        let dl = (dvx * dvx + dvz * dvz).squareRoot()
+        if dl > 0.00001 {
+            let wantSpeed = (desX * desX + desZ * desZ).squareRoot()
+            let curSpeed = (vx * vx + vz * vz).squareRoot()
+            let rate = (wantSpeed < 0.01 || wantSpeed < curSpeed - 0.05) ? Tuning.brake : Tuning.accel
+            let amount = min(dl, rate * dt)
+            vx += dvx / dl * amount
+            vz += dvz / dl * amount
+        }
+
+        // Integrate and collide (slide along walls and cabinets).
+        let ox = px, oz = pz
+        px += vx * dt
+        pz += vz * dt
+        resolveCollisions(previousX: ox, previousZ: oz)
+        let moved = ((px - ox) * (px - ox) + (pz - oz) * (pz - oz)).squareRoot()
+        let speedNow = moved / dt
+
+        // Head bob tied to distance travelled; eases to zero on stop.
+        let targetAmp: CGFloat = min(1, speedNow / Tuning.speed)
+        bobAmp += (targetAmp - bobAmp) * (1 - exp(-(targetAmp > bobAmp ? 9 : 12) * dt))
+        if speedNow > 0.05 { stepPhase += moved / Tuning.stepLength }
+        let stepIndex = Int(stepPhase)
+        if stepIndex != lastStepIndex {
+            lastStepIndex = stepIndex
+            if speedNow > 0.4 {
+                events.stepFoot = stepIndex & 1
+                events.stepSpeed = speedNow
+            }
+        }
+        let bobY = sin(stepPhase * 2 * .pi) * Tuning.bobVertical * bobAmp
+        let bobX = sin(stepPhase * .pi) * Tuning.bobLateral * bobAmp
+
+        // Camera lean into strafes and turns (at most 0.8 degrees), eased.
+        let strafeVel = vx * rx + vz * rz
+        let leanTarget = -max(-1, min(1, strafeVel / Tuning.speed)) * 0.0075
+            + max(-1, min(1, yawRate / 2.2)) * 0.0055
+        let clampedLean = max(-Tuning.maxLean, min(Tuning.maxLean, leanTarget))
+        lean += (clampedLean - lean) * (1 - exp(-6 * dt))
+
+        return Transforms(x: px, z: pz, yaw: yaw, bobX: bobX, bobY: bobY, lean: lean)
     }
 
-    private func isBlocked(_ px: CGFloat, _ pz: CGFloat) -> Bool {
-        let r = Self.radius
-        if px < bounds.minX + r || px > bounds.maxX - r || pz < bounds.minY + r || pz > bounds.maxY - r {
-            return true
-        }
-        for c in colliders {
-            if px > c.minX - r && px < c.maxX + r && pz > c.minY - r && pz < c.maxY + r { return true }
-        }
+    // MARK: Collision
+
+    private func blocked(_ x: CGFloat, _ z: CGFloat) -> Bool {
+        if x < worldMinX || x > worldMaxX || z < worldMinZ || z > worldMaxZ { return true }
+        for b in boxes where x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ { return true }
         return false
     }
 
-    private func applyTransforms() {
-        let bobY = sin(bobPhase) * 0.024 * bobAmount
-        let bobX = cos(bobPhase * 0.5) * 0.012 * bobAmount
-        playerNode.position = SCNVector3(x, 0, z)
-        yawNode.eulerAngles = SCNVector3(0, yaw, 0)
-        cameraNode.position = SCNVector3(bobX, Self.eyeHeight + bobY, 0)
-        cameraNode.eulerAngles = SCNVector3(pitch, 0, 0)
+    /// Pushes the player out of the nearest face and removes only the velocity component into that face,
+    /// so the tangential part survives and the player slides instead of stopping dead.
+    private func resolveCollisions(previousX: CGFloat, previousZ: CGFloat) {
+        let eps: CGFloat = 0.0005
+        for _ in 0..<3 {
+            var touched = false
+            if px < worldMinX { px = worldMinX; if vx < 0 { vx = 0 }; touched = true }
+            if px > worldMaxX { px = worldMaxX; if vx > 0 { vx = 0 }; touched = true }
+            if pz < worldMinZ { pz = worldMinZ; if vz < 0 { vz = 0 }; touched = true }
+            if pz > worldMaxZ { pz = worldMaxZ; if vz > 0 { vz = 0 }; touched = true }
+            for b in boxes where px > b.minX && px < b.maxX && pz > b.minZ && pz < b.maxZ {
+                let dl = px - b.minX, dr = b.maxX - px, dt = pz - b.minZ, db = b.maxZ - pz
+                let m = min(min(dl, dr), min(dt, db))
+                if m == dl {
+                    px = b.minX - eps
+                    if vx > 0 { vx = 0 }
+                } else if m == dr {
+                    px = b.maxX + eps
+                    if vx < 0 { vx = 0 }
+                } else if m == dt {
+                    pz = b.minZ - eps
+                    if vz > 0 { vz = 0 }
+                } else {
+                    pz = b.maxZ + eps
+                    if vz < 0 { vz = 0 }
+                }
+                touched = true
+            }
+            if !touched { return }
+        }
+        if blocked(px, pz) {
+            px = previousX
+            pz = previousZ
+            vx = 0
+            vz = 0
+        }
     }
 
-    // MARK: Focus detection
+    // MARK: Scene
+
+    private func applyTransforms(_ t: Transforms) {
+        playerNode.position = SCNVector3(t.x, 0, t.z)
+        yawNode.eulerAngles = SCNVector3(0, t.yaw, 0)
+        cameraNode.position = SCNVector3(t.bobX, Self.eyeHeight + t.bobY, 0)
+        cameraNode.eulerAngles = SCNVector3(pitch, 0, t.lean)
+    }
+
+    // MARK: Focus detection (main thread)
 
     /// Picks the cabinet the player is standing near and looking at.
+    @MainActor
     func focusCandidate(in cabinets: [CabinetNode], current: Int?) -> Int? {
-        let fx = -sin(yaw) * cos(pitch)
+        let p = pose
+        let fx = -sin(p.yaw) * cos(pitch)
         let fy = sin(pitch)
-        let fz = -cos(yaw) * cos(pitch)
+        let fz = -cos(p.yaw) * cos(pitch)
         let eyeY = Self.eyeHeight
         var best: Int?
         var bestScore = CGFloat.greatestFiniteMagnitude
         for (i, c) in cabinets.enumerated() {
-            let dx = c.focusX - x
-            let dz = c.focusZ - z
+            let dx = c.focusX - p.x
+            let dz = c.focusZ - p.z
             if abs(dx) > 3.6 || abs(dz) > 3.6 { continue }
             let dy = 1.25 - eyeY
             let d = (dx * dx + dy * dy + dz * dz).squareRoot()

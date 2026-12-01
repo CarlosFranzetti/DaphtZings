@@ -4,7 +4,8 @@ import Foundation
 ///
 /// Layout under `paths.root/cache/launchbox/`:
 ///   Metadata.zip   (downloaded once, refreshed when older than 30 days)
-///   index.json     (compact `LaunchBoxIndex`, rebuilt after every download)
+///   index.json     (compact `LaunchBoxIndex`, rebuilt after every download and whenever its format
+///                   `version` is older than `LaunchBoxIndex.currentVersion`, without re-downloading the zip)
 struct LaunchBoxCache: Sendable {
     static let metadataURL = URL(string: "https://gamesdb.launchbox-app.com/Metadata.zip")!
     static let maxAge: TimeInterval = 30 * 24 * 3600
@@ -47,8 +48,8 @@ struct LaunchBoxCache: Sendable {
         } catch {
             messages.append("LaunchBox metadata refresh failed: \(error.localizedDescription)")
         }
-        // Fall back to a stale index when there is one.
-        if let matcher = await loadMatcher() {
+        // Fall back to a stale (or older-format) index when there is one.
+        if let matcher = await loadMatcher(allowOutdated: true) {
             messages.append("Using the older cached LaunchBox index")
             return (matcher, messages)
         }
@@ -60,8 +61,8 @@ struct LaunchBoxCache: Sendable {
         return attributes?[.modificationDate] as? Date
     }
 
-    private func loadMatcher() async -> LaunchBoxMatcher? {
-        return await LaunchBoxMatcherCache.shared.matcher(for: indexURL)
+    private func loadMatcher(allowOutdated: Bool = false) async -> LaunchBoxMatcher? {
+        return await LaunchBoxMatcherCache.shared.matcher(for: indexURL, allowOutdated: allowOutdated)
     }
 
     private func downloadArchive() async throws {
@@ -144,10 +145,13 @@ actor LaunchBoxMatcherCache {
         cached = nil
     }
 
-    func matcher(for indexURL: URL) async -> LaunchBoxMatcher? {
+    /// Returns nil for an index older than `LaunchBoxIndex.currentVersion` unless `allowOutdated`.
+    func matcher(for indexURL: URL, allowOutdated: Bool = false) async -> LaunchBoxMatcher? {
         let attributes = try? FileManager.default.attributesOfItem(atPath: indexURL.path)
         guard let date = attributes?[.modificationDate] as? Date else { return nil }
-        if let cached = cached, path == indexURL.path, stamp == date { return cached }
+        if let cached = cached, path == indexURL.path, stamp == date {
+            return (allowOutdated || cached.index.version >= LaunchBoxIndex.currentVersion) ? cached : nil
+        }
         guard let data = try? Data(contentsOf: indexURL, options: .mappedIfSafe) else { return nil }
         let decoded: LaunchBoxIndex? = try? JSONDecoder().decode(LaunchBoxIndex.self, from: data)
         guard let index = decoded, !index.entries.isEmpty else { return nil }
@@ -155,6 +159,6 @@ actor LaunchBoxMatcherCache {
         cached = matcher
         path = indexURL.path
         stamp = date
-        return matcher
+        return (allowOutdated || index.version >= LaunchBoxIndex.currentVersion) ? matcher : nil
     }
 }

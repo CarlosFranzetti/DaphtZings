@@ -245,8 +245,8 @@ enum ArcadeImageLoader {
 
 // MARK: - Procedural art (Core Graphics)
 
-/// All artwork here is original and generated at runtime.
-@MainActor
+/// All artwork here is original and generated at runtime. Pure Core Graphics, so it is nonisolated and
+/// safe to call from a background task (the 3D arcade generates its textures off the main thread).
 enum ArcadeArt {
     static func bitmap(_ w: Int, _ h: Int, _ draw: (CGContext) -> Void) -> CGImage? {
         let cs = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()

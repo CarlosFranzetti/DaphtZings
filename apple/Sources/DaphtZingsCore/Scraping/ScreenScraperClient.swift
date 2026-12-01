@@ -50,6 +50,8 @@ final class ScreenScraperClient: Sendable {
         var password: String?
     }
 
+    static let supportedKinds: Set<ArtworkKind> = [.marquee, .logo, .snap, .title, .boxart, .fanart, .preview]
+
     static let baseURL = "https://api.screenscraper.fr/api2/"
     static let systemID = "49"
 

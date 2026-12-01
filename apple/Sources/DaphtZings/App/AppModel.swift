@@ -116,6 +116,19 @@ final class AppModel: ObservableObject {
     @Published var artMessage: String?
     @Published private(set) var artworkVersion = 0
 
+    // LaunchBox-style library state (7.4)
+    /// Bumped whenever user data (favorites, ratings, playlists, play stats) changes so views refresh.
+    @Published private(set) var libraryVersion = 0
+    /// nil = all games.
+    @Published var selectedPlaylistID: String? = nil {
+        didSet { if oldValue != selectedPlaylistID { playlistCache.removeAll() } }
+    }
+    /// Drives the startup overlay shown while Hypseus boots.
+    @Published private(set) var launchingGame: Game? = nil
+    @Published var sidebarVisible: Bool {
+        didSet { UserDefaults.standard.set(sidebarVisible, forKey: Keys.sidebarVisible) }
+    }
+
     // Presentation
     @Published var lastError: String?
     @Published var importReportItem: ImportReportItem?
@@ -135,8 +148,14 @@ final class AppModel: ObservableObject {
     private var scanTask: Task<Void, Never>?
     private var assetCache: [String: GameAssets] = [:]
     private var historyCache: [String: HistoryDocument] = [:]
+    private let userLibrary: UserLibraryStore
+    private var metadataCache: [String: GameMetadata] = [:]
+    private var metadataMisses = Set<String>()
+    private var playlistCache: [String: [Game]] = [:]
+    private var launchTask: Task<Void, Never>?
 
     private enum Keys {
+        static let sidebarVisible = "sidebarVisible"
         static let viewMode = "viewMode"
         static let paths = "libraryRoot"
         static let importMode = "importMode"
@@ -167,6 +186,8 @@ final class AppModel: ObservableObject {
         viewMode = ViewMode(rawValue: defaults.string(forKey: Keys.viewMode) ?? "") ?? .list
         importMode = ImportModeChoice(rawValue: defaults.string(forKey: Keys.importMode) ?? "") ?? .copy
         lastSyncTag = defaults.string(forKey: Keys.lastSyncTag)
+        sidebarVisible = defaults.object(forKey: Keys.sidebarVisible) as? Bool ?? true
+        userLibrary = UserLibraryStore(directory: support)
 
         let bundle = Bundle.module
         let catalogURL = bundle.url(forResource: "catalog", withExtension: "json", subdirectory: "data")
@@ -197,6 +218,7 @@ final class AppModel: ObservableObject {
         }
         games = store.games
         historyCache.removeAll()
+        playlistCache.removeAll()
         if let id = selection, game(id: id) == nil { selection = nil }
     }
 
@@ -231,7 +253,13 @@ final class AppModel: ObservableObject {
 
     var filteredGames: [Game] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return games.filter { game in
+        let base: [Game]
+        if let id = selectedPlaylistID, let playlist = playlists.first(where: { $0.id == id }) {
+            base = gamesInPlaylist(playlist)
+        } else {
+            base = games
+        }
+        return base.filter { game in
             if let category = filter.category, game.category != category { return false }
             let availability = availability(for: game)
             switch filter.status {
@@ -264,6 +292,7 @@ final class AppModel: ObservableObject {
             guard !Task.isCancelled, let self else { return }
             self.installs = result
             self.assetCache.removeAll()
+            self.bumpLibrary()
             self.isScanning = false
         }
     }
@@ -288,11 +317,15 @@ final class AppModel: ObservableObject {
             runner = newRunner
             runningGameID = game.id
             let title = game.title
+            let gameID = game.id
+            let startedAt = Date()
             try newRunner.launch(arguments: args, workingDirectory: install.homeDir ?? paths.hypseusHome) { [weak self] code, log in
+                let endedAt = Date()
                 Task { @MainActor in
-                    self?.playFinished(title: title, exitCode: code, log: log)
+                    self?.playFinished(gameID: gameID, title: title, start: startedAt, end: endedAt, exitCode: code, log: log)
                 }
             }
+            beginLaunchOverlay(for: game, executable: executable)
         } catch LaunchError.hypseusNotFound {
             runningGameID = nil
             runner = nil
@@ -308,11 +341,60 @@ final class AppModel: ObservableObject {
         runner?.terminate()
     }
 
-    private func playFinished(title: String, exitCode: Int32, log: String) {
+    private func playFinished(gameID: String, title: String, start: Date, end: Date, exitCode: Int32, log: String) {
         runningGameID = nil
         runner = nil
+        dismissLaunchOverlay()
+        // A session that crashed straight away shouldn't count as a play.
+        if exitCode == 0 || end.timeIntervalSince(start) >= 5 {
+            do {
+                try userLibrary.recordSession(gameID: gameID, start: start, end: end)
+            } catch {
+                lastError = "Couldn’t save play statistics: \(error.localizedDescription)"
+            }
+            bumpLibrary()
+        }
         if exitCode != 0 {
             playFailure = PlayFailure(gameTitle: title, exitCode: exitCode, log: log)
+        }
+    }
+
+    // MARK: Launch overlay
+
+    /// Shows the startup overlay for about 2.5 s, or until Hypseus's window appears (after a short minimum
+    /// so the animation always reads).
+    private func beginLaunchOverlay(for game: Game, executable: URL) {
+        launchTask?.cancel()
+        launchingGame = game
+        let processName = executable.lastPathComponent.lowercased()
+        launchTask = Task { [weak self] in
+            let started = Date()
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 150_000_000)
+                let elapsed = Date().timeIntervalSince(started)
+                if elapsed >= 2.5 { break }
+                if elapsed >= 1.1, AppModel.hypseusWindowIsVisible(processName: processName) { break }
+            }
+            guard !Task.isCancelled, let self else { return }
+            withAnimation(.easeInOut(duration: 0.5)) { self.launchingGame = nil }
+            self.launchTask = nil
+        }
+    }
+
+    func dismissLaunchOverlay() {
+        launchTask?.cancel()
+        launchTask = nil
+        if launchingGame != nil {
+            withAnimation(.easeInOut(duration: 0.35)) { launchingGame = nil }
+        }
+    }
+
+    nonisolated private static func hypseusWindowIsVisible(processName: String) -> Bool {
+        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+        guard let list = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return false }
+        return list.contains { info in
+            guard let owner = (info[kCGWindowOwnerName as String] as? String)?.lowercased() else { return false }
+            return owner.contains("hypseus") || owner == processName
         }
     }
 
@@ -433,8 +515,176 @@ final class AppModel: ObservableObject {
             Task { @MainActor [weak self] in self?.artProgress = progress }
         }
         let files = report.downloaded.values.reduce(0) { $0 + $1.count }
+        assetCache.removeAll()
+        metadataCache.removeAll()
+        metadataMisses.removeAll()
         artMessage = "Artwork: \(files) images for \(report.downloaded.count) games · \(report.notFound.count) not found" + (report.errors.isEmpty ? "" : " · \(report.errors.count) errors")
         artworkVersion += 1
+        bumpLibrary()
+    }
+
+    // MARK: User library (7.4)
+
+    private func bumpLibrary() {
+        playlistCache.removeAll()
+        libraryVersion += 1
+    }
+
+    func userData(for game: Game) -> GameUserData { userLibrary.data(for: game.id) }
+    func userData(for gameID: String) -> GameUserData { userLibrary.data(for: gameID) }
+
+    private func mutateUserData(_ gameID: String, _ change: (inout GameUserData) -> Void) {
+        do {
+            try userLibrary.update(gameID, change)
+        } catch {
+            lastError = "Couldn’t save your library data: \(error.localizedDescription)"
+        }
+        bumpLibrary()
+    }
+
+    func toggleFavorite(_ game: Game) { toggleFavorite(game.id) }
+    func toggleFavorite(_ gameID: String) {
+        mutateUserData(gameID) { $0.favorite.toggle() }
+    }
+
+    func setFavorite(_ gameID: String, _ favorite: Bool) {
+        mutateUserData(gameID) { $0.favorite = favorite }
+    }
+
+    func setCompleted(_ game: Game, _ completed: Bool) { setCompleted(game.id, completed) }
+    func setCompleted(_ gameID: String, _ completed: Bool) {
+        mutateUserData(gameID) { $0.completed = completed }
+    }
+
+    /// `nil` or `0` clears the rating; otherwise 1–5.
+    func setRating(_ game: Game, _ rating: Int?) { setRating(game.id, rating) }
+    func setRating(_ gameID: String, _ rating: Int?) {
+        let value: Int? = rating.flatMap { $0 <= 0 ? nil : min($0, 5) }
+        mutateUserData(gameID) { $0.userRating = value }
+    }
+
+    func setNotes(_ game: Game, _ notes: String) { setNotes(game.id, notes) }
+    func setNotes(_ gameID: String, _ notes: String) {
+        mutateUserData(gameID) { $0.notes = notes }
+    }
+
+    // Metadata (artwork/<id>/metadata.json, cached)
+
+    func metadata(for game: Game) -> GameMetadata? { metadata(for: game.id) }
+    func metadata(for gameID: String) -> GameMetadata? {
+        if let cached = metadataCache[gameID] { return cached }
+        if metadataMisses.contains(gameID) { return nil }
+        if let loaded = MetadataStore.load(gameID: gameID, paths: paths) {
+            metadataCache[gameID] = loaded
+            return loaded
+        }
+        metadataMisses.insert(gameID)
+        return nil
+    }
+
+    // Playlists
+
+    var playlists: [Playlist] { userLibrary.playlists }
+
+    func isBuiltInPlaylist(_ playlist: Playlist) -> Bool {
+        UserLibraryStore.defaultSmartPlaylists().contains { $0.id == playlist.id }
+    }
+
+    func gamesInPlaylist(_ playlist: Playlist) -> [Game] {
+        if let cached = playlistCache[playlist.id] { return cached }
+        let resolved = userLibrary.resolve(playlist, games: games, installs: installs) { id in
+            self.metadata(for: id)
+        }
+        playlistCache[playlist.id] = resolved
+        return resolved
+    }
+
+    @discardableResult
+    func createPlaylist(named name: String) -> Playlist? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let playlist = Playlist(id: "user-" + UUID().uuidString, name: trimmed, symbol: "list.bullet.rectangle")
+        return savePlaylist(playlist) ? playlist : nil
+    }
+
+    func renamePlaylist(_ playlist: Playlist, to name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !isBuiltInPlaylist(playlist) else { return }
+        var updated = playlists.first(where: { $0.id == playlist.id }) ?? playlist
+        updated.name = trimmed
+        savePlaylist(updated)
+    }
+
+    func deletePlaylist(_ playlist: Playlist) {
+        guard !isBuiltInPlaylist(playlist) else { return }
+        do { try userLibrary.deletePlaylist(id: playlist.id) } catch {
+            lastError = "Couldn’t delete the playlist: \(error.localizedDescription)"
+        }
+        if selectedPlaylistID == playlist.id { selectedPlaylistID = nil }
+        bumpLibrary()
+    }
+
+    func add(_ game: Game, to playlist: Playlist) {
+        var updated = playlists.first(where: { $0.id == playlist.id }) ?? playlist
+        guard !updated.isSmart, !updated.gameIDs.contains(game.id) else { return }
+        updated.gameIDs.append(game.id)
+        savePlaylist(updated)
+    }
+
+    func remove(_ game: Game, from playlist: Playlist) {
+        var updated = playlists.first(where: { $0.id == playlist.id }) ?? playlist
+        guard !updated.isSmart else { return }
+        updated.gameIDs.removeAll { $0 == game.id }
+        savePlaylist(updated)
+    }
+
+    func contains(_ game: Game, in playlist: Playlist) -> Bool {
+        let current = playlists.first(where: { $0.id == playlist.id }) ?? playlist
+        return current.gameIDs.contains(game.id)
+    }
+
+    @discardableResult
+    private func savePlaylist(_ playlist: Playlist) -> Bool {
+        defer { bumpLibrary() }
+        do {
+            try userLibrary.savePlaylist(playlist)
+            return true
+        } catch {
+            lastError = "Couldn’t save the playlist: \(error.localizedDescription)"
+            return false
+        }
+    }
+
+    /// Most recently played games, newest first.
+    func recentlyPlayed(limit: Int = 5) -> [Game] {
+        let played: [(Game, Date)] = games.compactMap { game in
+            guard let date = userLibrary.data(for: game.id).lastPlayed else { return nil }
+            return (game, date)
+        }
+        return played.sorted { $0.1 > $1.1 }.prefix(limit).map { $0.0 }
+    }
+
+    // Sidebar selection
+
+    func showAllGames() {
+        withAnimation(Theme.quick) {
+            selectedPlaylistID = nil
+            filter.category = nil
+        }
+    }
+
+    func showCategory(_ category: GameCategory) {
+        withAnimation(Theme.quick) {
+            selectedPlaylistID = nil
+            filter.category = category
+        }
+    }
+
+    func showPlaylist(_ playlist: Playlist) {
+        withAnimation(Theme.quick) {
+            filter.category = nil
+            selectedPlaylistID = playlist.id
+        }
     }
 
     // MARK: Settings

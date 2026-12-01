@@ -7,18 +7,38 @@
     <Overview>Cinematic laserdisc game &amp; more. Ignored text.</Overview>
     <Platform>Arcade</Platform>
     <DatabaseID>1</DatabaseID>
+    <Developer>Advanced Microcomputer Systems</Developer>
+    <Publisher>Cinematronics</Publisher>
+    <Genres>Action; Adventure</Genres>
+    <MaxPlayers>2</MaxPlayers>
+    <Cooperative>false</Cooperative>
+    <CommunityRating>4.25</CommunityRating>
+    <CommunityRatingCount>311</CommunityRatingCount>
+    <ESRB>E - Everyone</ESRB>
+    <WikipediaURL>https://en.wikipedia.org/wiki/Dragon%27s_Lair</WikipediaURL>
+    <VideoURL>https://www.youtube.com/watch?v=abc123</VideoURL>
   </Game>
   <Game>
     <Name>Dragon's Lair</Name>
     <ReleaseYear>2013</ReleaseYear>
+    <Overview>Windows remake.</Overview>
     <Platform>Windows</Platform>
     <DatabaseID>2</DatabaseID>
+    <Developer>Digital Leisure</Developer>
+    <Genres />
+    <MaxPlayers>1</MaxPlayers>
   </Game>
   <Game>
     <Name>Space Ace</Name>
     <ReleaseYear>1984</ReleaseYear>
+    <ReleaseDate>1984-04-01</ReleaseDate>
+    <Overview>Bluth's second laserdisc game.</Overview>
     <Platform>Arcade</Platform>
     <DatabaseID>3</DatabaseID>
+    <Genres>Action</Genres>
+    <Cooperative>true</Cooperative>
+    <CommunityRating>0</CommunityRating>
+    <CommunityRatingCount>0</CommunityRatingCount>
   </Game>
   <Game>
     <Name>Dragon Quest</Name>
@@ -31,6 +51,13 @@
     <ReleaseYear>1993</ReleaseYear>
     <Platform>Sega CD</Platform>
     <DatabaseID>5</DatabaseID>
+  </Game>
+  <Game>
+    <Name>Thayer's Quest</Name>
+    <ReleaseYear>1984</ReleaseYear>
+    <Overview>Metadata-only entry: an Arcade game with an overview but no images.</Overview>
+    <Platform>Arcade</Platform>
+    <DatabaseID>7</DatabaseID>
   </Game>
   <Game>
     <Name>Cliff Hanger</Name>
@@ -58,6 +85,21 @@
     <FileName>aaaa-flyer.jpg</FileName>
     <Type>Advertisement Flyer - Front</Type>
     <Region>North America</Region>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>1</DatabaseID>
+    <FileName>aaaa-flyerback.jpg</FileName>
+    <Type>Advertisement Flyer - Back</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>1</DatabaseID>
+    <FileName>aaaa-circuit.png</FileName>
+    <Type>Arcade - Circuit Board</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>1</DatabaseID>
+    <FileName>aaaa-controls.png</FileName>
+    <Type>Arcade - Controls Information</Type>
   </GameImage>
   <GameImage>
     <DatabaseID>1</DatabaseID>
@@ -100,6 +142,21 @@
     <DatabaseID>2</DatabaseID>
     <FileName>bbbb-banner.png</FileName>
     <Type>Banner</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>2</DatabaseID>
+    <FileName>bbbb-box3d.png</FileName>
+    <Type>Box - 3D</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>2</DatabaseID>
+    <FileName>bbbb-snap2.jpg</FileName>
+    <Type>Screenshot - Gameplay</Type>
+  </GameImage>
+  <GameImage>
+    <DatabaseID>2</DatabaseID>
+    <FileName>bbbb-scores.jpg</FileName>
+    <Type>Screenshot - High Scores</Type>
   </GameImage>
   <GameImage>
     <DatabaseID>3</DatabaseID>

@@ -229,3 +229,148 @@ struct SectionHeader: View {
         .accessibilityAddTraits(.isHeader)
     }
 }
+
+// MARK: - Ratings
+
+enum RatingStyle {
+    static let gold = Color(red: 1.0, green: 0.80, blue: 0.25)
+}
+
+/// Read-only star bar with fractional fill (0...5).
+struct StarsView: View {
+    let rating: Double
+    var size: CGFloat = 12
+    var color: Color = RatingStyle.gold
+
+    var body: some View {
+        let fraction = CGFloat(max(0, min(5, rating)) / 5)
+        HStack(spacing: 1) {
+            ForEach(0..<5, id: \.self) { _ in Image(systemName: "star.fill") }
+        }
+        .font(.system(size: size))
+        .foregroundStyle(Color.white.opacity(0.16))
+        .overlay {
+            HStack(spacing: 1) {
+                ForEach(0..<5, id: \.self) { _ in Image(systemName: "star.fill") }
+            }
+            .font(.system(size: size))
+            .foregroundStyle(color)
+            .mask(alignment: .leading) {
+                GeometryReader { geo in
+                    Rectangle().frame(width: geo.size.width * fraction)
+                }
+            }
+        }
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Rating \(String(format: "%.1f", rating)) out of 5")
+    }
+}
+
+/// Clickable 1–5 stars. Clicking the current rating clears it.
+struct InteractiveStars: View {
+    let rating: Int?
+    var size: CGFloat = 20
+    let onChange: (Int?) -> Void
+
+    @State private var hover: Int?
+
+    var body: some View {
+        let shown = hover ?? rating ?? 0
+        HStack(spacing: 3) {
+            ForEach(1...5, id: \.self) { value in
+                Button {
+                    onChange(rating == value ? nil : value)
+                } label: {
+                    Image(systemName: value <= shown ? "star.fill" : "star")
+                        .font(.system(size: size))
+                        .foregroundStyle(value <= shown ? RatingStyle.gold : Color.white.opacity(0.35))
+                        .scaleEffect(hover == value ? 1.15 : 1)
+                }
+                .buttonStyle(.plain)
+                .onHover { inside in
+                    if inside { hover = value } else if hover == value { hover = nil }
+                }
+                .accessibilityLabel("Rate \(value) \(value == 1 ? "star" : "stars")")
+                .accessibilityAddTraits(rating == value ? .isSelected : [])
+            }
+        }
+        .animation(Theme.quick, value: shown)
+    }
+}
+
+// MARK: - Tag chip + flow layout
+
+struct TagChip: View {
+    let text: String
+    var color: Color = .white
+
+    var body: some View {
+        Text(text)
+            .font(Theme.label(12, weight: .semibold))
+            .foregroundStyle(color.opacity(0.92))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(color.opacity(0.12), in: Capsule())
+            .overlay(Capsule().strokeBorder(color.opacity(0.28), lineWidth: 1))
+            .fixedSize()
+    }
+}
+
+/// Wraps children onto multiple rows.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0, width: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > 0, x + size.width > maxWidth {
+                y += rowHeight + spacing
+                x = 0
+                rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+            width = max(width, x - spacing)
+        }
+        return CGSize(width: width, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > bounds.minX, x + size.width > bounds.maxX {
+                y += rowHeight + spacing
+                x = bounds.minX
+                rowHeight = 0
+            }
+            subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+    }
+}
+
+// MARK: - Formatting
+
+enum LibraryFormat {
+    static func duration(_ seconds: Double) -> String {
+        guard seconds >= 60 else { return seconds > 0 ? "<1m" : "—" }
+        let minutes = Int(seconds / 60)
+        let hours = minutes / 60
+        return hours > 0 ? "\(hours)h \(String(format: "%02d", minutes % 60))m" : "\(minutes)m"
+    }
+
+    static func date(_ date: Date?) -> String {
+        guard let date else { return "—" }
+        return date.formatted(date: .abbreviated, time: .omitted)
+    }
+
+    static func relative(_ date: Date?) -> String {
+        guard let date else { return "Never" }
+        return date.formatted(.relative(presentation: .named))
+    }
+}

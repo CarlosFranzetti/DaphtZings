@@ -349,7 +349,7 @@ private struct FlipBackground: View {
 
     private var backgroundURL: URL? {
         guard let a = assets else { return nil }
-        return a.fanart ?? a.snap ?? a.title ?? a.boxart ?? a.marquee
+        return a.background ?? a.fanart ?? a.snap ?? a.title ?? a.boxart ?? a.marquee
     }
 }
 
@@ -413,12 +413,7 @@ private struct FlipInfo: View {
         let availability = model.availability(for: game)
 
         VStack(spacing: 10) {
-            Text(game.title)
-                .font(Theme.display(44))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .neonGlow(color.opacity(0.8), radius: 14)
+            titleView(color: color)
 
             HStack(spacing: 10) {
                 Text(metaLine)
@@ -455,5 +450,27 @@ private struct FlipInfo: View {
 
     private var metaLine: String {
         [game.year.map(String.init), game.maker].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// The clear logo when we have one, otherwise the title set in the display font.
+    @ViewBuilder
+    private func titleView(color: Color) -> some View {
+        let text = Text(game.title)
+            .font(Theme.display(44))
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .neonGlow(color.opacity(0.8), radius: 14)
+        if let logo = model.assets(for: game).logo {
+            AsyncFileImage(url: logo, contentMode: .fit) { text }
+                .frame(maxWidth: 520)
+                .frame(height: 96)
+                .shadow(color: .black.opacity(0.65), radius: 10, y: 4)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(game.title)
+                .accessibilityAddTraits(.isHeader)
+        } else {
+            text.accessibilityAddTraits(.isHeader)
+        }
     }
 }

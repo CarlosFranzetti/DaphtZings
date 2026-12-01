@@ -72,6 +72,13 @@ struct AppCommands: Commands {
             Button("Flip View") { withAnimation(Theme.spring) { model.viewMode = .flip } }
                 .keyboardShortcut("3", modifiers: .command)
             Divider()
+            Button(model.sidebarVisible ? "Hide Sidebar" : "Show Sidebar") {
+                withAnimation(Theme.slide) { model.sidebarVisible.toggle() }
+            }
+            .keyboardShortcut("s", modifiers: [.command, .control])
+            Button("Big Box Mode") { BigBoxWindowController.shared.open(model: model) }
+                .keyboardShortcut("f", modifiers: [.command, .shift])
+            Divider()
             Button("Find") { model.focusSearchToken += 1 }
                 .keyboardShortcut("f", modifiers: .command)
         }

@@ -14,15 +14,22 @@ struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @FocusState private var searchFocused: Bool
     @State private var isDropTargeted = false
+    @State private var windowWidth: CGFloat = 1320
 
     var body: some View {
         ZStack {
             DaphtBackground()
 
-            VStack(spacing: 0) {
-                TopBar(searchFocused: $searchFocused)
-                content
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            HStack(spacing: 0) {
+                if model.sidebarVisible {
+                    SidebarView()
+                        .transition(.move(edge: .leading).combined(with: .opacity))
+                }
+                VStack(spacing: 0) {
+                    TopBar(searchFocused: $searchFocused)
+                    content
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
 
             detailOverlay
@@ -39,6 +46,22 @@ struct RootView: View {
             }
             .allowsHitTesting(model.runningGameID != nil)
             .animation(Theme.spring, value: model.runningGameID)
+
+            if let game = model.launchingGame {
+                LaunchOverlayView(game: game)
+                    .id(game.id)
+                    .transition(.opacity)
+                    .zIndex(30)
+            }
+        }
+        .animation(Theme.slide, value: model.sidebarVisible)
+        .animation(.easeInOut(duration: 0.35), value: model.launchingGame?.id)
+        .background {
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { windowWidth = geo.size.width }
+                    .onChange(of: geo.size.width) { _, width in windowWidth = width }
+            }
         }
         .onDrop(of: [.fileURL], isTargeted: $isDropTargeted, perform: handleDrop)
         .onChange(of: model.focusSearchToken) { _, _ in searchFocused = true }
@@ -92,7 +115,7 @@ struct RootView: View {
                     .transition(.opacity)
 
                 GameDetailView(game: game)
-                    .frame(width: 480)
+                    .frame(width: min(max(windowWidth * 0.64, 620), 1000))
                     .frame(maxHeight: .infinity)
                     .background(.ultraThinMaterial)
                     .background(Color.black.opacity(0.45))
@@ -161,6 +184,12 @@ private struct TopBar: View {
 
     var body: some View {
         HStack(spacing: 14) {
+            if !model.sidebarVisible {
+                IconButton(systemImage: "sidebar.left", label: "Show sidebar (⌃⌘S)") {
+                    withAnimation(Theme.slide) { model.sidebarVisible = true }
+                }
+            }
+
             Text("DaphtZings")
                 .font(Theme.display(22))
                 .foregroundStyle(
@@ -197,7 +226,7 @@ private struct TopBar: View {
 
             syncButton
         }
-        .padding(.leading, 82) // room for the traffic lights under the hidden title bar
+        .padding(.leading, model.sidebarVisible ? 18 : 82) // the traffic lights sit over the sidebar when it is shown
         .padding(.trailing, 18)
         .padding(.vertical, 12)
         .background { Rectangle().fill(.ultraThinMaterial).opacity(0.55) }
