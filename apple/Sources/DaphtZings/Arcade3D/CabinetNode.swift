@@ -814,6 +814,22 @@ final class CabinetNode {
         lod25Geo.materials = [CabinetFactory.bodyDark, marqueeMat]
     }
 
+    /// Diagnostic: paints every body element a distinct flat colour (see ArcadeSnapshot legend).
+    static let debugSlotColors: [NSColor] = [
+        .black, .systemPink, .white, .systemGray, .systemBlue, .systemBrown, .systemGreen,
+        .systemOrange, .systemPurple, .systemRed, .systemTeal, .systemYellow, .systemIndigo
+    ]
+    func debugColorSlots() {
+        guard let g = bodyNode.geometry else { return }
+        g.materials = (0..<g.elements.count).map { i in
+            let m = SCNMaterial()
+            m.lightingModel = .constant
+            m.diffuse.contents = Self.debugSlotColors[i % Self.debugSlotColors.count]
+            return m
+        }
+        g.levelsOfDetail = nil
+    }
+
     /// Diagnostic text for snapshot mode: body elements and the material each one renders with.
     func debugReport() -> String {
         func desc(_ m: SCNMaterial) -> String {

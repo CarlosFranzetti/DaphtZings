@@ -32,12 +32,18 @@ enum ArcadeSnapshotRunner {
         view?.isPlaying = false
         view?.rendersContinuously = false
 
+        if CommandLine.arguments.contains("--arcade-debug-slots") {
+            print("arcade-shots: slot colours = 0 dark:black 1 marquee:pink 2 screen:white 3 trim:gray 4 panel:blue 5 kick:brown 6 side:green 7 tmold:orange 8 frame:purple 9 coin:red 10 backlight:teal 11 paint:yellow 12 sideR:indigo")
+        }
         for plan in plans {
             player.teleport(x: plan.eye.x, z: plan.eye.z, yaw: 0)
             arcade.patrons.update(dt: 0.0001, player: plan.ground)
             for _ in 0..<5 {
                 stream(plan.eye.x, plan.eye.z)
                 try? await Task.sleep(nanoseconds: 450_000_000)
+            }
+            if CommandLine.arguments.contains("--arcade-debug-slots") {
+                for cab in arcade.cabinets { cab.debugColorSlots() }
             }
             guard let cg = arcade.renderShot(plan, size: ArcadeSnapshot.size) else {
                 print("arcade-shots: render failed for \(plan.name)")
