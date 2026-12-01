@@ -247,6 +247,7 @@ final class ArcadeSession: ObservableObject {
         v.onKey = { [weak self] code, rep in self?.handleKey(code, isRepeat: rep) ?? false }
         view = v
         startSnapshotsIfRequested()
+        startAutoWatchIfRequested()
         return v
     }
 
@@ -377,6 +378,40 @@ final class ArcadeSession: ObservableObject {
                     self.arcade.updateStreaming(playerX: x, playerZ: z, assets: { g in self.model.assets(for: g) }, budget: 64)
                 },
                 to: dir)
+        }
+    }
+
+    /// Test hook: `--arcade-watch <gameID>` walks straight to that cabinet and starts watch mode
+    /// (add `--arcade-watch-fullscreen` to also expand it).
+    private var autoWatchStarted = false
+    private func startAutoWatchIfRequested() {
+        let args = CommandLine.arguments
+        guard !autoWatchStarted, let i = args.firstIndex(of: "--arcade-watch"), i + 1 < args.count else { return }
+        autoWatchStarted = true
+        let id = args[i + 1]
+        Task { @MainActor [weak self] in
+            var waited = 0
+            while let s = self, s.arcade.cabinets.isEmpty, waited < 80 {
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                waited += 1
+            }
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            guard let self, let idx = self.arcade.cabinets.firstIndex(where: { $0.game.id == id }) else {
+                print("arcade-watch: no cabinet for \(id)")
+                return
+            }
+            let c = self.arcade.cabinets[idx]
+            let d = c.frontDepth + 1.6
+            self.player.teleport(x: c.worldX + c.facingX * d, z: c.worldZ + c.facingZ * d,
+                                 yaw: atan2(c.facingX, c.facingZ))
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            self.setFocus(idx)
+            self.startWatch()
+            print("arcade-watch: started=\(self.watch != nil) videos=\(self.watch?.videos.count ?? 0) for \(id)")
+            if args.contains("--arcade-watch-fullscreen") {
+                try? await Task.sleep(nanoseconds: 9_000_000_000)
+                self.toggleWatchFullscreen()
+            }
         }
     }
 

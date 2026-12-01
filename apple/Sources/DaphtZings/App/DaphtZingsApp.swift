@@ -25,7 +25,7 @@ struct DaphtZingsApp: App {
                 .frame(minWidth: 1100, minHeight: 700)
                 .preferredColorScheme(.dark)
                 .onOpenURL { model.handle(url: $0) }
-                .onAppear { if ArcadeSnapshot.isActive { model.viewMode = .arcade } }
+                .onAppear { if ArcadeSnapshot.isActive || CommandLine.arguments.contains("--arcade-watch") { model.viewMode = .arcade } }
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1320, height: 840)
