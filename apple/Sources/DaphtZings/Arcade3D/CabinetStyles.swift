@@ -411,7 +411,42 @@ struct CabinetMeshBuilder {
         if uv.count != count * 2 { uv = [Float](repeating: 0, count: count * 2) }
         var els: [[UInt32]] = []
         for e in g.elements { els.append(indices(e) ?? []) }
-        return Mesh(pos: pos, nrm: nrm, uv: uv, count: count, elements: els)
+
+        // Parametric primitives (SCNBox, SCNPlane, SCNCylinder, SCNTorus…) can expose template vertex data
+        // that doesn't carry their real dimensions. Fit the raw positions to the geometry's reported
+        // bounding box so every primitive merges at its true size.
+        var pos2 = pos
+        var nrm2 = nrm
+        if count > 0 {
+            var lo = SIMD3<Float>(repeating: .greatestFiniteMagnitude)
+            var hi = SIMD3<Float>(repeating: -.greatestFiniteMagnitude)
+            for i in 0..<count {
+                let p = SIMD3<Float>(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])
+                lo = simd_min(lo, p); hi = simd_max(hi, p)
+            }
+            let bb = g.boundingBox
+            let blo = SIMD3<Float>(Float(bb.min.x), Float(bb.min.y), Float(bb.min.z))
+            let bhi = SIMD3<Float>(Float(bb.max.x), Float(bb.max.y), Float(bb.max.z))
+            var scale = SIMD3<Float>(repeating: 1)
+            for a in 0..<3 {
+                let raw = hi[a] - lo[a], want = bhi[a] - blo[a]
+                if raw > 1e-6, want > 1e-6 { scale[a] = want / raw }
+            }
+            let rawC = (lo + hi) * 0.5, wantC = (blo + bhi) * 0.5
+            let needsFit = simd_reduce_max(simd_abs(scale - 1)) > 1e-3 || simd_reduce_max(simd_abs(rawC - wantC)) > 1e-4
+            if needsFit {
+                for i in 0..<count {
+                    let p = SIMD3<Float>(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])
+                    let q = (p - rawC) * scale + wantC
+                    pos2[i * 3] = q.x; pos2[i * 3 + 1] = q.y; pos2[i * 3 + 2] = q.z
+                    var n = SIMD3<Float>(nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2]) / scale
+                    let len = simd_length(n)
+                    n = len > 1e-6 ? n / len : SIMD3<Float>(0, 1, 0)
+                    nrm2[i * 3] = n.x; nrm2[i * 3 + 1] = n.y; nrm2[i * 3 + 2] = n.z
+                }
+            }
+        }
+        return Mesh(pos: pos2, nrm: nrm2, uv: uv, count: count, elements: els)
     }
 
     /// Builds one geometry with exactly one element per entry of `order` (empty slots get a degenerate triangle).

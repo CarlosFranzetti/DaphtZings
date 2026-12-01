@@ -7,7 +7,7 @@ import SceneKit
 /// step with what is drawn. All mutable state is guarded by `lock`, and SceneKit nodes are only written after
 /// the lock is released.
 ///
-/// Motion model: one constant speed (3.6 m/s); velocity follows its target through a critically damped spring
+/// Motion model: one constant speed (4.6 m/s); velocity follows its target through a critically damped spring
 /// (full speed in about 0.18 s, stop in about 0.15 s), a critically damped yaw-rate spring, slide-along-walls
 /// collision, a stride-locked bounce gait (one bob per 0.75 m step, vertical + lateral + a touch of roll; never
 /// any pitch) and a tiny camera lean. The player can also be locked in place while watching a cabinet screen.
@@ -43,23 +43,23 @@ final class PlayerController: @unchecked Sendable {
     static let radius: CGFloat = 0.28
 
     private enum Tuning {
-        static let speed: CGFloat = 3.6            // the one and only speed (m/s)
-        static let velOmegaUp: CGFloat = 26        // critically damped, ~0.18 s to full speed (1/s)
-        static let velOmegaDown: CGFloat = 32      // ~0.15 s to stop
-        static let keyTurnRate: CGFloat = 1.9      // rad/s
+        static let speed: CGFloat = 4.6            // the one and only speed (m/s)
+        static let velOmegaUp: CGFloat = 22        // critically damped, ~0.22 s to full speed (1/s)
+        static let velOmegaDown: CGFloat = 26      // ~0.18 s to stop
+        static let keyTurnRate: CGFloat = 2.4      // rad/s
         static let padTurnRate: CGFloat = 2.6
-        static let yawOmega: CGFloat = 16          // critically damped spring stiffness (1/s)
+        static let yawOmega: CGFloat = 14          // critically damped spring stiffness (1/s); softer = smoother
         static let dragRadiansPerWidth: CGFloat = 3.2
         static let dragTauHeld: CGFloat = 0.025
         static let dragTauReleased: CGFloat = 0.08 // the little inertia after letting go
         static let padDeadzone: CGFloat = 0.15
         static let padCurve: CGFloat = 1.6
-        static let stepLength: CGFloat = 0.75      // metres per footfall (one bob per step, two per stride)
-        static let bobVertical: CGFloat = 0.035    // peak-to-peak
+        static let stepLength: CGFloat = 0.85      // metres per footfall (one bob per step, two per stride)
+        static let bobVertical: CGFloat = 0.045    // peak-to-peak (a noticeable bounce)
         static let bobLateral: CGFloat = 0.010     // sway
         static let gaitRoll: CGFloat = 0.0105      // 0.6 degrees
         static let maxLean: CGFloat = 0.02         // total roll cap
-        static let glideArriveDecel: CGFloat = 10
+        static let glideArriveDecel: CGFloat = 12
         static let eyeEase: CGFloat = 5
     }
 
