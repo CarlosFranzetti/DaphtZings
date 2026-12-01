@@ -2,19 +2,22 @@
 
 Legend: ✅ done · 🔨 in progress · ⏳ planned
 
-## v0.1: Foundation (Dec 2026) 🔨
+## v0.1: Foundation (Dec 2026) ✅
 - ✅ PRD, roadmap and architecture contract (`docs/ARCHITECTURE.md`)
 - ✅ Catalog v1: 130 entries / 90 works, from Hypseus docs + hypseus_singe_data frame files
-- 🔨 History archive: one Markdown file per work, original text with sources
-- 🔨 `DaphtZingsCore` (Swift): catalog, frame-file parser, library scanner (Hypseus + EmuELEC/Batocera layouts), importer, asset resolver (overrides → gamelist.xml → libretro thumbnails → bezels → placeholder), launch-argument builder, Hypseus runner, script-repo sync
-- 🔨 macOS app: EmuELEC-style shell, List, Flip-through, Game detail with history, Settings, drag-and-drop import
-- 🔨 3D Arcade (SceneKit): walkable floor, original cabinet models, marquee/screen textures, proximity info, play
-- 🔨 Web version (Vite/React/R3F) on Vercel: list, flip, 3D arcade, history pages
-- 🔨 `scripts/build-hypseus.sh` (native arm64 Hypseus) and `scripts/build-app.sh` (.app bundle)
+- ✅ History archive: one Markdown file per work, original text with sources
+- ✅ `DaphtZingsCore` (Swift): catalog, frame-file parser, library scanner (Hypseus + EmuELEC/Batocera layouts), importer, asset resolver (overrides → gamelist.xml → libretro thumbnails → bezels → placeholder), launch-argument builder, Hypseus runner, script-repo sync
+- ✅ macOS app: EmuELEC-style shell, List, Flip-through, Game detail with history, Settings, drag-and-drop import
+- ✅ 3D Arcade (SceneKit): walkable floor, original cabinet models, marquee/screen textures, proximity info, play
+- ✅ Web version (Vite/React/R3F) live at https://daphtzings.vercel.app: list, arcade, flip, history pages
+- ✅ `scripts/build-hypseus.sh` (native arm64 Hypseus) and `scripts/build-app.sh` (.app bundle)
+
+- ✅ Online artwork downloader (LaunchBox Games DB, Arcade Database, optional ScreenScraper)
+- ✅ Arcade v3: concourse + category aisles, ground-plane movement, minimap and Go to aisle, procedural textures, haze/dust/neon, wandering patrons
+- ✅ Verified: full build + 30/30 tests on Swift 6.3.3 / macOS 27 arm64; native arm64 Hypseus bundled in the app
 
 ## v0.2: Polish & media ⏳
 - Preview clips and title cards generated from the user's video (ffmpeg, VideoToolbox)
-- ScreenScraper scraping with the user's own account (system 49) + cache
 - Gamepad navigation in every view (GameController.framework); attract mode when idle
 - Sound design: UI clicks, arcade ambience, per-cabinet audio falloff in 3D
 - Per-game settings presets (Sinden lightgun, score bezels for Dragon's Lair/Space Ace/Thayer's Quest)

@@ -6,7 +6,11 @@
 
 Daphne · Singe · Singe 2 · fan-made laserdisc games, all launched through [Hypseus Singe](https://github.com/DirtBagXon/hypseus-singe).
 
-3D walk-around arcade · EmuELEC-style flip-through · fast list · history for every title
+List · 3D walk-around arcade · EmuELEC-style flip-through · history for every title
+
+**Web archive:** https://daphtzings.vercel.app
+
+<img src="docs/screenshots/mac-arcade.jpg" width="720" alt="DaphtZings 3D arcade on macOS">
 
 </div>
 
@@ -16,7 +20,8 @@ Daphne · Singe · Singe 2 · fan-made laserdisc games, all launched through [Hy
 
 DaphtZings is a macOS app (Apple Silicon, macOS 14+) for laserdisc arcade games: *Dragon's Lair*, *Space Ace*, *Cliff Hanger*, *Mad Dog McCree*, *Time Gal* and the whole Singe fan-game scene.
 
-- **Three ways to browse:** walk a 3D arcade floor and play the cabinet in front of you, flip through an EmuELEC-style carousel with preview video, or scan a sortable list.
+- **Three ways to browse:** a fast sortable **List**; a 3D **Arcade** hall with a central concourse, category aisles, a minimap, wandering patrons, haze and neon, where you walk up and play; and an EmuELEC-style **Flip** carousel with preview video.
+- **Real artwork, downloaded for your library:** marquees, cabinet photos, flyers, title screens and snaps from the LaunchBox Games DB and Arcade Database, plus ScreenScraper with your own account (**⇧⌘A**).
 - **An archive for each game:** original history writing with sources, maker, year, controls, versions and links, for about 90 works and 130 catalog entries.
 - **Drop in your files:** drag ROM zips, `.daphne` folders, frame files or `.m2v`/`.ogg` video onto the window. DaphtZings files them correctly and tells you what's still missing.
 - **Reads your existing library:** EmuELEC, Batocera, RetroPie, Lakka and ES-DE layouts, including `gamelist.xml` media, RetroArch thumbnails and Bezel Project bezels.
@@ -54,7 +59,13 @@ cd DaphtZings/apple
 open build/DaphtZings.app
 ```
 
-Requirements: macOS 14+, Apple Silicon, Xcode 15+ command-line tools (Swift 5.10+), and Homebrew for the engine build.
+Requirements: macOS 14+, Apple Silicon, Xcode or the Command Line Tools (Swift 5.10+; verified on Swift 6.3.3 / macOS 27), and Homebrew for the engine build.
+
+Tests use Swift Testing. With only the Command Line Tools installed, point SwiftPM at the bundled framework:
+```bash
+CLT=/Library/Developer/CommandLineTools/Library/Developer
+swift test -Xswiftc -F -Xswiftc $CLT/Frameworks -Xlinker -rpath -Xlinker $CLT/Frameworks -Xlinker -rpath -Xlinker $CLT/usr/lib
+```
 
 ### Adding games
 
@@ -79,7 +90,7 @@ Default library layout:
 cd web && npm install && npm run dev     # http://localhost:5173
 npm run build && npm test
 ```
-Deployed on Vercel with root directory `web/`. It's browse-only. **Play on Mac** opens `daphtzings://play/<id>` in the app.
+Live at **https://daphtzings.vercel.app** (Vercel, root directory `web/`, auto-deploys from `main`). It's browse-only. **Play on Mac** opens `daphtzings://play/<id>` in the app.
 
 ## Keyboard
 
@@ -87,7 +98,7 @@ Deployed on Vercel with root directory `web/`. It's browse-only. **Play on Mac**
 |---|---|
 | Everywhere | ⌘1 List · ⌘2 Arcade · ⌘3 Flip · ⌘R Rescan · ⌘O Import · ⇧⌘S Sync fan games |
 | Flip | ← → browse · Return play · I info |
-| 3D Arcade | WASD/arrows move · mouse look (click to capture, Esc to release) · Shift run · Return play · I info · gamepad supported |
+| 3D Arcade | W/S move · A/D strafe · ←/→ or Q/E or drag to turn (no tilt) · Shift run · Return play · I info · click the minimap or **Go to aisle** to glide · gamepad supported |
 
 ## Credits
 
