@@ -504,6 +504,11 @@ final class ArcadeSession: ObservableObject {
         if !w.settled, player.isSettled || watchClock > 6 {
             w.settled = true
             watch = w
+            // Zoom finished: the video grows from the cabinet's screen to fill the view.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.watch != nil, !self.watchFullscreen else { return }
+                withAnimation(.easeInOut(duration: 0.35)) { self.watchFullscreen = true }
+            }
         }
         guard let v = view, let corners = arcade.screenCorners(of: c) else { return }
         var minX = CGFloat.greatestFiniteMagnitude, minY = CGFloat.greatestFiniteMagnitude

@@ -43,7 +43,7 @@ final class PlayerController: @unchecked Sendable {
     static let radius: CGFloat = 0.28
 
     private enum Tuning {
-        static let speed: CGFloat = 4.6            // the one and only speed (m/s)
+        static let speed: CGFloat = 5.2            // the one and only speed (m/s)
         static let velOmegaUp: CGFloat = 22        // critically damped, ~0.22 s to full speed (1/s)
         static let velOmegaDown: CGFloat = 26      // ~0.18 s to stop
         static let keyTurnRate: CGFloat = 2.4      // rad/s
@@ -96,6 +96,14 @@ final class PlayerController: @unchecked Sendable {
     private var eyeTarget: CGFloat = PlayerController.eyeHeight
     private var locked = false
     private var glideExact = false
+    // Watch zoom: a plain eased dolly from where the player stands to the screen (no walking, no bob).
+    private struct Zoom {
+        var sx: CGFloat, sz: CGFloat, syaw: CGFloat, seye: CGFloat
+        var tx: CGFloat, tz: CGFloat, tyaw: CGFloat, teye: CGFloat
+        var t: CGFloat = 0
+    }
+    private var zoom: Zoom?
+    private static let zoomDuration: CGFloat = 0.65
 
     // Input (lock-protected).
     private var keys = Set<UInt16>(minimumCapacity: 16)
@@ -289,13 +297,19 @@ final class PlayerController: @unchecked Sendable {
         locked = true
         keys.removeAll(keepingCapacity: true)
         glidePath.removeAll(keepingCapacity: true)
-        glidePath.append(contentsOf: path)
-        glidePath.append(spot)
         glideIndex = 0
         glideStuck = 0
-        glideExact = true
-        pendingYaw = finalYaw
+        glideExact = false
+        pendingYaw = nil
+        // Turn the short way round.
+        var dyaw = (finalYaw - yaw).truncatingRemainder(dividingBy: 2 * .pi)
+        if dyaw > .pi { dyaw -= 2 * .pi }
+        if dyaw < -.pi { dyaw += 2 * .pi }
+        zoom = Zoom(sx: px, sz: pz, syaw: yaw, seye: eye, tx: spot.x, tz: spot.y, tyaw: yaw + dyaw, teye: eyeY)
         eyeTarget = eyeY
+        vx = 0; vz = 0; ax = 0; az = 0
+        yawRate = 0; yawRateDot = 0
+        dragAccum = 0; dragRate = 0
         lock.unlock()
     }
 
@@ -303,6 +317,7 @@ final class PlayerController: @unchecked Sendable {
         lock.lock()
         locked = false
         glideExact = false
+        zoom = nil
         eyeTarget = Self.eyeHeight
         lock.unlock()
     }
@@ -311,6 +326,7 @@ final class PlayerController: @unchecked Sendable {
     var isSettled: Bool {
         lock.lock()
         defer { lock.unlock() }
+        if let z = zoom { return z.t >= 1 }
         return glideIndex >= glidePath.count && pendingYaw == nil && abs(yawRate) < 0.05
             && (vx * vx + vz * vz) < 0.01 && abs(eye - eyeTarget) < 0.01
     }
@@ -418,6 +434,20 @@ final class PlayerController: @unchecked Sendable {
 
     /// Caller holds the lock.
     private func step(_ dt: CGFloat, _ events: inout Events) -> Transforms {
+        // Watching a screen: an eased straight zoom to the screen, then perfectly still (no bob, sway or roll).
+        if locked, var z = zoom {
+            z.t = min(1, z.t + dt / Self.zoomDuration)
+            zoom = z
+            let k = z.t * z.t * (3 - 2 * z.t)
+            px = z.sx + (z.tx - z.sx) * k
+            pz = z.sz + (z.tz - z.sz) * k
+            yaw = z.syaw + (z.tyaw - z.syaw) * k
+            eye = z.seye + (z.teye - z.seye) * k
+            vx = 0; vz = 0; ax = 0; az = 0
+            yawRate = 0; yawRateDot = 0
+            bobAmp = 0; lean = 0
+            return Transforms(x: px, z: pz, yaw: yaw, bobX: 0, bobY: 0, lean: 0, eye: eye)
+        }
         let pad = samplePad()
         if let pad {
             if pad.a && !padA { events.play = true }

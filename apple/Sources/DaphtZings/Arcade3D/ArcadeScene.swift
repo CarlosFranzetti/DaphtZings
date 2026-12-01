@@ -1360,8 +1360,8 @@ final class ArcadeScene {
     func watchSpot(for c: CabinetNode) -> (spot: CGPoint, yaw: CGFloat, eye: CGFloat)? {
         guard let corners = screenCorners(of: c) else { return nil }
         let cx = (corners[0].x + corners[2].x) / 2, cy = (corners[0].y + corners[2].y) / 2, cz = (corners[0].z + corners[2].z) / 2
-        let spot = CGPoint(x: cx + c.facingX * 0.9, y: cz + c.facingZ * 0.9)
-        return (spot, atan2(c.facingX, c.facingZ), max(1.2, min(PlayerController.eyeHeight, cy + 0.1)))
+        let spot = CGPoint(x: cx + c.facingX * 0.62, y: cz + c.facingZ * 0.62)
+        return (spot, atan2(c.facingX, c.facingZ), max(1.1, min(PlayerController.eyeHeight, cy + 0.02)))
     }
 
     func setAmbientDucked(_ ducked: Bool) { audio.setDucked(ducked) }

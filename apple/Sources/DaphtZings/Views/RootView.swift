@@ -195,6 +195,8 @@ private struct TopBar: View {
 
             Text("DaphtZings")
                 .font(Theme.display(22))
+                .lineLimit(1)
+                .fixedSize()
                 .foregroundStyle(
                     LinearGradient(colors: [.white, Color(red: 0.55, green: 0.90, blue: 1.0)],
                                    startPoint: .leading, endPoint: .trailing)
@@ -333,6 +335,8 @@ private struct TopBar: View {
                     Image(systemName: "arrow.triangle.2.circlepath")
                 }
                 Text(model.isSyncing ? "Syncing…" : "Sync")
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .font(Theme.label(13, weight: .bold))
             .padding(.horizontal, 12)

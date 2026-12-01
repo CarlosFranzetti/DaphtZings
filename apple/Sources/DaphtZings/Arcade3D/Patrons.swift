@@ -133,7 +133,7 @@ final class Patron {
     @MainActor
     init(position: CGPoint, look: PatronLook, role: Role, shadow: SCNGeometry) {
         var lr = ArcadeRNG(seed: look.seed &+ 321)
-        var speed0 = lr.range(1.0, 1.5)
+        var speed0 = lr.range(0.55, 0.85)
         let swing0 = lr.range(0.5, 0.62)
         let bounce0 = lr.range(0.012, 0.03)
         let limp0 = lr.unit() < 0.12
@@ -518,8 +518,8 @@ final class Patron {
             pos.x += vx / vl * speedNow * dt
             pos.y += vz / vl * speedNow * dt
             turn(toward: atan2(vx, vz), dt: dt, rate: 8)
-            walkBlend += (min(1, speedNow / 1.2) - walkBlend) * min(1, dt * 8)
-            phase += speedNow * dt * 4.6
+            walkBlend += (min(1, speedNow / 0.7) - walkBlend) * min(1, dt * 8)
+            phase += speedNow * dt * 5.6
             headYaw += (headYawTarget * 0.25 - headYaw) * min(1, dt * 2)
             if animate { pose(walk: walkBlend, phase: phase, t: clock) }
         }
