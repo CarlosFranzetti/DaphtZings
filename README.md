@@ -12,7 +12,6 @@ List · 3D walk-around arcade · EmuELEC-style flip-through · history for every
 
 <img src="docs/screenshots/mac-arcade.jpg" width="720" alt="LaserCade 3D arcade on macOS">
 <img src="docs/screenshots/mac-cabinet.jpg" width="720" alt="A replica cabinet with its real marquee, screen and side art">
-<img src="docs/screenshots/mac-bigbox.jpg" width="720" alt="Big Box mode">
 
 </div>
 
