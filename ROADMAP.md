@@ -17,6 +17,11 @@ Legend: ✅ done · 🔨 in progress · ⏳ planned
 - ✅ Verified: full build + 30/30 tests on Swift 6.3.3 / macOS 27 arm64; native arm64 Hypseus bundled in the app
 
 ## v0.2: Polish & media ⏳
+- ✅ LaunchBox-style library: playlists and smart playlists, favorites, ratings, play stats, metadata (developer, publisher, genre, release date)
+- ✅ Big Box full-screen mode with gamepad/keyboard navigation
+- ✅ More media kinds: bezels, control panels, 3D boxes, banners, backgrounds, flyer backs, circuit boards, galleries
+- ✅ Replica cabinets: five silhouettes with real art, palette tinting, seeded weathering, LODs; darker, grittier hall
+- Cabinet art check pass on more machines (pale and fan-made palettes)
 - Preview clips and title cards generated from the user's video (ffmpeg, VideoToolbox)
 - Gamepad navigation in every view (GameController.framework); attract mode when idle
 - Sound design: UI clicks, arcade ambience, per-cabinet audio falloff in 3D

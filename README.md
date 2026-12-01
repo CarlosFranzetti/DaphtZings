@@ -11,6 +11,7 @@ List · 3D walk-around arcade · EmuELEC-style flip-through · history for every
 **Web archive:** https://daphtzings.vercel.app
 
 <img src="docs/screenshots/mac-arcade.jpg" width="720" alt="DaphtZings 3D arcade on macOS">
+<img src="docs/screenshots/mac-bigbox.jpg" width="720" alt="Big Box mode">
 
 </div>
 
@@ -20,8 +21,9 @@ List · 3D walk-around arcade · EmuELEC-style flip-through · history for every
 
 DaphtZings is a macOS app (Apple Silicon, macOS 14+) for laserdisc arcade games: *Dragon's Lair*, *Space Ace*, *Cliff Hanger*, *Mad Dog McCree*, *Time Gal* and the whole Singe fan-game scene.
 
-- **Three ways to browse:** a fast sortable **List**; a 3D **Arcade** hall with a central concourse, category aisles, a minimap, wandering patrons, haze and neon, where you walk up and play; and an EmuELEC-style **Flip** carousel with preview video.
-- **Real artwork, downloaded for your library:** marquees, cabinet photos, flyers, title screens and snaps from the LaunchBox Games DB and Arcade Database, plus ScreenScraper with your own account (**⇧⌘A**).
+- **Three ways to browse:** a fast sortable **List**; a dim, gritty 3D **Arcade** hall with replica cabinets (five silhouettes dressed in each game's real marquee, bezel and control-panel art, with wear and grime), category aisles, a minimap, posters, smoke and varied wandering patrons, where you walk up and play; and an EmuELEC-style **Flip** carousel with preview video.
+- **LaunchBox-style library:** a sidebar with categories and playlists (favorites, recently and most played, smart playlists and your own), star ratings, play counts and time, a media gallery per game, release/developer/publisher/genre metadata, and a full-screen **Big Box** mode for the couch (**⇧⌘F**, gamepad friendly).
+- **Real artwork, downloaded for your library:** marquees, cabinet photos, bezels, control panels, flyers (front and back), 3D boxes, banners, backgrounds, title screens, snaps and galleries from the LaunchBox Games DB and Arcade Database, plus ScreenScraper with your own account (**⇧⌘A**).
 - **An archive for each game:** original history writing with sources, maker, year, controls, versions and links, for about 90 works and 130 catalog entries.
 - **Drop in your files:** drag ROM zips, `.daphne` folders, frame files or `.m2v`/`.ogg` video onto the window. DaphtZings files them correctly and tells you what's still missing.
 - **Reads your existing library:** EmuELEC, Batocera, RetroPie, Lakka and ES-DE layouts, including `gamelist.xml` media, RetroArch thumbnails and Bezel Project bezels.
@@ -96,9 +98,10 @@ Live at **https://daphtzings.vercel.app** (Vercel, root directory `web/`, auto-d
 
 | Where | Keys |
 |---|---|
-| Everywhere | ⌘1 List · ⌘2 Arcade · ⌘3 Flip · ⌘R Rescan · ⌘O Import · ⇧⌘S Sync fan games |
+| Everywhere | ⌘1 List · ⌘2 Arcade · ⌘3 Flip · ⇧⌘F Big Box · ⌃⌘S Sidebar · ⌘R Rescan · ⌘O Import · ⇧⌘S Sync fan games · ⇧⌘A Download artwork |
+| Big Box | ←/→ or D-pad browse · LB/RB category · Return/A play · X favorite · Y info · Esc/B back |
 | Flip | ← → browse · Return play · I info |
-| 3D Arcade | W/S move · A/D strafe · ←/→ or Q/E or drag to turn (no tilt) · Shift run · Return play · I info · click the minimap or **Go to aisle** to glide · gamepad supported |
+| 3D Arcade | W/S move · A/D strafe · ←/→ or Q/E or drag to turn (no tilt) · one steady walking speed · Return play · I info · click the minimap or **Go to aisle** to glide · gamepad supported |
 
 ## Credits
 
