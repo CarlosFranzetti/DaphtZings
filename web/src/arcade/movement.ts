@@ -1,0 +1,112 @@
+/** Frame-rate independent first-person movement physics (pure, no three.js). */
+export const MOVE = {
+  SPEED: 2.4, // single constant walking speed, m/s
+  ACCEL: 9.6, // full speed in ~0.25 s
+  FRICTION: 12, // stop in ~0.2 s
+  STEP: 0.7, // stride length, m
+  BOB_V: 0.012, BOB_H: 0.006,
+  LEAN_MAX: (0.8 * Math.PI) / 180,
+  SPRING: 14, // yaw critically damped spring rate
+  TURN_RATE: 1.9,
+  EYE: 1.65,
+  DT_MAX: 1 / 30,
+} as const
+
+export interface PlayerState {
+  x: number; z: number; vx: number; vz: number
+  yaw: number; yawVel: number; yawTarget: number
+  dist: number; moved: number; bobAmp: number; bobX: number; bobY: number; roll: number
+}
+export function createPlayer(x = 0, z = 1.2, yaw = Math.PI): PlayerState {
+  return { x, z, vx: 0, vz: 0, yaw, yawVel: 0, yawTarget: yaw, dist: 0, moved: 0, bobAmp: 0, bobX: 0, bobY: 0, roll: 0 }
+}
+const TWO_PI = Math.PI * 2
+export const wrapPi = (a: number) => a - TWO_PI * Math.floor((a + Math.PI) / TWO_PI)
+const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v)
+
+/** Accelerate toward a target velocity at a constant rate. */
+export function accelerateToward(s: PlayerState, tx: number, tz: number, dt: number) {
+  const dx = tx - s.vx, dz = tz - s.vz, len = Math.hypot(dx, dz), step = MOVE.ACCEL * dt
+  if (len <= step) { s.vx = tx; s.vz = tz } else { s.vx += (dx / len) * step; s.vz += (dz / len) * step }
+}
+export function applyFriction(s: PlayerState, dt: number) {
+  const sp = Math.hypot(s.vx, s.vz)
+  if (sp < 1e-6) { s.vx = s.vz = 0; return }
+  const k = Math.max(0, sp - MOVE.FRICTION * dt) / sp
+  s.vx *= k; s.vz *= k
+}
+
+/** Exact critically damped spring step; yaw follows yawTarget with inertia. */
+export function stepYaw(s: PlayerState, dt: number) {
+  const k = MOVE.SPRING, delta = s.yaw - s.yawTarget, b = s.yawVel + k * delta, e = Math.exp(-k * dt)
+  s.yaw = s.yawTarget + (delta + b * dt) * e
+  s.yawVel = (b - k * (delta + b * dt)) * e
+}
+
+const PROBE = 0.12
+const DIRS = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)] as const)
+export const contact = { nx: 0, nz: 0 }
+function contactNormal(px: number, pz: number, vx: number, vz: number, walk: (x: number, z: number) => boolean) {
+  let nx = 0, nz = 0
+  for (let i = 0; i < 8; i++) if (!walk(px + DIRS[i][0] * PROBE, pz + DIRS[i][1] * PROBE)) { nx -= DIRS[i][0]; nz -= DIRS[i][1] }
+  let l = Math.hypot(nx, nz)
+  if (l < 1e-6) { nx = -vx; nz = -vz; l = Math.hypot(nx, nz) || 1 }
+  contact.nx = nx / l; contact.nz = nz / l
+}
+
+/** Move by velocity; on contact, slide by projecting velocity onto the contact tangent. Returns true on contact. */
+export function moveWithCollision(s: PlayerState, dt: number, walk: (x: number, z: number) => boolean): boolean {
+  const ox = s.x, oz = s.z
+  const dx = s.vx * dt, dz = s.vz * dt
+  let hit = false
+  if (walk(s.x + dx, s.z + dz)) { s.x += dx; s.z += dz } else {
+    hit = true
+    let lo = 0, hi = 1
+    for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; if (walk(s.x + dx * m, s.z + dz * m)) lo = m; else hi = m }
+    s.x += dx * lo; s.z += dz * lo
+    contactNormal(s.x + dx * hi, s.z + dz * hi, s.vx, s.vz, walk)
+    const d = s.vx * contact.nx + s.vz * contact.nz
+    if (d < 0) { s.vx -= d * contact.nx; s.vz -= d * contact.nz }
+    const rem = (1 - lo) * dt
+    const sx = s.vx * rem, sz = s.vz * rem
+    if (walk(s.x + sx, s.z + sz)) { s.x += sx; s.z += sz }
+    else if (walk(s.x + sx, s.z)) { s.x += sx; s.vz = 0 }
+    else if (walk(s.x, s.z + sz)) { s.z += sz; s.vx = 0 }
+    else { s.vx = 0; s.vz = 0 }
+  }
+  s.moved = Math.hypot(s.x - ox, s.z - oz)
+  return hit
+}
+
+/** Stride-tied head bob (eases out on stop) and a <=0.8 degree lean into strafes and turns. */
+export function stepBob(s: PlayerState, dt: number) {
+  s.dist += s.moved
+  const speed = dt > 0 ? s.moved / dt : 0
+  const target = Math.min(1, speed / MOVE.SPEED)
+  s.bobAmp += (target - s.bobAmp) * (1 - Math.exp(-(target > s.bobAmp ? 10 : 6) * dt))
+  s.bobY = MOVE.BOB_V * s.bobAmp * Math.sin((TWO_PI * s.dist) / MOVE.STEP)
+  s.bobX = MOVE.BOB_H * s.bobAmp * Math.sin((Math.PI * s.dist) / MOVE.STEP)
+  const sy = Math.sin(s.yaw), cy = Math.cos(s.yaw)
+  const lat = s.vx * cy - s.vz * sy // component along camera-right
+  const raw = -(lat / MOVE.SPEED) * MOVE.LEAN_MAX + clamp(s.yawVel / 2.5, -1, 1) * MOVE.LEAN_MAX * 0.6
+  s.roll += (clamp(raw, -MOVE.LEAN_MAX, MOVE.LEAN_MAX) - s.roll) * (1 - Math.exp(-8 * dt))
+}
+
+/** Arrive steering along a polyline: same physics, desired velocity eases to zero at the end. */
+export interface Glide { pts: number[]; i: number; finalYaw: number | null; arrived: boolean }
+export const steer = { tx: 0, tz: 0 }
+export function glideSteer(s: PlayerState, g: Glide) {
+  steer.tx = 0; steer.tz = 0
+  while (g.i < g.pts.length / 2) {
+    const px = g.pts[g.i * 2], pz = g.pts[g.i * 2 + 1]
+    const dx = px - s.x, dz = pz - s.z, d = Math.hypot(dx, dz)
+    const last = g.i === g.pts.length / 2 - 1
+    if (!last && d < 0.8) { g.i++; continue }
+    if (last && d < 0.05) { g.arrived = true; return }
+    const brake = Math.sqrt(2 * MOVE.ACCEL * 0.8 * d)
+    const sp = Math.min(MOVE.SPEED, last ? Math.max(brake, 0.2) : MOVE.SPEED)
+    steer.tx = (dx / d) * sp; steer.tz = (dz / d) * sp
+    return
+  }
+  g.arrived = true
+}
