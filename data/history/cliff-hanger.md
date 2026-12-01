@@ -27,13 +27,15 @@ The footage was cut down and reworked in the United States. Wikipedia reports th
 
 The setup is a rescue plot. You control a thief named Cliff, whose goal is to free Princess Clarissa from the villain Count Draco, with Jeff and Samurai assisting. A failed move shows Cliff being hanged, which operators could disable through a cabinet option.
 
-Cliff Hanger earned a few pop-culture footprints. A special episode of the television game show Starcade had contestants play it for a prize of an actual cabinet, and a machine can be spotted in The Goonies (1985). Wikipedia also says it helped introduce many Americans to Lupin III and Miyazaki. Years later, the lost original contracts reportedly kept it out of the Discotek Blu-ray release of Cagliostro, a reminder of how loosely the footage rights were documented.
+Cliff Hanger earned a few pop-culture footprints. A special episode of the television game show Starcade had contestants play it for a prize of an actual cabinet, and a machine can be spotted in The Goonies (1985). Wikipedia also says it helped introduce many Americans to Lupin III and Miyazaki. Years later, the lost original contracts reportedly kept it out of the Discotek Blu-ray release of Cagliostro, though the reasons are only briefly reported.
+
+Because the film material was originally made for cinema, the game had to cut it into short interactive choices. The Arcade Museum describes eight action sections, and the game's first English-speaking audience mostly met the characters through the arcade version rather than the films. Operators, collectors and TV contestants all helped keep the cabinet in the public eye long after Stern's laserdisc line ended.
 
 ## Gameplay
 The game plays out in eight action sections that include ninja fights, car and helicopter chases, underwater diving and a castle climb. On-screen hints tell you when to move the joystick or press a button. Controls are a 4-way joystick plus a "hands" button and a "feet" button. In Hypseus, joystick maps to the arrow keys, Hands to the space bar, and Feet to the 1/2 start keys. The Hypseus notes mention graphics glitches in the overlay.
 
 ## Legacy & versions
-The catalog has three entries under this work. The first is the arcade original, run through Hypseus with its laserdisc frame file (several ROM variants, `cliff`, `cliffalt`, `cliffalt2` and `cliff_ox`). The second, Cliff Hanger (Singe 1 v1.02 by Karis), is a fan-built version from December 2019 that plays level files rather than a full disc image. The third, Cliff Hanger HD, is a Singe 2 script by Karis, version 3.32b, that uses an upscaled video source and an overlay system. The Singe versions keep the same game structure but replace the original disc and ROM with scripted clips and custom artwork.
+The catalog has three entries under this work. The first is the arcade original, run through Hypseus with its laserdisc frame file (several ROM variants, `cliff`, `cliffalt`, `cliffalt2` and `cliff_ox`). The second, Cliff Hanger (Singe 1 v1.02 by Karis), is a fan-built version from December 2019 that plays level files rather than a full disc image. The third, Cliff Hanger HD, is a Singe 2 script by Karis, version 3.32b, with its own overlay system. The Singe versions keep the same game structure but replace the original disc and ROM with scripted clips and custom artwork.
 
 ## Did you know?
 - The hanging scene could be switched off by arcade operators.

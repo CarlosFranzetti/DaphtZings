@@ -1,0 +1,173 @@
+[
+  {
+    "workId": "dragons-lair",
+    "maker": "Cinematronics (AMS / Don Bluth)",
+    "year": 1983,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "8-way joystick + sword button; alternating 2-player max. Release June/July 1983 per sources.",
+    "source": "https://arcade-museum.com/Videogame/dragons-lair"
+  },
+  {
+    "workId": "space-ace",
+    "maker": "Cinematronics (AMS/RDI, Bluth)",
+    "year": 1984,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "Unveiled Oct 1983, limited Dec 1983, wide release Apr 1984 per Wikipedia (DLP says 1983). Joystick + fire/Energize.",
+    "source": "https://en.wikipedia.org/wiki/Space_Ace"
+  },
+  {
+    "workId": "dragons-lair-ii",
+    "maker": "Leland Corporation (Sullivan Bluth)",
+    "year": 1991,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "Joystick + fire button. Sept 1991 per Wikipedia.",
+    "source": "https://en.wikipedia.org/wiki/Dragon%27s_Lair_II:_Time_Warp"
+  },
+  {
+    "workId": "cliff-hanger",
+    "maker": "Stern Electronics",
+    "year": 1983,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "4-way joystick + hands and feet buttons. Footage from Lupin III films. Sept 1983.",
+    "source": "https://arcade-museum.com/Videogame/cliff-hanger"
+  },
+  {
+    "workId": "gtg",
+    "maker": "Stern Electronics",
+    "year": 1983,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "4-way joystick + 2 buttons (hands, feet). Alternating 2P max.",
+    "source": "https://arcade-museum.com/Videogame/goal-to-go"
+  },
+  {
+    "workId": "mach3",
+    "maker": "Mylstar Electronics (Gottlieb)",
+    "year": 1983,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "8-way joystick with trigger and FireBomb button; NA release Oct 4 1983.",
+    "source": "https://arcade-museum.com/Videogame/m-a-c-h-3"
+  },
+  {
+    "workId": "uvt",
+    "maker": "Mylstar Electronics (Gottlieb)",
+    "year": 1984,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "Conversion kit for M.A.C.H. 3; alternating 2P max. DLP credits Warren Davis as designer; GDC talk credits Dennis Nordman with concept.",
+    "source": "https://arcade-museum.com/Videogame/us-vs-them"
+  },
+  {
+    "workId": "cobra",
+    "maker": "Data East",
+    "year": 1984,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "Optical joystick, machine gun and missile buttons. Japan Feb 1984 (Thunder Storm), NA Apr 1984.",
+    "source": "https://en.wikipedia.org/wiki/Cobra_Command_(1984_video_game)"
+  },
+  {
+    "workId": "bega",
+    "maker": "Data East",
+    "year": 1983,
+    "players": null,
+    "controls": "joystick",
+    "notes": "Released June 1983 (Genma Taisen in Japan). Controls not described in sources read.",
+    "source": "https://en.wikipedia.org/wiki/Bega%27s_Battle"
+  },
+  {
+    "workId": "road-blaster",
+    "maker": "Data East",
+    "year": 1985,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "Arcade Aug 1 1985; kit for Bega's Battle cabinets. Players: alternating 2P max.",
+    "source": "https://en.wikipedia.org/wiki/Road_Blaster"
+  },
+  {
+    "workId": "astron",
+    "maker": "Sega (Bally Midway in US)",
+    "year": 1983,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "8-way joystick, one fire button. Japan early 1983, NA Oct 1983.",
+    "source": "https://arcade-museum.com/Videogame/astron-belt"
+  },
+  {
+    "workId": "galaxy",
+    "maker": "Sega (Bally Midway in US)",
+    "year": 1984,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "Sega's Star Blazer under a US title. Arcade Museum lists 1983; DLP and Wikipedia say 1984 US release. 8-way joystick, one fire button.",
+    "source": "https://arcade-museum.com/Videogame/galaxy-ranger"
+  },
+  {
+    "workId": "blazer",
+    "maker": "Sega",
+    "year": 1983,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "Japanese name of Galaxy Ranger; not the 1985 Taito Star Blazers (Yamato) game. Controls not described on the source page.",
+    "source": "https://arcade-museum.com/Videogame/star-blazer"
+  },
+  {
+    "workId": "gpworld",
+    "maker": "Sega",
+    "year": 1984,
+    "players": 1,
+    "controls": null,
+    "notes": "Steering wheel, 2-position shifter, 2 pedals (not a joystick).",
+    "source": "https://arcade-museum.com/Videogame/gp-world"
+  },
+  {
+    "workId": "badlands",
+    "maker": "Konami (Centuri in US)",
+    "year": 1984,
+    "players": null,
+    "controls": "joystick",
+    "notes": "Debuted AMOA Oct 1983, released early 1984. Wikipedia lists a large shoot button and a pass button.",
+    "source": "https://en.wikipedia.org/wiki/Badlands_(1984_video_game)"
+  },
+  {
+    "workId": "esh-aurunmilla",
+    "maker": "Funai / Gakken",
+    "year": 1984,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "Year uncertain: DLP and Arcade Museum say 1984. 8-way joystick with trigger + Action button. Kit for Interstellar cabinet.",
+    "source": "https://arcade-museum.com/Videogame/eshs-aurunmilla"
+  },
+  {
+    "workId": "interstellar",
+    "maker": "Funai (animation: Gakken)",
+    "year": 1983,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "Shown Oct 1983, published Dec 1983 per Wikipedia. 8-way joystick with trigger + burn button.",
+    "source": "https://arcade-museum.com/Videogame/interstellar-laser-fantasy"
+  },
+  {
+    "workId": "super-don-quixote",
+    "maker": "Universal",
+    "year": 1984,
+    "players": 1,
+    "controls": "joystick",
+    "notes": "Europe Oct 1984, Japan Nov 1984, NA Feb 1985. 4-way joystick + sword button.",
+    "source": "https://en.wikipedia.org/wiki/Super_Don_Quix-ote"
+  },
+  {
+    "workId": "tq",
+    "maker": "RDI Video Systems",
+    "year": 1984,
+    "players": 1,
+    "controls": "keyboard",
+    "notes": "Membrane keypad with QWERTY layout, not a joystick.",
+    "source": "https://arcade-museum.com/Videogame/thayers-quest"
+  }
+]

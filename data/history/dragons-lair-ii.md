@@ -23,11 +23,15 @@ An odd feature of its history is that home computer versions beat the arcade rel
 
 The Dragon's Lair Project lists the arcade release under the shorter title Dragon's Lair II; the Time Warp subtitle is the name used by Wikipedia.
 
+Wikipedia calls it the first true sequel to Dragon's Lair, credits Sullivan Bluth Interactive as developer and Leland as publisher, and lists Don Bluth as designer. The long gap meant the arcade game arrived into a very different market from the one that made the original a hit. Leland also later released Space Ace as a conversion kit for the Dragon's Lair II cabinet. Home computer fans have kept the sequel alive too: an Apple IIGS version was reportedly finished and shelved, and Brutal Deluxe published a new IIGS version in May 2022.
+
+Public records on exact sales are thin, and sources disagree slightly on the month, so the dates here follow Wikipedia (September 1991) and the Dragon's Lair Project (late 1991). Either way, the sequel reached arcades eight years after work began.
+
 ## Gameplay
 The game is built from eight stages, including Singe's Castle, Wonderland, the Garden of Eden and Ancient Egypt. As in the original, the player moves the joystick or presses the action button when a prompt flashes. Unlike the first game, play is more linear: dying sends you back to a checkpoint inside the stage rather than to a random scene. Golden treasures are hidden through the game and all must be collected to reach the ending; missing one loops you back to the first one you missed. Some scenes are randomly mirrored on replay.
 
 ## Legacy & versions
-Home releases include CD-i (1994), Macintosh (1996), DVD (1998), Blu-ray (2009), DSiWare (2010), PlayStation 3 (2011), and Nintendo Switch (2019), among others. Space Ace also received a 1991 conversion for the Dragon's Lair II cabinet.
+Home releases include CD-i (1994), Macintosh (1996), DVD (1998), Blu-ray (2009), DSiWare (2010), PlayStation 3 (2011), and Nintendo Switch (2019), among others.
 
 The catalog includes the original arcade set, Dragon's Lair II (1080p), a Singe 2 Framework version at higher resolution, and Dragon's Lair II: Time Warp Enhanced, a Singe 2 script by Karis. The Enhanced README notes it needs Hypseus 2.10.4 or newer and enables a scoreboard bezel by default, which can be turned off by editing the script.
 

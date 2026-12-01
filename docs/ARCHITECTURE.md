@@ -39,6 +39,7 @@ DaphtZings/
     "year": 1983 | null,
     "maker": "Cinematronics" | null,
     "summary": "short note",
+    "overview": "first paragraph of the history page (≤320 chars), filled by tools/apply_research.py" | null,
     "origin": "free text" | null,
     "launch": null | {
       "gameType": "lair" | "singe",     // first Hypseus argument
@@ -131,7 +132,7 @@ public struct MediaSpec: Codable, Hashable, Sendable { public var dir: String?; 
 public struct Game: Codable, Hashable, Sendable, Identifiable {
   public var id: String; public var workId: String; public var title: String; public var sortTitle: String
   public var engine: Engine; public var category: GameCategory; public var year: Int?; public var maker: String?
-  public var summary: String; public var origin: String?; public var launch: LaunchSpec?; public var media: MediaSpec
+  public var summary: String; public var overview: String?; public var origin: String?; public var launch: LaunchSpec?; public var media: MediaSpec
   public var scriptPackage: String?; public var controls: String; public var players: Int
   public var bezel: String?; public var mameSet: String?; public var historyFile: String?
   public var links: [GameLink]; public var tags: [String]; public var status: String?

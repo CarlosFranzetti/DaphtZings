@@ -25,6 +25,10 @@ The animation came from Toei Animation under Yoshinobu Inano. Wikipedia reports 
 
 The title had a long afterlife on home systems. A MSX release came in 1986. The Sega CD version appeared in Japan in December 1992 as Road Blaster FX and in the West as Road Avenger, and a LaserActive version followed in 1995 under the name Road Prosecutor outside Japan. The Saturn and PlayStation versions combined it with Thunder Storm (Cobra Command) in a compilation in 1995. Later releases came to X68000, Windows and iOS.
 
+The Sega CD edition was directed by Kishimoto and Kazuyasu Yokō, with music by Michael K. Nakamura and Motoi Sakuraba. Other versions included a 3DO prototype known as Turbo Blaster, a Takara Video Challenger VHS release, X68000 and Windows editions around 2009, iOS in 2011, and unofficial Amiga and CD32 ports in 2018. The Dragon's Lair Project observes that the game was later sold on home systems under alternate names, which is why a western player may know it as Road Avenger.
+
+Because play is judged on reaction time, each stage is graded when it ends, and the Normal and Hard modes differ only in whether the prompts are shown. The Singe versions in this catalog replace the original disc master with converted video files, so the footage is handled differently from the arcade ROM set.
+
 ## Gameplay
 There are nine stages, each graded on reaction time. Flashing green arrows tell you which way to steer the cursor, and gas, brake and booster inputs must be used when their indicators light. Normal Mode shows on-screen cues, while Hard Mode removes them, so the player must memorize the course.
 
@@ -33,4 +37,4 @@ The catalog lists the arcade set and a multi-language version. The latter is a F
 
 ## Did you know?
 - Western home ports are best known as Road Avenger.
-- The arcade kit was sold only as a conversion, not a dedicated cabinet.
+- The arcade release was a conversion kit for Bega's Battle cabinets, per the Arcade Museum.

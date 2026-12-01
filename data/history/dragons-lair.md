@@ -29,6 +29,8 @@ Release dates vary slightly by source (June or July 1983), but the commercial st
 
 Its cultural footprint is large. The Smithsonian Institution holds it as one of only three video games in its collection, alongside Pong and Pac-Man. Critics also debated Daphne's revealing outfit and damsel-in-distress role, so the game became a reference point in conversations about how women were portrayed in games.
 
+Dragon's Lair was Cinematronics' first laserdisc title. The pitch was that graphics streamed in real time from a disc, a clear break from the sprites and vectors of the day, and the marketing presented it as a meeting point between video games and animated films. Daphne's design was first sketched at AMS and then redrawn by Bluth, with Bluth drawing on reference photographs from producer Gary Goldman's collection.
+
 ## Gameplay
 You guide Dirk the Daring through a haunted castle to reach Princess Daphne and the dragon Singe. Each room is a short animated clip with a single correct response: a direction on the 8-way joystick or a press of the sword button. Wrong choices lead to Dirk's immediate death; success rolls straight into the next scene. In Hypseus the joystick maps to the arrow keys and the sword to the space bar.
 

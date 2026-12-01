@@ -27,6 +27,8 @@ Where Dragon's Lair offered one fixed run, Space Ace had three skill levels: Spa
 
 In 1991 Leland released a version of Space Ace as a conversion kit for its Dragon's Lair II cabinet. It used diagonal moves, made the game harder, and kept only the top skill level.
 
+Ports were numerous. Wikipedia lists floppy-disk versions for Amiga, Apple IIGS, Atari ST, MS-DOS and Macintosh, plus a CD-ROM version, then Philips CD-i (1993) and Sega CD (1994). A DVD release in 1997 dropped skill selection and restarted scenes after a mistake. Later versions appeared on iOS, Wii, PlayStation 3, Android, Steam and Nintendo Switch, mostly as part of Dragon's Lair Trilogy bundles. A planned Saturn version was cancelled, and the Apple IIGS source code was released publicly in 2015.
+
 ## Gameplay
 You play Ace, who can revert to his younger self Dexter and back. You steer with a joystick and use a fire button, and the Energize button plays an important part in some rooms: Ace fights while Dexter mostly avoids danger. Hypseus maps joystick to the arrow keys and Fire/Energize to the space bar.
 

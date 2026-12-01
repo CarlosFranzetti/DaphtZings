@@ -1,0 +1,173 @@
+[
+  {
+    "workId": "actionmax",
+    "maker": "Worlds of Wonder",
+    "year": 1987,
+    "players": null,
+    "controls": "Light gun (VHS tape played through a separate VCR)",
+    "notes": "Five tapes: .38 Ambush Alley, Blue Thunder, Hydrosub 2021, Rescue of Pops Ghostly, Sonic Fury (bundled). Wikipedia spells the system 'Action Max'.",
+    "source": "https://en.wikipedia.org/wiki/Action_Max"
+  },
+  {
+    "workId": "ninja-hayate",
+    "maker": "Taito (Toei credited)",
+    "year": 1984,
+    "players": "1-2 (alternating turns)",
+    "controls": "Joystick + 1 weapon button",
+    "notes": "Taito's first laserdisc game; arcade Nov/Dec 1984; 15 stages, 3 difficulties; Sega CD port 1994 as Revenge of the Ninja.",
+    "source": "https://en.wikipedia.org/wiki/Ninja_Hayate"
+  },
+  {
+    "workId": "time-gal",
+    "maker": "Taito / Toei",
+    "year": 1985,
+    "players": null,
+    "controls": "Joystick + 1 button (4 directions + laser shot)",
+    "notes": "Toei Animation footage; 16 levels per DLP; Reika voiced by Yuriko Yamamoto; many home ports (Sega CD 1992 onward); official HD remaster April 2025.",
+    "source": "https://en.wikipedia.org/wiki/Time_Gal"
+  },
+  {
+    "workId": "timetraveler",
+    "maker": "Sega (design Rick Dyer; Virtual Image Productions / GTE Interactive Media)",
+    "year": 1991,
+    "players": 1,
+    "controls": "4-way joystick, action button, time-reversal button",
+    "notes": "'Holographic' mirror display over a 20-inch TV; home DVD/PC release 2001 (Digital Leisure); reported >$18M earnings.",
+    "source": "https://en.wikipedia.org/wiki/Time_Traveler_(video_game)"
+  },
+  {
+    "workId": "triad-stone",
+    "maker": "Data East (animation Toei)",
+    "year": 1993,
+    "players": null,
+    "controls": "Button prompts (interactive anime)",
+    "notes": "Chantze's Stone planned as 1985 arcade laserdisc, unreleased; Triad Stone on LaserActive Dec 30 1993 (Japan); Strahl on 3DO/Saturn.",
+    "source": "https://en.wikipedia.org/wiki/Triad_Stone"
+  },
+  {
+    "workId": "freedomfighter",
+    "maker": "Millennium Game Products (Malibu Grand Prix division; 999 Game Group)",
+    "year": 1987,
+    "players": 1,
+    "controls": "Joystick with twist, trigger, slow-motion button",
+    "notes": "Galaxy Express 999 anime; prototypes on Williams Star Rider boards; AM lists 1986, DLP/TCRF 1987; only game by the company; CD-i port.",
+    "source": "https://www.dragons-lair-project.com/games/pages/ffr.asp"
+  },
+  {
+    "workId": "starblazers",
+    "maker": "Taito",
+    "year": 1985,
+    "players": null,
+    "controls": null,
+    "notes": "Japan-only; Taito's 2nd laserdisc game after Ninja Hayate; Final Yamato footage plus ~20 min new animation; Switch remaster Dec 2023.",
+    "source": "https://ourstarblazers.com/vault/?p=1372"
+  },
+  {
+    "workId": "firefox",
+    "maker": "Atari",
+    "year": 1984,
+    "players": 1,
+    "controls": "Flight yoke",
+    "notes": "Atari's only laserdisc game; Jan 1984 NA release; shares cabinet with I, Robot; MAME supports it per Emulation General Wiki.",
+    "source": "https://en.wikipedia.org/wiki/Firefox_(video_game)"
+  },
+  {
+    "workId": "cube-quest",
+    "maker": "Simutrek",
+    "year": 1983,
+    "players": "1 at a time (max 2 alternating)",
+    "controls": null,
+    "notes": "Debut Sept 1983, NA release Dec 1983 (Wikipedia); DLP/Arcade Museum list 1984; custom-modified Magnavox VC8010; MAME supported.",
+    "source": "https://en.wikipedia.org/wiki/Cube_Quest"
+  },
+  {
+    "workId": "star-rider",
+    "maker": "Williams Electronics / Computer Creations",
+    "year": 1983,
+    "players": 1,
+    "controls": "Steering + Turbo button",
+    "notes": "Nov 1983 per Wikipedia and AM; DLP says 1984; needs Pioneer PR-8210-A; Dexter replacement board exists.",
+    "source": "https://en.wikipedia.org/wiki/Star_Rider"
+  },
+  {
+    "workId": "laser-grand-prix",
+    "maker": "Taito",
+    "year": 1983,
+    "players": 1,
+    "controls": "Steering wheel, 2-position shifter, 2 pedals",
+    "notes": "AM lists 1984, DLP/flyers 1983; 70-second races; Pioneer LD-V1000/1001.",
+    "source": "https://arcade-museum.com/Videogame/laser-grand-prix"
+  },
+  {
+    "workId": "attack-of-the-zolgear",
+    "maker": "Namco",
+    "year": 1994,
+    "players": 6,
+    "controls": null,
+    "notes": "Conversion kit sequel for Galaxian3 Theater-6; no home release.",
+    "source": "https://en.wikipedia.org/wiki/Galaxian_3"
+  },
+  {
+    "workId": "casino-strip",
+    "maker": "Status Game Corp",
+    "year": 1984,
+    "players": "1 (up to 2 alternating)",
+    "controls": null,
+    "notes": "Adult poker laserdisc; AM lists 1985, DLP 1984; ROM sets 1984-1996; later Quantum Industries titles.",
+    "source": "https://arcade-museum.com/Videogame/casino-strip"
+  },
+  {
+    "workId": "quarter-horse",
+    "maker": "Electro-Sport",
+    "year": 1982,
+    "players": "1 (up to 2 alternating)",
+    "controls": "4 buttons (select/bet, next game, start race)",
+    "notes": "Sources disagree: AM 1981, DLP 1982, unMAMEd 1983; creator Dale Rodesch; Pioneer PR-8210 or Magnavox VC-8010.",
+    "source": "https://arcade-museum.com/Videogame/quarter-horse"
+  },
+  {
+    "workId": "street-viper",
+    "maker": "Nova Games",
+    "year": 1993,
+    "players": 1,
+    "controls": "Steering wheel only",
+    "notes": "AM and DLP 1993; unMAMEd 1994; Sony LDP-1450; Dodge Viper driving game.",
+    "source": "https://arcade-museum.com/Videogame/street-viper"
+  },
+  {
+    "workId": "top-gear",
+    "maker": "Universal",
+    "year": 1984,
+    "players": 1,
+    "controls": "Steering wheel + 1 pedal",
+    "notes": "Four courses, 120 s limit; sequel Top Gear 2 (c. 1985); 'prototype' claim not verified.",
+    "source": "https://arcade-museum.com/Videogame/top-gear"
+  },
+  {
+    "workId": "zorton-brothers",
+    "maker": "Picmatic (Spain)",
+    "year": 1993,
+    "players": null,
+    "controls": null,
+    "notes": "Original title Los Justicieros; PC port by Dinamic Multimedia; Sony LDP-1550P; laserdisc undumped per unMAMEd.",
+    "source": "https://www.dragons-lair-project.com/games/pages/zb.asp"
+  },
+  {
+    "workId": "visionquest",
+    "maker": "Nova / Kramer",
+    "year": 1991,
+    "players": null,
+    "controls": null,
+    "notes": "Only tech-page data found (Sony LDP-1450); no description available.",
+    "source": "https://www.dragons-lair-project.com/tech/pages/vq.asp"
+  },
+  {
+    "workId": "project-dragoon",
+    "maker": "Namco",
+    "year": 1990,
+    "players": "up to 6 (Theater-6; 28 in original attraction)",
+    "controls": null,
+    "notes": "Galaxian3 original attraction Expo '90 Osaka; Theater-6 Dec 1992 Japan; PlayStation 1996.",
+    "source": "https://en.wikipedia.org/wiki/Galaxian_3"
+  }
+]

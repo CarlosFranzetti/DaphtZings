@@ -1,0 +1,215 @@
+[
+  {
+    "workId": "mad-dog-mccree",
+    "maker": "American Laser Games",
+    "year": 1990,
+    "players": 1,
+    "controls": "light gun",
+    "notes": "Arcade Dec 1990 NA; Amiga 500-based board plus laserdisc; reload by aiming down. Singe 1 mouse: left fire, right reload.",
+    "source": [
+      "https://www.dragons-lair-project.com/games/pages/md.asp",
+      "https://arcade-museum.com/Videogame/mad-dog-mccree",
+      "https://en.wikipedia.org/wiki/Mad_Dog_McCree"
+    ]
+  },
+  {
+    "workId": "mad-dog-ii",
+    "maker": "American Laser Games",
+    "year": 1992,
+    "players": 1,
+    "controls": "light gun",
+    "notes": "Three guides (Bonnie, Professor, Beaver); routes converge at train shootout.",
+    "source": [
+      "https://www.dragons-lair-project.com/games/pages/md2.asp",
+      "https://arcade-museum.com/Videogame/mad-dog-ii-the-lost-gold",
+      "https://en.wikipedia.org/wiki/Mad_Dog_II:_The_Lost_Gold"
+    ]
+  },
+  {
+    "workId": "who-shot-johnny-rock",
+    "maker": "American Laser Games",
+    "year": 1991,
+    "players": 1,
+    "controls": "light gun",
+    "notes": "Killer random among four suspects; money-based economy, no reload; WSJR_HD Singe 2 readme targets a black-and-white (Noir) encode.",
+    "source": [
+      "https://www.dragons-lair-project.com/games/pages/wsjr.asp",
+      "https://arcade-museum.com/Videogame/who-shot-johnny-rock",
+      "https://en.wikipedia.org/wiki/Who_Shot_Johnny_Rock%3F"
+    ]
+  },
+  {
+    "workId": "space-pirates",
+    "maker": "American Laser Games",
+    "year": 1992,
+    "players": 1,
+    "controls": "light gun",
+    "notes": "Captain name differs: Tallinn (DLP, KLOV) vs Talon (Wikipedia).",
+    "source": [
+      "https://www.dragons-lair-project.com/games/pages/sp.asp",
+      "https://arcade-museum.com/Videogame/space-pirates",
+      "https://en.wikipedia.org/wiki/Space_Pirates_(video_game)"
+    ]
+  },
+  {
+    "workId": "gallagher",
+    "maker": "American Laser Games",
+    "year": 1992,
+    "players": 2,
+    "controls": "light gun",
+    "notes": "Joint two-player per KLOV; also called Shooting Gallery in promo material; only the 2-player Hypseus edition is in catalog.",
+    "source": [
+      "https://www.dragons-lair-project.com/games/pages/gg.asp",
+      "https://arcade-museum.com/Videogame/gallagher",
+      "https://en.wikipedia.org/wiki/American_Laser_Games"
+    ]
+  },
+  {
+    "workId": "crime-patrol",
+    "maker": "American Laser Games",
+    "year": 1993,
+    "players": 2,
+    "controls": "light gun",
+    "notes": "KLOV lists 2 simultaneous (joint play); Wikipedia says single and multiplayer. Arcade May 1993 NA.",
+    "source": [
+      "https://www.dragons-lair-project.com/games/pages/cp.asp",
+      "https://arcade-museum.com/Videogame/crime-patrol",
+      "https://en.wikipedia.org/wiki/Crime_Patrol_(video_game)"
+    ]
+  },
+  {
+    "workId": "crime-patrol-2",
+    "maker": "American Laser Games",
+    "year": 1993,
+    "players": null,
+    "controls": "light gun",
+    "notes": "Players not stated in sources read; DEA agent plot; ports 3DO, CD-i, PC.",
+    "source": [
+      "https://www.dragons-lair-project.com/games/pages/cp2.asp",
+      "https://en.wikipedia.org/wiki/Crime_Patrol_2:_Drug_Wars"
+    ]
+  },
+  {
+    "workId": "last-bounty-hunter",
+    "maker": "American Laser Games",
+    "year": 1994,
+    "players": 1,
+    "controls": "light gun",
+    "notes": "Wikipedia: second player may join at start of game (not confirmed for arcade cabinet). Filmed at Old Tucson Studios.",
+    "source": [
+      "https://www.dragons-lair-project.com/games/pages/lbh.asp",
+      "https://en.wikipedia.org/wiki/The_Last_Bounty_Hunter"
+    ]
+  },
+  {
+    "workId": "fastdraw",
+    "maker": "American Laser Games",
+    "year": 1994,
+    "players": 1,
+    "controls": "light gun",
+    "notes": "Wikipedia: single-player; Hypseus edition supports 2 players. Filmed at Old Tucson Studios; 3:4 video.",
+    "source": [
+      "https://www.dragons-lair-project.com/games/pages/fds.asp",
+      "https://en.wikipedia.org/wiki/Fast_Draw_Showdown"
+    ]
+  },
+  {
+    "workId": "cops",
+    "maker": "Atari Games (publisher); Nova Productions (developer)",
+    "year": 1994,
+    "players": 1,
+    "controls": "light gun and steering wheel",
+    "notes": "Based on the TV series; driving and shooting stages; footage described as digitized (may not be true laserdisc).",
+    "source": [
+      "https://www.dragons-lair-project.com/games/pages/c.asp",
+      "https://arcade-museum.com/Videogame/cops",
+      "https://en.wikipedia.org/wiki/Cops_(video_game)"
+    ]
+  },
+  {
+    "workId": "platoon",
+    "maker": "Nova Productions (tentative)",
+    "year": 1995,
+    "players": null,
+    "controls": "light gun",
+    "notes": "Maker/year from DLP Virtual Library only; unMAMEd lists 'Nova?' with unknown year. Hypseus script by LUTHERGOND. Low confidence.",
+    "source": [
+      "https://dragons-lair-project.com/tech/pages/pt.asp",
+      "https://unmamed.mameworld.info/non_laserdisc.html"
+    ]
+  },
+  {
+    "workId": "marbvice",
+    "maker": "Picmatic",
+    "year": 1994,
+    "players": null,
+    "controls": "light gun",
+    "notes": "Spanish; Alex de la Iglesia directed; Magic Laser (Amiga-based) hardware per Amiga Resource; Hypseus edition 2 players, EN/ES audio.",
+    "source": [
+      "https://www.dragons-lair-project.com/games/pages/mv.asp",
+      "https://www.arcade-museum.com/Videogame/marbella-vice",
+      "https://amiga.resource.cx/exp/magiclaser"
+    ]
+  },
+  {
+    "workId": "tierras",
+    "maker": "Picmatic",
+    "year": 1995,
+    "players": null,
+    "controls": "light gun",
+    "notes": "Year from LaunchBox and Devuego; unMAMEd marks 95? uncertain. Spanish language; Hypseus edition 2 players, EN/ES audio.",
+    "source": [
+      "https://gamesdb.launchbox-app.com/games/details/431939-tierras-salvajes",
+      "https://www.devuego.es/en/presskit/tierras-salvajes",
+      "https://unmamed.mameworld.info/non_laserdisc.html"
+    ]
+  },
+  {
+    "workId": "typing-md2",
+    "maker": "RDG2010 (fan; script header)",
+    "year": null,
+    "players": 1,
+    "controls": "keyboard",
+    "notes": "Singe 1 fan conversion of Mad Dog II, version 0.20b; no release date in files.",
+    "source": [
+      "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-non-qte/typing-md2"
+    ]
+  },
+  {
+    "workId": "captainpower",
+    "maker": "Widge (fan simulator); original Mattel toy line",
+    "year": 2024,
+    "players": 1,
+    "controls": "mouse or light gun",
+    "notes": "Based on Mattel 1987 Captain Power VHS tapes; needs Hypseus 2.11.3+.",
+    "source": [
+      "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms",
+      "https://en.wikipedia.org/wiki/Captain_Power_and_the_Soldiers_of_the_Future"
+    ]
+  },
+  {
+    "workId": "videodriver",
+    "maker": "Widge (fan simulator); original Sega",
+    "year": 2024,
+    "players": 1,
+    "controls": "buttons (brake 1/3, horn 2)",
+    "notes": "Original: Sega Video Driver / Family Driver, 1988; Tyco made/distributed in NA (IT History Society).",
+    "source": [
+      "https://github.com/DirtBagXon/hypseus_singe_data/tree/master/00-zip-roms",
+      "https://www.ithistory.org/node/295230",
+      "https://gamemedium.com/console/video-driver"
+    ]
+  },
+  {
+    "workId": "rollercoaster",
+    "maker": "David Lubar (author), Creative Computing",
+    "year": 1982,
+    "players": 1,
+    "controls": "keyboard text parser",
+    "notes": "Apple II text adventure with 1977 film footage; January 1982 Creative Computing v8n1.",
+    "source": [
+      "https://www.atarimagazines.com/creative/index/index.php?issue=v8n1",
+      "https://bluerenga.blog/2022/08/23/adventures-in-videoland-1981-1982"
+    ]
+  }
+]

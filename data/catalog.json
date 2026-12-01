@@ -10,7 +10,7 @@
       "engine": "daphne",
       "category": "arcade-original",
       "year": 1983,
-      "maker": "Cinematronics",
+      "maker": "Cinematronics (AMS / Don Bluth)",
       "summary": "dle11/dle21 = Dragon's Lair Enhancement (fan ROM)",
       "origin": null,
       "launch": {
@@ -50,7 +50,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "dragons-lair"
+      "workId": "dragons-lair",
+      "overview": "Dragon's Lair put a full cartoon on the arcade floor in the summer of 1983. Instead of drawing sprites, the machine played back hand-drawn animation from a laserdisc and asked the player to nudge the joystick or swing a sword at the right instant. It became the game that made the laserdisc arcade a genre."
     },
     {
       "id": "ace",
@@ -59,7 +60,7 @@
       "engine": "daphne",
       "category": "arcade-original",
       "year": 1984,
-      "maker": "Cinematronics",
+      "maker": "Cinematronics (AMS/RDI, Bluth)",
       "summary": "sae = Space Ace Enhancement; `-spaceace91` for '91 disc",
       "origin": null,
       "launch": {
@@ -97,7 +98,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "space-ace"
+      "workId": "space-ace",
+      "overview": "Space Ace was the follow-up from the Dragon's Lair team, swapping medieval fantasy for science fiction. It added difficulty levels and branching, giving players more control over how much of the animation they saw."
     },
     {
       "id": "lair2",
@@ -106,7 +108,7 @@
       "engine": "daphne",
       "category": "arcade-original",
       "year": 1991,
-      "maker": "Leland",
+      "maker": "Leland Corporation (Sullivan Bluth)",
       "summary": "",
       "origin": null,
       "launch": {
@@ -139,7 +141,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "dragons-lair-ii"
+      "workId": "dragons-lair-ii",
+      "overview": "Dragon's Lair II: Time Warp was the long-delayed sequel to the 1983 hit. It took years to finish and finally reached arcades in 1991, when the laserdisc fad had long since faded."
     },
     {
       "id": "cliff",
@@ -148,7 +151,7 @@
       "engine": "daphne",
       "category": "arcade-original",
       "year": 1983,
-      "maker": "Stern",
+      "maker": "Stern Electronics",
       "summary": "`-vertical_stretch 24` removes black bars",
       "origin": null,
       "launch": {
@@ -183,7 +186,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "cliff-hanger"
+      "workId": "cliff-hanger",
+      "overview": "Cliff Hanger is a laserdisc arcade game assembled from two Japanese animated films about the gentleman thief Lupin III. Stern Electronics released it in 1983, and for many Western players it was a first look at Japanese anime."
     },
     {
       "id": "gtg",
@@ -192,7 +196,7 @@
       "engine": "daphne",
       "category": "arcade-original",
       "year": 1983,
-      "maker": "Stern",
+      "maker": "Stern Electronics",
       "summary": "Hypseus game notes say it may not function",
       "origin": null,
       "launch": {
@@ -223,7 +227,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "gtg"
+      "workId": "gtg",
+      "overview": "Goal to Go is a laserdisc football game from Stern Electronics. It is one of the few laserdisc arcade titles built around a sport rather than an adventure or a space battle."
     },
     {
       "id": "mach3",
@@ -232,7 +237,7 @@
       "engine": "daphne",
       "category": "arcade-original",
       "year": 1983,
-      "maker": "Mylstar (Gottlieb)",
+      "maker": "Mylstar Electronics (Gottlieb)",
       "summary": "",
       "origin": null,
       "launch": {
@@ -263,7 +268,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "mach3"
+      "workId": "mach3",
+      "overview": "M.A.C.H. 3 is a combat flight game from Mylstar, the arcade brand of Gottlieb. Real jet footage plays in the background while computer graphics supply the targets and your own aircraft."
     },
     {
       "id": "uvt",
@@ -272,7 +278,7 @@
       "engine": "daphne",
       "category": "arcade-original",
       "year": 1984,
-      "maker": "Mylstar (Gottlieb)",
+      "maker": "Mylstar Electronics (Gottlieb)",
       "summary": "",
       "origin": null,
       "launch": {
@@ -303,7 +309,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "uvt"
+      "workId": "uvt",
+      "overview": "Us vs. Them is a science-fiction shooter in which short live-action film clips frame arcade action played over scrolling video. Mylstar released it in 1984 as a follow-up to M.A.C.H. 3."
     },
     {
       "id": "cobra",
@@ -347,7 +354,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "cobra"
+      "workId": "cobra",
+      "overview": "Cobra Command is Data East's helicopter shooter built around anime footage by Toei Animation. In Japan it was released as Thunder Storm."
     },
     {
       "id": "bega",
@@ -389,7 +397,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "bega"
+      "workId": "bega",
+      "overview": "Bega's Battle is Data East's early laserdisc shooter built on footage from an anime film. It was one of the very first laserdisc games, and is now a hard-to-find cabinet."
     },
     {
       "id": "roadblaster",
@@ -429,7 +438,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "road-blaster"
+      "workId": "road-blaster",
+      "overview": "Road Blaster is a revenge-driven driving game built from anime made by Toei Animation. It looks like a cartoon car chase, but you steer a crosshair-style cursor through it by obeying arrow prompts."
     },
     {
       "id": "astron",
@@ -438,7 +448,7 @@
       "engine": "daphne",
       "category": "arcade-original",
       "year": 1983,
-      "maker": "Sega",
+      "maker": "Sega (Bally Midway in US)",
       "summary": "First laserdisc arcade game",
       "origin": null,
       "launch": {
@@ -471,7 +481,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "astron"
+      "workId": "astron",
+      "overview": "Astron Belt is Sega's space shooter that blends laserdisc video backgrounds with sprites, making it the first major laserdisc arcade game. It reached players before Dragon's Lair, though the latter became far more famous in the West."
     },
     {
       "id": "galaxy",
@@ -480,7 +491,7 @@
       "engine": "daphne",
       "category": "arcade-original",
       "year": 1984,
-      "maker": "Sega",
+      "maker": "Sega (Bally Midway in US)",
       "summary": "",
       "origin": null,
       "launch": {
@@ -513,7 +524,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "galaxy"
+      "workId": "galaxy",
+      "overview": "Galaxy Ranger is the North American version of Sega's Star Blazer, a laserdisc space shooter that follows Astron Belt. Sega developed it, and Bally Midway handled the US release."
     },
     {
       "id": "blazer",
@@ -553,7 +565,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "blazer"
+      "workId": "blazer",
+      "overview": "Star Blazer is Sega's Japanese version of the game that Bally Midway released in North America as Galaxy Ranger. It is a laserdisc space shooter in the Astron Belt family."
     },
     {
       "id": "gpworld",
@@ -593,7 +606,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "gpworld"
+      "workId": "gpworld",
+      "overview": "GP World is a Sega racing game that plays real onboard video of race tracks and puts a sprite car on top. It came out in 1984, before Sega's scaling-sprite racers such as Hang-On and Out Run."
     },
     {
       "id": "badlands",
@@ -602,7 +616,7 @@
       "engine": "daphne",
       "category": "arcade-original",
       "year": 1984,
-      "maker": "Konami",
+      "maker": "Konami (Centuri in US)",
       "summary": "Also `badlands_lite` Framework zip",
       "origin": null,
       "launch": {
@@ -635,7 +649,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "badlands"
+      "workId": "badlands",
+      "overview": "Badlands is a Western-themed laserdisc action game from Konami, released with Centuri. It was the companies' first laserdisc title."
     },
     {
       "id": "esh",
@@ -681,7 +696,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "esh-aurunmilla"
+      "workId": "esh-aurunmilla",
+      "overview": "Esh's Aurunmilla is a rarely seen laserdisc game from Funai, a Japanese electronics company, with Gakken. Players guide a sword-wielding space hero through animated stages."
     },
     {
       "id": "interstellar",
@@ -690,7 +706,7 @@
       "engine": "daphne",
       "category": "arcade-original",
       "year": 1983,
-      "maker": "Funai",
+      "maker": "Funai (animation: Gakken)",
       "summary": "",
       "origin": null,
       "launch": {
@@ -721,7 +737,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "interstellar"
+      "workId": "interstellar",
+      "overview": "Interstellar Laser Fantasy is a space shooter from Funai with animated laserdisc backgrounds by Gakken. It uses a fantasy-flavored sci-fi setting."
     },
     {
       "id": "sdq",
@@ -763,7 +780,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "super-don-quixote"
+      "workId": "super-don-quixote",
+      "overview": "Super Don Quix-ote is a Dragon's Lair-style fantasy cartoon game from Universal. It plays like a quick-time-event adventure with visual hints."
     },
     {
       "id": "tq",
@@ -792,7 +810,7 @@
         "files": []
       },
       "scriptPackage": null,
-      "controls": "joystick",
+      "controls": "keyboard",
       "players": 1,
       "bezel": "tq.png",
       "mameSet": null,
@@ -805,7 +823,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "tq"
+      "workId": "tq",
+      "overview": "Thayer's Quest was RDI Video Systems' attempt to make a laserdisc arcade game that rewarded thinking rather than reflexes. Instead of a joystick it offered a membrane keypad, and the game works more like an animated text adventure than a quick-time-event cartoon."
     },
     {
       "id": "actionmax",
@@ -814,7 +833,7 @@
       "engine": "singe",
       "category": "singe-port",
       "year": 1987,
-      "maker": "Worlds of Wonder VHS light-gun system",
+      "maker": "Worlds of Wonder",
       "summary": "Multi-game zip: add `-usealt <game>`",
       "origin": "Worlds of Wonder VHS light-gun system, 1987",
       "launch": {
@@ -849,7 +868,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "actionmax"
+      "workId": "actionmax",
+      "overview": "Action Max (the Singe folder writes it \"ActionMax\") was a 1987 home system from Worlds of Wonder that turned a VHS tape into a light-gun shooter. This catalog entry covers five tapes in one script pack: .38 Ambush Alley, Blue Thunder, Hydrosub 2021, The Rescue of Pops Ghostly and Sonic Fury."
     },
     {
       "id": "aurunmilla",
@@ -857,8 +877,8 @@
       "sortTitle": "Esh's Aurunmilla (Singe simulation)",
       "engine": "singe",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1984,
+      "maker": "Funai / Gakken",
       "summary": "",
       "origin": "Funai/Gakken arcade",
       "launch": {
@@ -895,7 +915,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "esh-aurunmilla"
+      "workId": "esh-aurunmilla",
+      "overview": "Esh's Aurunmilla is a rarely seen laserdisc game from Funai, a Japanese electronics company, with Gakken. Players guide a sword-wielding space hero through animated stages."
     },
     {
       "id": "conan-ml-rompack",
@@ -930,7 +951,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "future-boy-conan"
+      "workId": "future-boy-conan",
+      "overview": "Future Boy Conan is a fan-made Singe game that plays over video from the 1978 NHK anime of the same name. The scripts use the Italian title, \"Conan il ragazzo del futuro.\" The player supplies the copyrighted video and audio files, which are not part of the catalog."
     },
     {
       "id": "daitarn",
@@ -983,7 +1005,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "daitarn-3"
+      "workId": "daitarn-3",
+      "overview": "Daitarn 3 is a fan-made Singe game that plays over footage from the 1978 Sunrise robot series. The scripts carry the Italian-style title \"L'imbattibile Daitern 3 singe edition.\" The player supplies the copyrighted video files, which are not included in the catalog."
     },
     {
       "id": "dragon",
@@ -1039,7 +1062,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "dragon-trainer"
+      "workId": "dragon-trainer",
+      "overview": "Dragon Trainer is a fan-made Singe game by POIU with one edition for Singe 1 and another for Singe 2. The player supplies the copyrighted video file, dragontrainer.m2v. The scripts do not name the film or show that supplies the footage, so this page does not identify one."
     },
     {
       "id": "hayate",
@@ -1048,7 +1072,7 @@
       "engine": "singe",
       "category": "singe-port",
       "year": 1984,
-      "maker": "Taito arcade",
+      "maker": "Taito (Toei credited)",
       "summary": "Repo has a death-loop fix (v1.15)",
       "origin": "Taito arcade, 1984",
       "launch": {
@@ -1085,7 +1109,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "ninja-hayate"
+      "workId": "ninja-hayate",
+      "overview": "Ninja Hayate is Taito's first laserdisc arcade game, released in Japan in late 1984. A young ninja has to rescue his abducted girlfriend by surviving fifteen stages of feudal-Japan traps and enemies, all shown as anime footage."
     },
     {
       "id": "jack",
@@ -1136,7 +1161,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "samurai-jack"
+      "workId": "samurai-jack",
+      "overview": "Samurai Jack is a fan-made Singe game by POIU that plays over footage from the Cartoon Network series of the same name. The player supplies the copyrighted video file, jack.m2v, which is not part of the catalog."
     },
     {
       "id": "pussinboots",
@@ -1188,7 +1214,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "puss-in-boots"
+      "workId": "puss-in-boots",
+      "overview": "Puss in Boots is a fan-made Singe game by POIU, with a Singe 1 edition and a Singe 2 edition. The player supplies the copyrighted video, Puss_in_Boots.m2v. The scripts and README do not name the source footage, and this page does not assume one."
     },
     {
       "id": "rollercoaster",
@@ -1196,8 +1223,8 @@
       "sortTitle": "Rollercoaster (Adventures in VideoLand)",
       "engine": "singe",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1982,
+      "maker": "David Lubar (author), Creative Computing",
       "summary": "Not a quick-time-event game",
       "origin": "Apple II laserdisc game",
       "launch": {
@@ -1242,7 +1269,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "rollercoaster"
+      "workId": "rollercoaster",
+      "overview": "Adventures in VideoLand: Rollercoaster is an early Apple II text adventure that borrowed footage from a laserdisc of the 1977 film Rollercoaster. It is one of the oldest games of its kind, and the Singe engine can run it in the same way it runs arcade laserdisc games."
     },
     {
       "id": "timegal",
@@ -1251,7 +1279,7 @@
       "engine": "singe",
       "category": "singe-port",
       "year": 1985,
-      "maker": "Taito arcade",
+      "maker": "Taito / Toei",
       "summary": "Repo suggests a higher-res video encode",
       "origin": "Taito arcade, 1985",
       "launch": {
@@ -1288,7 +1316,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "time-gal"
+      "workId": "time-gal",
+      "overview": "Time Gal is a Japanese laserdisc arcade game from 1985 in which a time-traveling heroine named Reika chases a thief named Luda across history. It is a full-motion-video \"do the right thing at the right moment\" game, drawn in a bright, comic anime style rather than the Western cartoon look of Dragon's Lair."
     },
     {
       "id": "timetraveler",
@@ -1297,7 +1326,7 @@
       "engine": "singe",
       "category": "singe-port",
       "year": 1991,
-      "maker": "Sega holographic arcade",
+      "maker": "Sega (design Rick Dyer; Virtual Image Productions / GTE Interactive Media)",
       "summary": "",
       "origin": "Sega holographic arcade, 1991",
       "launch": {
@@ -1350,7 +1379,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "timetraveler"
+      "workId": "timetraveler",
+      "overview": "Time Traveler is a 1991 Sega arcade game that Rick Dyer, the creator of Dragon's Lair, built around a novel display trick. Instead of a monitor, players looked at live-action characters that appeared to float in space above the cabinet. It is a timing-based laserdisc adventure in which you leap between eras to stop…"
     },
     {
       "id": "triad",
@@ -1358,8 +1388,8 @@
       "sortTitle": "Triad Stone",
       "engine": "singe",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1993,
+      "maker": "Data East (animation Toei)",
       "summary": "",
       "origin": "FMV game",
       "launch": {
@@ -1393,7 +1423,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "triad-stone"
+      "workId": "triad-stone",
+      "overview": "One anime adventure with three names. It began as Chantze's Stone, a Data East laserdisc arcade game that never shipped, then reached home players as Triad Stone on the Pioneer LaserActive and later as Strahl on the Saturn and 3DO. Hypseus Singe fans have rebuilt it as an arcade-style quick-time game."
     },
     {
       "id": "typing-md2",
@@ -1651,7 +1682,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "typing-md2"
+      "workId": "typing-md2",
+      "overview": "Mad Dog II: Typing Edition replaces the light gun with a keyboard. It reworks the Mad Dog II footage into a typing game in the spirit of The Typing of the Dead, so you defeat enemies by typing words and phrases rather than aiming."
     },
     {
       "id": "cliffhanger",
@@ -1707,7 +1739,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "cliff-hanger"
+      "workId": "cliff-hanger",
+      "overview": "Cliff Hanger is a laserdisc arcade game assembled from two Japanese animated films about the gentleman thief Lupin III. Stern Electronics released it in 1983, and for many Western players it was a first look at Japanese anime."
     },
     {
       "id": "freedomfighter",
@@ -1715,8 +1748,8 @@
       "sortTitle": "Freedom Fighter",
       "engine": "singe",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1987,
+      "maker": "Millennium Game Products (Malibu Grand Prix division; 999 Game Group)",
       "summary": "",
       "origin": "Singe version of the arcade game",
       "launch": {
@@ -1767,7 +1800,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "freedomfighter"
+      "workId": "freedomfighter",
+      "overview": "Freedom Fighter is a very rare 1987 laserdisc shooter built from Galaxy Express 999 anime footage. You sneak aboard a train bound for a robot stronghold and blast your way through mechanical guards. Millennium Game Products made it, and it was that company's only game."
     },
     {
       "id": "starblazers",
@@ -1775,8 +1809,8 @@
       "sortTitle": "Star Blazers (Yamato)",
       "engine": "singe",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1985,
+      "maker": "Taito",
       "summary": "",
       "origin": "Singe version",
       "launch": {
@@ -1825,7 +1859,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "starblazers"
+      "workId": "starblazers",
+      "overview": "Uchu Senkan Yamato, known in the West as Star Blazers, was a Japanese arcade laserdisc game from Taito in July 1985, built around the Final Yamato film. In this catalog it runs as a Singe port."
     },
     {
       "id": "crimepatrol",
@@ -2143,7 +2178,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "crime-patrol"
+      "workId": "crime-patrol",
+      "overview": "Crime Patrol puts a light gun in the hands of a modern police officer and moves the American Laser Games formula from Westerns to present-day crime scenes. You start as a rookie and climb through four departments, finishing with an elite national-security unit."
     },
     {
       "id": "drugwars",
@@ -2483,7 +2519,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "crime-patrol-2"
+      "workId": "crime-patrol-2",
+      "overview": "Drug Wars follows Crime Patrol with a more focused story: a federal agent is sent after a South American drug baron and the cartel behind him. It is another live-action light-gun shooter from American Laser Games, played across American and foreign locations."
     },
     {
       "id": "johnnyrock",
@@ -2754,7 +2791,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "who-shot-johnny-rock"
+      "workId": "who-shot-johnny-rock",
+      "overview": "Who Shot Johnny Rock? is American Laser Games' 1930s gangster whodunit. You play a private detective who is hired to find the person who killed the nightclub singer Johnny Rock, working through hoodlum-filled locations with a light gun. Unlike the studio's Westerns, the culprit changes from game to game."
     },
     {
       "id": "lbh",
@@ -3055,7 +3093,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "last-bounty-hunter"
+      "workId": "last-bounty-hunter",
+      "overview": "The Last Bounty Hunter returns the company to the Old West, but with a lighter touch than Mad Dog McCree. You are a bounty hunter chasing four wanted men, and you can try to take them alive."
     },
     {
       "id": "maddog",
@@ -3119,7 +3158,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "mad-dog-mccree"
+      "workId": "mad-dog-mccree",
+      "overview": "Mad Dog McCree is a first-person Old West shooter built from live-action video on a laserdisc. It was the first release from American Laser Games and helped make the light-gun \"interactive movie\" a fixture of 1990s arcades. A lone stranger rides into a town held by the outlaw Mad Dog and has to shoot a path to the…"
     },
     {
       "id": "maddog2",
@@ -3379,7 +3419,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "mad-dog-ii"
+      "workId": "mad-dog-ii",
+      "overview": "The sequel to Mad Dog McCree sends the player after the outlaw once more, this time in a race for a chest of Spanish gold. It keeps the live-action footage and light-gun shooting of the first game but adds a choice of three guides, each leading along a different route."
     },
     {
       "id": "spacepirates",
@@ -3577,7 +3618,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "space-pirates"
+      "workId": "space-pirates",
+      "overview": "Space Pirates moves American Laser Games' light-gun formula from the frontier to outer space. As the Star Ranger, you answer a distress call from a captured colony ship and hunt for the three crystals that power a super-weapon."
     },
     {
       "id": "maddog-hd",
@@ -3623,7 +3665,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "mad-dog-mccree"
+      "workId": "mad-dog-mccree",
+      "overview": "Mad Dog McCree is a first-person Old West shooter built from live-action video on a laserdisc. It was the first release from American Laser Games and helped make the light-gun \"interactive movie\" a fixture of 1990s arcades. A lone stranger rides into a town held by the outlaw Mad Dog and has to shoot a path to the…"
     },
     {
       "id": "maddog2-hd",
@@ -3669,7 +3712,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "mad-dog-ii"
+      "workId": "mad-dog-ii",
+      "overview": "The sequel to Mad Dog McCree sends the player after the outlaw once more, this time in a race for a chest of Spanish gold. It keeps the live-action footage and light-gun shooting of the first game but adds a choice of three guides, each leading along a different route."
     },
     {
       "id": "wsjr-hd",
@@ -3715,7 +3759,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "who-shot-johnny-rock"
+      "workId": "who-shot-johnny-rock",
+      "overview": "Who Shot Johnny Rock? is American Laser Games' 1930s gangster whodunit. You play a private detective who is hired to find the person who killed the nightclub singer Johnny Rock, working through hoodlum-filled locations with a light gun. Unlike the studio's Westerns, the culprit changes from game to game."
     },
     {
       "id": "spacepirates-hd",
@@ -3761,7 +3806,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "space-pirates"
+      "workId": "space-pirates",
+      "overview": "Space Pirates moves American Laser Games' light-gun formula from the frontier to outer space. As the Star Ranger, you answer a distress call from a captured colony ship and hunt for the three crystals that power a super-weapon."
     },
     {
       "id": "gallagher",
@@ -3807,7 +3853,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "gallagher"
+      "workId": "gallagher",
+      "overview": "Gallagher's Gallery is a comic shooting-gallery game in which the stage comedian Gallagher barks out what you should shoot. It is the odd one out among the American Laser Games catalog: no outlaws or detectives, just a series of cluttered rooms and everyday objects."
     },
     {
       "id": "crimepatrol-hd",
@@ -3853,7 +3900,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "crime-patrol"
+      "workId": "crime-patrol",
+      "overview": "Crime Patrol puts a light gun in the hands of a modern police officer and moves the American Laser Games formula from Westerns to present-day crime scenes. You start as a rookie and climb through four departments, finishing with an elite national-security unit."
     },
     {
       "id": "drugwars-hd",
@@ -3899,7 +3947,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "crime-patrol-2"
+      "workId": "crime-patrol-2",
+      "overview": "Drug Wars follows Crime Patrol with a more focused story: a federal agent is sent after a South American drug baron and the cartel behind him. It is another live-action light-gun shooter from American Laser Games, played across American and foreign locations."
     },
     {
       "id": "lbh-hd",
@@ -3945,7 +3994,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "last-bounty-hunter"
+      "workId": "last-bounty-hunter",
+      "overview": "The Last Bounty Hunter returns the company to the Old West, but with a lighter touch than Mad Dog McCree. You are a bounty hunter chasing four wanted men, and you can try to take them alive."
     },
     {
       "id": "fastdraw",
@@ -3991,7 +4041,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "fastdraw"
+      "workId": "fastdraw",
+      "overview": "Fast Draw Showdown strips the Western shooter down to its most famous moment: the duel. Rather than clearing rooms of outlaws, you holster your gun, wait for a signal and try to beat a gunslinger to the shot."
     },
     {
       "id": "cops",
@@ -4000,7 +4051,7 @@
       "engine": "singe",
       "category": "lightgun",
       "year": 1994,
-      "maker": "Lightgun arcade",
+      "maker": "Atari Games (publisher); Nova Productions (developer)",
       "summary": "",
       "origin": "Lightgun arcade, c. 1994 (maker unconfirmed)",
       "launch": {
@@ -4037,7 +4088,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "cops"
+      "workId": "cops",
+      "overview": "COPS is an Atari Games arcade shooter based on the American reality television series of the same name. It borrows the look of a police ride-along, with live footage, a light gun and an unusual extra: a steering wheel, so you can chase suspects in a patrol car."
     },
     {
       "id": "platoon",
@@ -4045,8 +4097,8 @@
       "sortTitle": "Platoon (2-player)",
       "engine": "singe",
       "category": "lightgun",
-      "year": null,
-      "maker": null,
+      "year": 1995,
+      "maker": "Nova Productions (tentative)",
       "summary": "",
       "origin": "Lightgun arcade (maker unconfirmed)",
       "launch": {
@@ -4083,7 +4135,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "platoon"
+      "workId": "platoon",
+      "overview": "Platoon is an obscure laserdisc light-gun arcade game. Very little has been written about it, and what exists is thin and not fully consistent."
     },
     {
       "id": "marbvice",
@@ -4091,8 +4144,8 @@
       "sortTitle": "Marbella Vice (2-player, English/Spanish)",
       "engine": "singe",
       "category": "lightgun",
-      "year": null,
-      "maker": null,
+      "year": 1994,
+      "maker": "Picmatic",
       "summary": "",
       "origin": "Spanish lightgun arcade",
       "launch": {
@@ -4129,7 +4182,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "marbvice"
+      "workId": "marbvice",
+      "overview": "Marbella Vice is a Spanish laserdisc light-gun game that parodies Miami Vice. You and a partner are cops sent to Marbella to stop a drug lord. The Dragon's Lair Project says its play resembles American Laser Games' Crime Patrol series, and it describes the game as full of humor."
     },
     {
       "id": "tierras",
@@ -4137,8 +4191,8 @@
       "sortTitle": "Tierras Salvajes (2-player, English/Spanish)",
       "engine": "singe",
       "category": "lightgun",
-      "year": null,
-      "maker": null,
+      "year": 1995,
+      "maker": "Picmatic",
       "summary": "",
       "origin": "Spanish lightgun arcade",
       "launch": {
@@ -4175,7 +4229,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "tierras"
+      "workId": "tierras",
+      "overview": "Tierras Salvajes (\"Wild Lands\") is a Spanish Western light-gun game on laserdisc, made by the Basque arcade firm Picmatic. It is one of the rarest titles in the catalog, with only a few paragraphs of documentation online."
     },
     {
       "id": "road-blaster",
@@ -4219,7 +4274,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "road-blaster"
+      "workId": "road-blaster",
+      "overview": "Road Blaster is a revenge-driven driving game built from anime made by Toei Animation. It looks like a cartoon car chase, but you steer a crosshair-style cursor through it by obeying arrow prompts."
     },
     {
       "id": "future-boy",
@@ -4259,7 +4315,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "future-boy-conan"
+      "workId": "future-boy-conan",
+      "overview": "Future Boy Conan is a fan-made Singe game that plays over video from the 1978 NHK anime of the same name. The scripts use the Italian title, \"Conan il ragazzo del futuro.\" The player supplies the copyrighted video and audio files, which are not part of the catalog."
     },
     {
       "id": "captainpower",
@@ -4299,7 +4356,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "captainpower"
+      "workId": "captainpower",
+      "overview": "This is a fan-made reimagining of the interactive VHS tapes sold with Mattel's 1987 Captain Power toy line. It runs inside Hypseus Singe and replaces the toy jet with a mouse or light gun, so you shoot flashing targets on screen while a tape plays."
     },
     {
       "id": "videodriver",
@@ -4339,7 +4397,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "videodriver"
+      "workId": "videodriver",
+      "overview": "This simulator re-creates Sega's Video Driver, a toy steering wheel that was driven by a VHS tape. The Hypseus version is built for six driving videos that the player supplies, and it stands in for the plastic car, sensor and mechanical scoreboard of the original."
     },
     {
       "id": "dragons-lair-1080",
@@ -4381,7 +4440,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "dragons-lair"
+      "workId": "dragons-lair",
+      "overview": "Dragon's Lair put a full cartoon on the arcade floor in the summer of 1983. Instead of drawing sprites, the machine played back hand-drawn animation from a laserdisc and asked the player to nudge the joystick or swing a sword at the right instant. It became the game that made the laserdisc arcade a genre."
     },
     {
       "id": "dle",
@@ -4423,7 +4483,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "dragons-lair"
+      "workId": "dragons-lair",
+      "overview": "Dragon's Lair put a full cartoon on the arcade floor in the summer of 1983. Instead of drawing sprites, the machine played back hand-drawn animation from a laserdisc and asked the player to nudge the joystick or swing a sword at the right instant. It became the game that made the laserdisc arcade a genre."
     },
     {
       "id": "dragons-lair-ii-1080",
@@ -4465,7 +4526,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "dragons-lair-ii"
+      "workId": "dragons-lair-ii",
+      "overview": "Dragon's Lair II: Time Warp was the long-delayed sequel to the 1983 hit. It took years to finish and finally reached arcades in 1991, when the laserdisc fad had long since faded."
     },
     {
       "id": "dl2e",
@@ -4507,7 +4569,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "dragons-lair-ii"
+      "workId": "dragons-lair-ii",
+      "overview": "Dragon's Lair II: Time Warp was the long-delayed sequel to the 1983 hit. It took years to finish and finally reached arcades in 1991, when the laserdisc fad had long since faded."
     },
     {
       "id": "dl-tv",
@@ -4544,7 +4607,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "dl-tv"
+      "workId": "dl-tv",
+      "overview": "Dragon's Lair TV is a fan-made Singe 2 game by POIU, built on video from the 1984 Ruby-Spears cartoon Dragon's Lair. The player supplies the copyrighted video file, dltv.m2v, which is not part of the catalog."
     },
     {
       "id": "space-ace-1080",
@@ -4586,7 +4650,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "space-ace"
+      "workId": "space-ace",
+      "overview": "Space Ace was the follow-up from the Dragon's Lair team, swapping medieval fantasy for science fiction. It added difficulty levels and branching, giving players more control over how much of the animation they saw."
     },
     {
       "id": "sae",
@@ -4628,7 +4693,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "space-ace"
+      "workId": "space-ace",
+      "overview": "Space Ace was the follow-up from the Dragon's Lair team, swapping medieval fantasy for science fiction. It added difficulty levels and branching, giving players more control over how much of the animation they saw."
     },
     {
       "id": "cliffhd",
@@ -4670,7 +4736,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "cliff-hanger"
+      "workId": "cliff-hanger",
+      "overview": "Cliff Hanger is a laserdisc arcade game assembled from two Japanese animated films about the gentleman thief Lupin III. Stern Electronics released it in 1983, and for many Western players it was a first look at Japanese anime."
     },
     {
       "id": "road-blaster-singe2-framework",
@@ -4712,7 +4779,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "road-blaster"
+      "workId": "road-blaster",
+      "overview": "Road Blaster is a revenge-driven driving game built from anime made by Toei Animation. It looks like a cartoon car chase, but you steer a crosshair-style cursor through it by obeying arrow prompts."
     },
     {
       "id": "badlands-lite",
@@ -4754,7 +4822,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "badlands"
+      "workId": "badlands",
+      "overview": "Badlands is a Western-themed laserdisc action game from Konami, released with Centuri. It was the companies' first laserdisc title."
     },
     {
       "id": "esh-aurunmilla",
@@ -4796,7 +4865,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "esh-aurunmilla"
+      "workId": "esh-aurunmilla",
+      "overview": "Esh's Aurunmilla is a rarely seen laserdisc game from Funai, a Japanese electronics company, with Gakken. Players guide a sword-wielding space hero through animated stages."
     },
     {
       "id": "super-don-quix-ote",
@@ -4838,7 +4908,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "super-don-quixote"
+      "workId": "super-don-quixote",
+      "overview": "Super Don Quix-ote is a Dragon's Lair-style fantasy cartoon game from Universal. It plays like a quick-time-event adventure with visual hints."
     },
     {
       "id": "superdq",
@@ -4880,7 +4951,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "super-don-quixote"
+      "workId": "super-don-quixote",
+      "overview": "Super Don Quix-ote is a Dragon's Lair-style fantasy cartoon game from Universal. It plays like a quick-time-event adventure with visual hints."
     },
     {
       "id": "hayatehd",
@@ -4922,7 +4994,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "ninja-hayate"
+      "workId": "ninja-hayate",
+      "overview": "Ninja Hayate is Taito's first laserdisc arcade game, released in Japan in late 1984. A young ninja has to rescue his abducted girlfriend by surviving fifteen stages of feudal-Japan traps and enemies, all shown as anime footage."
     },
     {
       "id": "hayate-1080",
@@ -4964,7 +5037,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "ninja-hayate"
+      "workId": "ninja-hayate",
+      "overview": "Ninja Hayate is Taito's first laserdisc arcade game, released in Japan in late 1984. A young ninja has to rescue his abducted girlfriend by surviving fifteen stages of feudal-Japan traps and enemies, all shown as anime footage."
     },
     {
       "id": "timegalhd",
@@ -5006,7 +5080,8 @@
       ],
       "tags": [],
       "status": null,
-      "workId": "time-gal"
+      "workId": "time-gal",
+      "overview": "Time Gal is a Japanese laserdisc arcade game from 1985 in which a time-traveling heroine named Reika chases a thief named Luda across history. It is a full-motion-video \"do the right thing at the right moment\" game, drawn in a bright, comic anime style rather than the Western cartoon look of Dragon's Lair."
     },
     {
       "id": "chantze-hd",
@@ -5014,8 +5089,8 @@
       "sortTitle": "Chantze's Stone / Triad Stone HD (use `-usealt Triad_HD` for Triad)",
       "engine": "singe2",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1993,
+      "maker": "Data East (animation Toei)",
       "summary": "",
       "origin": "FMV game",
       "launch": {
@@ -5043,7 +5118,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "triad-stone"
+      "workId": "triad-stone",
+      "overview": "One anime adventure with three names. It began as Chantze's Stone, a Data East laserdisc arcade game that never shipped, then reached home players as Triad Stone on the Pioneer LaserActive and later as Strahl on the Saturn and 3DO. Hypseus Singe fans have rebuilt it as an arcade-style quick-time game."
     },
     {
       "id": "roller-coaster",
@@ -5051,8 +5127,8 @@
       "sortTitle": "Rollercoaster (Adventures in VideoLand)",
       "engine": "singe2",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1982,
+      "maker": "David Lubar (author), Creative Computing",
       "summary": "",
       "origin": "Apple II laserdisc game",
       "launch": {
@@ -5092,7 +5168,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "rollercoaster"
+      "workId": "rollercoaster",
+      "overview": "Adventures in VideoLand: Rollercoaster is an early Apple II text adventure that borrowed footage from a laserdisc of the 1977 film Rollercoaster. It is one of the oldest games of its kind, and the Singe engine can run it in the same way it runs arcade laserdisc games."
     },
     {
       "id": "bd13",
@@ -5129,7 +5206,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "bd13"
+      "workId": "bd13",
+      "overview": "Brain Dead 13 is a fan-made Singe game by KARIS, released as version 4.0 in 2024 on the Kimmy framework. It is a port of the 1995 ReadySoft interactive movie, and it plays over the file BD13.m2v. The player must supply that copyrighted video."
     },
     {
       "id": "fbc",
@@ -5166,7 +5244,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "future-boy-conan"
+      "workId": "future-boy-conan",
+      "overview": "Future Boy Conan is a fan-made Singe game that plays over video from the 1978 NHK anime of the same name. The scripts use the Italian title, \"Conan il ragazzo del futuro.\" The player supplies the copyrighted video and audio files, which are not part of the catalog."
     },
     {
       "id": "fumaconspiracy",
@@ -5203,7 +5282,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "fumaconspiracy"
+      "workId": "fumaconspiracy",
+      "overview": "Lupin III: The Fuma Conspiracy is a fan-made Singe game by MaX7o. It plays over footage from the Lupin III animated title, and it is distributed as a Framework zip ROM. The player must supply the copyrighted video file, fuma.m2v."
     },
     {
       "id": "alteredcarbon",
@@ -5240,7 +5320,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "alteredcarbon"
+      "workId": "alteredcarbon",
+      "overview": "Altered Carbon: Resleeved is a fan-made Singe 2 game by KARIS, at version 3.32b. The player supplies the copyrighted video file, carbon.m2v. The script does not name the source footage, so this page does not describe it."
     },
     {
       "id": "arcade-xperience-vol1",
@@ -5277,7 +5358,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "arcade-xperience-vol1"
+      "workId": "arcade-xperience-vol1",
+      "overview": "Arcade Xperience Vol. 1 is a fan-made Singe 2 game by KARIS. The player supplies the copyrighted video file, arcadex1.m2v. The script does not name the arcade titles or footage it uses, so this page does not identify them."
     },
     {
       "id": "arcade-xperience-vol2",
@@ -5314,7 +5396,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "arcade-xperience-vol2"
+      "workId": "arcade-xperience-vol2",
+      "overview": "Arcade Xperience Vol. 2 is a fan-made Singe 2 game by KARIS. The player supplies the copyrighted video file, arcadex2.m2v. The script does not name the games or footage it draws on, so this page does not identify them."
     },
     {
       "id": "arcade-xperience-vol3",
@@ -5351,7 +5434,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "arcade-xperience-vol3"
+      "workId": "arcade-xperience-vol3",
+      "overview": "Arcade Xperience Vol. 3 is a fan-made Singe 2 game credited to Mazinger4life. The player supplies the copyrighted video file, arcadex3.m2v. The script does not name the games or footage it uses, so this page does not identify them."
     },
     {
       "id": "asterix",
@@ -5388,7 +5472,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "asterix"
+      "workId": "asterix",
+      "overview": "Asterix is a fan-made Singe 2 game by NADO74, at version 3.32b. The player supplies the copyrighted video file, asterix.m2v. The script does not name the footage's source, so this page does not describe it."
     },
     {
       "id": "astroboy",
@@ -5425,7 +5510,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "astroboy"
+      "workId": "astroboy",
+      "overview": "Astro Boy is a fan-made Singe 2 game by KARIS, at version 3.3. The player supplies the copyrighted video file, astroboy.m2v. The script does not state where its footage comes from, so the link to the TV series below is an inference from the title."
     },
     {
       "id": "daitarn-3",
@@ -5462,7 +5548,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "daitarn-3"
+      "workId": "daitarn-3",
+      "overview": "Daitarn 3 is a fan-made Singe game that plays over footage from the 1978 Sunrise robot series. The scripts carry the Italian-style title \"L'imbattibile Daitern 3 singe edition.\" The player supplies the copyrighted video files, which are not included in the catalog."
     },
     {
       "id": "danmachi",
@@ -5499,7 +5586,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "danmachi"
+      "workId": "danmachi",
+      "overview": "DanMachi is a fan-made Singe 2 game by Voskom, at version 1.1. It takes its name from the anime Is It Wrong to Try to Pick Up Girls in a Dungeon?, and the player supplies the copyrighted video file, Danmachi.m2v. The script does not state the footage source."
     },
     {
       "id": "dragontrainer",
@@ -5536,7 +5624,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "dragon-trainer"
+      "workId": "dragon-trainer",
+      "overview": "Dragon Trainer is a fan-made Singe game by POIU with one edition for Singe 1 and another for Singe 2. The player supplies the copyrighted video file, dragontrainer.m2v. The scripts do not name the film or show that supplies the footage, so this page does not identify one."
     },
     {
       "id": "f13",
@@ -5573,7 +5662,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "f13"
+      "workId": "f13",
+      "overview": "Friday the 13th is a fan-made Singe 2 game by SUPADAVE, at version 3.3. The player supplies the copyrighted video file, f13.m2v. The script does not name the footage's source, so this page does not identify it."
     },
     {
       "id": "fire-and-ice",
@@ -5610,7 +5700,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "fire-and-ice"
+      "workId": "fire-and-ice",
+      "overview": "Fire and Ice is a fan-made Singe 2 game by KARIS, built on footage from the 1983 Ralph Bakshi animated film. The player supplies the copyrighted video file, fireandice.m2v, which is not part of the catalog."
     },
     {
       "id": "freddy",
@@ -5647,7 +5738,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "freddy"
+      "workId": "freddy",
+      "overview": "Freddy is a Singe 2 fan game whose main script also works as a starter template. Its header calls the file a template that readers can edit to build their own laserdisc game. The frame file points to a single movie clip, freddy.m2v, which the player supplies. The script does not name the source footage."
     },
     {
       "id": "mononoke",
@@ -5684,7 +5776,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "mononoke"
+      "workId": "mononoke",
+      "overview": "Princess Mononoke is a Singe 2 fan game that turns a laserdisc-style timed-move game into a run through clips from the 1997 animated feature. The archive ships only the script and frame file, so the player must supply the film clips. The script header gives version 3.32b."
     },
     {
       "id": "puss-in-boots",
@@ -5721,7 +5814,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "puss-in-boots"
+      "workId": "puss-in-boots",
+      "overview": "Puss in Boots is a fan-made Singe game by POIU, with a Singe 1 edition and a Singe 2 edition. The player supplies the copyrighted video, Puss_in_Boots.m2v. The scripts and README do not name the source footage, and this page does not assume one."
     },
     {
       "id": "samurai-jack",
@@ -5758,7 +5852,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "samurai-jack"
+      "workId": "samurai-jack",
+      "overview": "Samurai Jack is a fan-made Singe game by POIU that plays over footage from the Cartoon Network series of the same name. The player supplies the copyrighted video file, jack.m2v, which is not part of the catalog."
     },
     {
       "id": "secretofnimh",
@@ -5795,7 +5890,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "secretofnimh"
+      "workId": "secretofnimh",
+      "overview": "The Secret of NIMH is a Singe 2 fan game that places a timed-move game over clips from Don Bluth's 1982 animated film. The archive holds the script, configuration files and frame file, but no film footage. The player supplies the clips. The script header gives version 3.32b."
     },
     {
       "id": "sonic-the-hedgehog-1996",
@@ -5836,7 +5932,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "sonic-the-hedgehog-1996"
+      "workId": "sonic-the-hedgehog-1996",
+      "overview": "This Singe 2 fan game turns the 1996 Sonic OVA into a timed-move game. The author's notes say they swapped in the full 54-minute English DVD video. The archive ships no footage, so the player must supply the movie. The header gives version 1.2, dated January 2025."
     },
     {
       "id": "starshiptroopers",
@@ -5873,7 +5970,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "starshiptroopers"
+      "workId": "starshiptroopers",
+      "overview": "Starship Troopers is a Singe 2 fan game built on clips from the 1997 science fiction film. The archive includes the script, configuration files and a secret-level note, but not the film. The player supplies the footage. The header gives version 3.3."
     },
     {
       "id": "suckerpunch",
@@ -5910,7 +6008,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "suckerpunch"
+      "workId": "suckerpunch",
+      "overview": "Sucker Punch is a Singe 2 fan game that runs a timed-move game over clips from the 2011 fantasy action film. The archive has the script, configuration and frame file, but no footage. The player must supply the film. The script header gives version 3.32b."
     },
     {
       "id": "sugar-rush",
@@ -5947,7 +6046,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "sugar-rush"
+      "workId": "sugar-rush",
+      "overview": "Sugar Rush is a Singe 2 fan game that runs off one movie file, Sugar_Rush.m2v, named in its frame file. The archive has the script and notes but no footage. The script does not name a source film or show, so the origin of the footage is unconfirmed here."
     },
     {
       "id": "survival",
@@ -5984,7 +6084,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "survival"
+      "workId": "survival",
+      "overview": "Survival Horror is a non-QTE game in the Singe framework. Its script says it began as a 2007 Flash 8 project and was converted to Singe in 2023 by its original creator. The header names no licensed film or show as a source, and the archive supplies no footage beyond the game's own clips."
     },
     {
       "id": "titan-ae",
@@ -6021,7 +6122,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "titan-ae"
+      "workId": "titan-ae",
+      "overview": "Titan A.E. is a Singe 2 fan game that plays a timed-move game over clips from the 2000 animated science fiction film. The archive holds the script, configuration and frame file, but the film must come from the player. The script header gives version 3.32b."
     },
     {
       "id": "tron",
@@ -6058,7 +6160,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "tron"
+      "workId": "tron",
+      "overview": "Tron is a Singe 2 fan game that places a timed-move game over clips from the 1982 film. The archive contains the script, fonts and configuration files, but not the movie. The player must supply the footage. The script header gives version 3.32b."
     },
     {
       "id": "venus-wars",
@@ -6095,7 +6198,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "venus-wars"
+      "workId": "venus-wars",
+      "overview": "Venus Wars is a Singe 2 fan game built around clips from the 1989 anime film of the same name. The archive holds the script and config files, but no footage. The player must supply the film. The script header gives version 3.3."
     },
     {
       "id": "oeil-pour-oeil",
@@ -6133,7 +6237,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "oeil-pour-oeil"
+      "workId": "oeil-pour-oeil",
+      "overview": "Oeil-Pour-Oeil is a fan-made Singe game whose title is French for \"eye for an eye\". The archive holds the script, fonts and frame data but not the footage. The catalog notes that its title comes from the folder name and is not confirmed. The script does not name a source film or show."
     },
     {
       "id": "wsjr-hd-singe-folder",
@@ -6141,8 +6246,8 @@
       "sortTitle": "Who Shot Johnny Rock? HD (Noir)",
       "engine": "singe",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1991,
+      "maker": "American Laser Games",
       "summary": "",
       "origin": "Singe 2 port of the ALG game",
       "launch": {
@@ -6171,7 +6276,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "who-shot-johnny-rock"
+      "workId": "who-shot-johnny-rock",
+      "overview": "Who Shot Johnny Rock? is American Laser Games' 1930s gangster whodunit. You play a private detective who is hired to find the person who killed the nightclub singer Johnny Rock, working through hoodlum-filled locations with a light gun. Unlike the studio's Westerns, the culprit changes from game to game."
     },
     {
       "id": "cp-hd",
@@ -6179,8 +6285,8 @@
       "sortTitle": "Crime Patrol HD",
       "engine": "singe",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1993,
+      "maker": "American Laser Games",
       "summary": "",
       "origin": "Singe 2 port of the ALG game",
       "launch": {
@@ -6209,7 +6315,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "crime-patrol"
+      "workId": "crime-patrol",
+      "overview": "Crime Patrol puts a light gun in the hands of a modern police officer and moves the American Laser Games formula from Westerns to present-day crime scenes. You start as a rookie and climb through four departments, finishing with an elite national-security unit."
     },
     {
       "id": "cp2dw-hd",
@@ -6217,8 +6324,8 @@
       "sortTitle": "Crime Patrol 2: Drug Wars HD",
       "engine": "singe",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1993,
+      "maker": "American Laser Games",
       "summary": "",
       "origin": "Singe 2 port of the ALG game",
       "launch": {
@@ -6247,7 +6354,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "crime-patrol-2"
+      "workId": "crime-patrol-2",
+      "overview": "Drug Wars follows Crime Patrol with a more focused story: a federal agent is sent after a South American drug baron and the cartel behind him. It is another live-action light-gun shooter from American Laser Games, played across American and foreign locations."
     },
     {
       "id": "lbh-hd-singe-folder",
@@ -6255,8 +6363,8 @@
       "sortTitle": "Last Bounty Hunter HD",
       "engine": "singe",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1994,
+      "maker": "American Laser Games",
       "summary": "",
       "origin": "Singe 2 port of the ALG game",
       "launch": {
@@ -6285,7 +6393,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "last-bounty-hunter"
+      "workId": "last-bounty-hunter",
+      "overview": "The Last Bounty Hunter returns the company to the Old West, but with a lighter touch than Mad Dog McCree. You are a bounty hunter chasing four wanted men, and you can try to take them alive."
     },
     {
       "id": "maddog-hd-singe-folder",
@@ -6293,8 +6402,8 @@
       "sortTitle": "Mad Dog McCree HD",
       "engine": "singe",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1990,
+      "maker": "American Laser Games",
       "summary": "",
       "origin": "Singe 2 port of the ALG game",
       "launch": {
@@ -6323,7 +6432,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "mad-dog-mccree"
+      "workId": "mad-dog-mccree",
+      "overview": "Mad Dog McCree is a first-person Old West shooter built from live-action video on a laserdisc. It was the first release from American Laser Games and helped make the light-gun \"interactive movie\" a fixture of 1990s arcades. A lone stranger rides into a town held by the outlaw Mad Dog and has to shoot a path to the…"
     },
     {
       "id": "maddog2-hd-singe-folder",
@@ -6331,8 +6441,8 @@
       "sortTitle": "Mad Dog II: The Lost Gold HD",
       "engine": "singe",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1992,
+      "maker": "American Laser Games",
       "summary": "",
       "origin": "Singe 2 port of the ALG game",
       "launch": {
@@ -6361,7 +6471,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "mad-dog-ii"
+      "workId": "mad-dog-ii",
+      "overview": "The sequel to Mad Dog McCree sends the player after the outlaw once more, this time in a race for a chest of Spanish gold. It keeps the live-action footage and light-gun shooting of the first game but adds a choice of three guides, each leading along a different route."
     },
     {
       "id": "space-pirates-hd",
@@ -6369,8 +6480,8 @@
       "sortTitle": "Space Pirates HD",
       "engine": "singe",
       "category": "singe-port",
-      "year": null,
-      "maker": null,
+      "year": 1992,
+      "maker": "American Laser Games",
       "summary": "",
       "origin": "Singe 2 port of the ALG game",
       "launch": {
@@ -6399,7 +6510,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "space-pirates"
+      "workId": "space-pirates",
+      "overview": "Space Pirates moves American Laser Games' light-gun formula from the frontier to outer space. As the Star Ranger, you answer a distress call from a captured colony ship and hunt for the three crystals that power a super-weapon."
     },
     {
       "id": "mazinga",
@@ -6438,7 +6550,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "mazinga"
+      "workId": "mazinga",
+      "overview": "Mazinga Z is a fan game in the Kimmy folder, version 4.0. Its title points to Go Nagai's Mazinger Z, but the script does not name the footage it uses, so that link is not confirmed. The archive has the script and frame file but no footage. The year shown is the source show's broadcast year, not the 2025 build."
     },
     {
       "id": "rick",
@@ -6474,7 +6587,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "rick"
+      "workId": "rick",
+      "overview": "Rick's Revenge is an original Hypseus Singe game that does not use quick-time events. It uses no licensed footage. Its script draws a small 160 by 120 overlay and loads its own music file. The archive does not include a readme, so the design details here are limited to what the script shows."
     },
     {
       "id": "minesweeper",
@@ -6512,7 +6626,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "minesweeper"
+      "workId": "minesweeper",
+      "overview": "Minesweeper is an original Hypseus Singe game that recreates the classic puzzle. It was designed to look like Windows 3.1 Minesweeper. The game uses no film or TV footage. The readme includes a bezel image for the cabinet view."
     },
     {
       "id": "spacerocks",
@@ -6550,7 +6665,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "spacerocks"
+      "workId": "spacerocks",
+      "overview": "Space Rocks is an original Hypseus Singe game, not a quick-time event title. The player flies a ship through fields of rocks while fighting flying saucers. It uses no film or TV footage. The readme says it needs Hypseus Singe 2.11.4 or later."
     },
     {
       "id": "cracke",
@@ -6588,7 +6704,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "cracke"
+      "workId": "cracke",
+      "overview": "Cracké is a short fan mini-game built on a cartoon. The readme gives the ffmpeg steps for converting a video titled after the cartoon, but it links to no film database. A Canadian short called Cracké, from 2015, appears on the Festival Cinema site. The readme's upload title matches that name, but the match is by…"
     },
     {
       "id": "scrat",
@@ -6626,7 +6743,8 @@
       "links": [],
       "tags": [],
       "status": null,
-      "workId": "scrat"
+      "workId": "scrat",
+      "overview": "Scrat: No Time for Nuts is a short Singe 2 mini-game built on the 2006 Ice Age short No Time for Nuts. The readme names a Blu-ray file of that short as the source, and it gives ffmpeg steps for encoding the clip. The archive ships no footage, so the player must supply the short."
     },
     {
       "id": "firefox",
@@ -6635,7 +6753,7 @@
       "engine": "none",
       "category": "history-only",
       "year": 1984,
-      "maker": null,
+      "maker": "Atari",
       "summary": "",
       "origin": null,
       "launch": null,
@@ -6657,7 +6775,8 @@
       ],
       "tags": [],
       "status": "MAME",
-      "workId": "firefox"
+      "workId": "firefox",
+      "overview": "Firefox is Atari's laserdisc flight shooter, based on the 1982 Clint Eastwood film of the same name. You fly a stolen Soviet prototype jet over real aerial footage. It is history-only in this catalog because Hypseus does not run it; MAME does."
     },
     {
       "id": "cube-quest",
@@ -6666,7 +6785,7 @@
       "engine": "none",
       "category": "history-only",
       "year": 1983,
-      "maker": null,
+      "maker": "Simutrek",
       "summary": "",
       "origin": null,
       "launch": null,
@@ -6688,7 +6807,8 @@
       ],
       "tags": [],
       "status": "MAME",
-      "workId": "cube-quest"
+      "workId": "cube-quest",
+      "overview": "Cube Quest is a space shooter that pairs computer-rendered laserdisc backdrops with real-time 3D polygon graphics. Simutrek, a small American company, showed it in 1983. It is history-only here: Hypseus does not run it, but MAME does."
     },
     {
       "id": "star-rider",
@@ -6696,8 +6816,8 @@
       "sortTitle": "Star Rider",
       "engine": "none",
       "category": "history-only",
-      "year": 1984,
-      "maker": null,
+      "year": 1983,
+      "maker": "Williams Electronics / Computer Creations",
       "summary": "",
       "origin": null,
       "launch": null,
@@ -6719,7 +6839,8 @@
       ],
       "tags": [],
       "status": "Not emulated in Hypseus; preservation work at DLP Tech Center",
-      "workId": "star-rider"
+      "workId": "star-rider",
+      "overview": "Star Rider is a futuristic motorcycle racer from Williams, with computer-rendered tracks played from laserdisc and bikes drawn over the top. It appeared in late 1983 and was conceived to compete with Dragon's Lair. This catalog treats it as history-only because Hypseus does not emulate it."
     },
     {
       "id": "laser-grand-prix",
@@ -6728,7 +6849,7 @@
       "engine": "none",
       "category": "history-only",
       "year": 1983,
-      "maker": null,
+      "maker": "Taito",
       "summary": "",
       "origin": null,
       "launch": null,
@@ -6750,7 +6871,8 @@
       ],
       "tags": [],
       "status": "Not emulated",
-      "workId": "laser-grand-prix"
+      "workId": "laser-grand-prix",
+      "overview": "Laser Grand Prix is an animated racing game from Taito in which you race a car through animated laserdisc scenery. It dates from 1983 or 1984 and is history-only in this catalog."
     },
     {
       "id": "attack-of-the-zolgear",
@@ -6759,7 +6881,7 @@
       "engine": "none",
       "category": "history-only",
       "year": 1994,
-      "maker": null,
+      "maker": "Namco",
       "summary": "",
       "origin": null,
       "launch": null,
@@ -6781,7 +6903,8 @@
       ],
       "tags": [],
       "status": "Not emulated",
-      "workId": "attack-of-the-zolgear"
+      "workId": "attack-of-the-zolgear",
+      "overview": "Attack of the Zolgear is a 1994 Namco sequel for the multi-player Galaxian3 Theater-6 cabinet. It was sold as a conversion kit, never reached home systems, and is not playable in Hypseus."
     },
     {
       "id": "casino-strip",
@@ -6789,8 +6912,8 @@
       "sortTitle": "Casino Strip",
       "engine": "none",
       "category": "history-only",
-      "year": null,
-      "maker": null,
+      "year": 1984,
+      "maker": "Status Game Corp",
       "summary": "",
       "origin": null,
       "launch": null,
@@ -6812,7 +6935,8 @@
       ],
       "tags": [],
       "status": "Not emulated",
-      "workId": "casino-strip"
+      "workId": "casino-strip",
+      "overview": "Casino Strip is an adult laserdisc card game from Status Game Corp. You play poker against the machine and are rewarded with video of a performer. It is history-only here, and the sources I read give no emulation status."
     },
     {
       "id": "quarter-horse",
@@ -6820,8 +6944,8 @@
       "sortTitle": "Quarter Horse",
       "engine": "none",
       "category": "history-only",
-      "year": 1983,
-      "maker": null,
+      "year": 1982,
+      "maker": "Electro-Sport",
       "summary": "",
       "origin": null,
       "launch": null,
@@ -6843,7 +6967,8 @@
       ],
       "tags": [],
       "status": "Not emulated",
-      "workId": "quarter-horse"
+      "workId": "quarter-horse",
+      "overview": "Quarter Horse is a betting game from Electro-Sport that shows filmed horse races from a laserdisc. The Dragon's Lair Project calls it the first laserdisc arcade video game, and it predates Dragon's Lair. It is history-only in this catalog."
     },
     {
       "id": "street-viper",
@@ -6851,8 +6976,8 @@
       "sortTitle": "Street Viper",
       "engine": "none",
       "category": "history-only",
-      "year": null,
-      "maker": null,
+      "year": 1993,
+      "maker": "Nova Games",
       "summary": "",
       "origin": null,
       "launch": null,
@@ -6874,7 +6999,8 @@
       ],
       "tags": [],
       "status": "Not emulated",
-      "workId": "street-viper"
+      "workId": "street-viper",
+      "overview": "Street Viper is a 1990s driving game from Nova in which you steer a Dodge Viper through traffic. It is history-only here and is not emulated in Hypseus."
     },
     {
       "id": "top-gear",
@@ -6882,8 +7008,8 @@
       "sortTitle": "Top Gear",
       "engine": "none",
       "category": "history-only",
-      "year": null,
-      "maker": null,
+      "year": 1984,
+      "maker": "Universal",
       "summary": "",
       "origin": null,
       "launch": null,
@@ -6905,7 +7031,8 @@
       ],
       "tags": [],
       "status": "Not emulated",
-      "workId": "top-gear"
+      "workId": "top-gear",
+      "overview": "Top Gear is a Universal laserdisc racing game from 1984. The sources are thin, and I found nothing to back the \"prototype\" label. It is history-only here."
     },
     {
       "id": "zorton-brothers",
@@ -6913,8 +7040,8 @@
       "sortTitle": "Zorton Brothers",
       "engine": "none",
       "category": "history-only",
-      "year": null,
-      "maker": null,
+      "year": 1993,
+      "maker": "Picmatic (Spain)",
       "summary": "",
       "origin": null,
       "launch": null,
@@ -6936,7 +7063,8 @@
       ],
       "tags": [],
       "status": "Not emulated",
-      "workId": "zorton-brothers"
+      "workId": "zorton-brothers",
+      "overview": "Zorton Brothers, originally titled Los Justicieros, is a Spanish live-action laserdisc shooter in the style of American Laser Games' Mad Dog series. Picmatic released it in 1993, mainly in Spain. It is history-only here."
     },
     {
       "id": "visionquest",
@@ -6944,8 +7072,8 @@
       "sortTitle": "Visionquest",
       "engine": "none",
       "category": "history-only",
-      "year": null,
-      "maker": null,
+      "year": 1991,
+      "maker": "Nova / Kramer",
       "summary": "",
       "origin": null,
       "launch": null,
@@ -6967,7 +7095,8 @@
       ],
       "tags": [],
       "status": "Not emulated",
-      "workId": "visionquest"
+      "workId": "visionquest",
+      "overview": "Visionquest is a very obscure laserdisc arcade game, and the available sources say little about it. It is history-only in this catalog."
     },
     {
       "id": "project-dragoon",
@@ -6975,8 +7104,8 @@
       "sortTitle": "Project Dragoon",
       "engine": "none",
       "category": "history-only",
-      "year": null,
-      "maker": null,
+      "year": 1990,
+      "maker": "Namco",
       "summary": "",
       "origin": null,
       "launch": null,
@@ -6998,7 +7127,8 @@
       ],
       "tags": [],
       "status": "Not emulated",
-      "workId": "project-dragoon"
+      "workId": "project-dragoon",
+      "overview": "Project Dragoon is the first laserdisc game for Namco's Galaxian3 Theater, a many-seat attraction in which players shoot enemies on a giant screen. It is history-only here; the sources do not report any emulation."
     }
   ]
 }

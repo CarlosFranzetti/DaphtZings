@@ -1,0 +1,99 @@
+<div align="center">
+
+# DaphtZings
+
+**A native Apple Silicon laserdisc arcade, and an archive of every laserdisc game.**
+
+Daphne · Singe · Singe 2 · fan-made laserdisc games, all launched through [Hypseus Singe](https://github.com/DirtBagXon/hypseus-singe).
+
+3D walk-around arcade · EmuELEC-style flip-through · fast list · history for every title
+
+</div>
+
+---
+
+## What it is
+
+DaphtZings is a macOS app (Apple Silicon, macOS 14+) for laserdisc arcade games: *Dragon's Lair*, *Space Ace*, *Cliff Hanger*, *Mad Dog McCree*, *Time Gal* and the whole Singe fan-game scene.
+
+- **Three ways to browse:** walk a 3D arcade floor and play the cabinet in front of you, flip through an EmuELEC-style carousel with preview video, or scan a sortable list.
+- **An archive for each game:** original history writing with sources, maker, year, controls, versions and links, for about 90 works and 130 catalog entries.
+- **Drop in your files:** drag ROM zips, `.daphne` folders, frame files or `.m2v`/`.ogg` video onto the window. DaphtZings files them correctly and tells you what's still missing.
+- **Reads your existing library:** EmuELEC, Batocera, RetroPie, Lakka and ES-DE layouts, including `gamelist.xml` media, RetroArch thumbnails and Bezel Project bezels.
+- **Fan games update themselves:** one click (or on launch) syncs the official [hypseus_singe_data](https://github.com/DirtBagXon/hypseus_singe_data) release, and new fan-made games appear on their own.
+- **Lots of settings:** every useful Hypseus video, audio, input and laserdisc-timing option, globally or per game.
+- **Web companion:** the same catalog and archive in the browser, deployed on Vercel.
+
+> **No ROMs, disc video or commercial artwork are included or downloaded.** You supply files you own. Fan-game *scripts* come from the official open repository, which contains no game media. See [docs/LEGAL.md](docs/LEGAL.md).
+
+## Repository layout
+
+| Path | What's there |
+|---|---|
+| [`PRD.md`](PRD.md) · [`ROADMAP.md`](ROADMAP.md) | Product requirements and milestones |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Contracts: catalog schema, history format, Swift Core API |
+| [`docs/FORMATS.md`](docs/FORMATS.md) | Hypseus, EmuELEC/Batocera/ES-DE, RetroArch thumbnails, ScreenScraper, OpenEmu notes |
+| [`docs/REFERENCE-CATALOG.md`](docs/REFERENCE-CATALOG.md) | Human-readable list of every game with expected files and launch commands |
+| [`data/catalog.json`](data/catalog.json) | The game catalog (schema v1), shared by Mac and web |
+| [`data/history/`](data/history) | One Markdown archive page per work |
+| [`apple/`](apple) | Swift package: `DaphtZingsCore` (logic) + `DaphtZings` (SwiftUI app + SceneKit arcade) |
+| [`web/`](web) | Vite + React + react-three-fiber companion site |
+| [`tools/`](tools) | Python scripts that rebuild the catalog from the Hypseus data repo |
+
+## Quick start (Mac)
+
+```bash
+git clone https://github.com/CarlosFranzetti/DaphtZings.git
+cd DaphtZings/apple
+
+# 1. Build the Hypseus Singe engine (native arm64, via Homebrew + CMake)
+./scripts/build-hypseus.sh          # installs to ~/DaphtZings/bin/hypseus
+
+# 2. Build and package the app
+./scripts/build-app.sh              # → apple/build/DaphtZings.app
+open build/DaphtZings.app
+```
+
+Requirements: macOS 14+, Apple Silicon, Xcode 15+ command-line tools (Swift 5.10+), and Homebrew for the engine build.
+
+### Adding games
+
+1. Open the app, then drag your game files onto the window: Daphne ROM zips (`lair.zip`), frame files and video (`lair.txt`, `lair.m2v`, `lair.ogg`), whole `.daphne` folders, Singe zip ROMs or `*_rompack.zip` bundles.
+2. Or point **Settings → Library** at an existing EmuELEC/Batocera/RetroPie `roms` folder.
+3. Press **Sync Fan Games** (⇧⌘S) to install every fan-made game script. Add each game's video to play it.
+
+Each game's detail page lists the exact files it expects. The same information is in [docs/REFERENCE-CATALOG.md](docs/REFERENCE-CATALOG.md).
+
+Default library layout:
+```
+~/DaphtZings/
+├── hypseus/   roms/  vldp/<game>/  singe/  bezels/  ram/
+├── artwork/<game-id>/  boxart.png marquee.png snap.png title.png fanart.png bezel.png preview.mp4
+├── scripts/   (synced fan-game data)
+└── bin/hypseus
+```
+
+## Web version
+
+```bash
+cd web && npm install && npm run dev     # http://localhost:5173
+npm run build && npm test
+```
+Deployed on Vercel with root directory `web/`. It's browse-only. **Play on Mac** opens `daphtzings://play/<id>` in the app.
+
+## Keyboard
+
+| Where | Keys |
+|---|---|
+| Everywhere | ⌘1 Arcade · ⌘2 Flip · ⌘3 List · ⌘R Rescan · ⌘O Import · ⇧⌘S Sync fan games |
+| Flip | ← → browse · Return play · I info |
+| 3D Arcade | WASD/arrows move · mouse look (click to capture, Esc to release) · Shift run · Return play · I info · gamepad supported |
+
+## Credits
+
+- **Hypseus Singe** by DirtBagXon (GPL-3), built on Daphne by Matt Ownby and Singe by Scott Duensing.
+- **hypseus_singe_data:** fan-made game scripts by the Hypseus/Singe community (see each history page for authors).
+- History research sources are listed on every page. The [Dragon's Lair Project](https://www.dragons-lair-project.com/) is the essential archive of laserdisc arcade history.
+- Bezel layouts by [The Bezel Project](https://github.com/thebezelproject).
+
+All game titles and trademarks belong to their respective owners. DaphtZings code is MIT-licensed ([LICENSE](LICENSE)).
