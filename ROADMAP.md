@@ -1,0 +1,44 @@
+# DaphtZings Roadmap
+
+Legend: ✅ done · 🔨 in progress · ⏳ planned
+
+## v0.1: Foundation (Dec 2026) 🔨
+- ✅ PRD, roadmap and architecture contract (`docs/ARCHITECTURE.md`)
+- ✅ Catalog v1: 130 entries / 90 works, from Hypseus docs + hypseus_singe_data frame files
+- 🔨 History archive: one Markdown file per work, original text with sources
+- 🔨 `DaphtZingsCore` (Swift): catalog, frame-file parser, library scanner (Hypseus + EmuELEC/Batocera layouts), importer, asset resolver (overrides → gamelist.xml → libretro thumbnails → bezels → placeholder), launch-argument builder, Hypseus runner, script-repo sync
+- 🔨 macOS app: EmuELEC-style shell, List, Flip-through, Game detail with history, Settings, drag-and-drop import
+- 🔨 3D Arcade (SceneKit): walkable floor, original cabinet models, marquee/screen textures, proximity info, play
+- 🔨 Web version (Vite/React/R3F) on Vercel: list, flip, 3D arcade, history pages
+- 🔨 `scripts/build-hypseus.sh` (native arm64 Hypseus) and `scripts/build-app.sh` (.app bundle)
+
+## v0.2: Polish & media ⏳
+- Preview clips and title cards generated from the user's video (ffmpeg, VideoToolbox)
+- ScreenScraper scraping with the user's own account (system 49) + cache
+- Gamepad navigation in every view (GameController.framework); attract mode when idle
+- Sound design: UI clicks, arcade ambience, per-cabinet audio falloff in 3D
+- Per-game settings presets (Sinden lightgun, score bezels for Dragon's Lair/Space Ace/Thayer's Quest)
+- Watch-folder auto-import; import report UI
+- Bundle Hypseus + dylibs inside the app (dylibbundler) for a self-contained build
+
+## v0.3: Game maker ⏳
+- MP4 → m2v/ogg converter UI
+- Timeline editor: scenes, move windows, success/death branches, hotspots for lightgun games
+- Export Singe 2 Lua (Framework template) + frame file → zip ROM → user catalog
+- Uses the FrameViewer tool and `Freddy`/`Danmachi` templates from hypseus_singe_data as references
+
+## v0.4: Archive depth ⏳
+- Flyer/manual viewer (user-supplied PDFs and scans)
+- Timeline of laserdisc gaming (1983–present) in-app and on the web
+- Per-maker pages (Cinematronics, Sega, Data East, American Laser Games, Taito…)
+- Community fan-game feed: watch hypseus_singe_data commits, with a "new since last sync" shelf
+
+## v1.0: Release-quality personal build ⏳
+- Signed/notarized local build script, auto-update for scripts and catalog
+- Crash-free on 100+ game library; full accessibility pass (VoiceOver, keyboard)
+- Optional OpenEmu-style "core" packaging study (OpenEmu has no laserdisc support; likely stays standalone)
+
+## Research backlog
+- Lakka/RetroArch playlist (`.lpl`) import for laserdisc entries
+- DirkSimple (libretro) as an alternate engine for Dragon's Lair/Space Ace
+- Domesday86 / ld-decode captures as a high-quality video source for owners of original discs
